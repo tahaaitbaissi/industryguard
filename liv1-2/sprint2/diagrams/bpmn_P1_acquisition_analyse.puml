@@ -1,0 +1,54 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+skinparam ActivityBackgroundColor #EDF2F9
+skinparam ActivityBorderColor #4A6FA5
+skinparam ActivityDiamondBackgroundColor #FFF9E6
+|Passerelle|
+:Collecter la fenetre de vibration;
+:POST /api/v1/measurements;
+|Ingestion|
+:Valider capteur, horodatage, longueur;
+:Verifier l'idempotence (capteur + debut + checksum);
+:Stocker le signal brut dans MinIO;
+:Inserer la mesure dans TimescaleDB;
+:Publier telemetry.measurement.received;
+|Feature|
+:Consommer l'evenement;
+:Telecharger la fenetre brute;
+:Extraire les features v3;
+:Publier analytics.features.ready;
+|Inference|
+:Charger le modele actif (cache);
+:Calculer la classe et les probabilites;
+:Stocker la prediction;
+:Publier inference.prediction.created;
+|Alerte|
+:Charger la regle de l'actif;
+:Appliquer seuil et confirmations;
+:Dedupliquer et creer l'alerte;
+:Publier alert.raised;
+note right
+**Mesure valide ?** Non -> rejet 400 et journal d'audit; Oui -> continuer
+**Anomalie confirmee ?** Non -> prediction archivee sans alerte; Oui -> creer l'alerte
+end note
+@enduml

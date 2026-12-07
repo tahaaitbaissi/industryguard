@@ -1,0 +1,20 @@
+\begin{longtable}{@{}p{3.1cm}p{4.0cm}p{3.4cm}p{4.0cm}@{}}
+\caption{Appels synchrones entre services.}\label{tab:sync}\\
+\toprule
+Appelant & Cible & Protocole & Objet \\
+\midrule
+\endfirsthead
+\toprule
+Appelant & Cible & Protocole & Objet \\
+\midrule
+\endhead
+\texttt{identity} & Keycloak Admin API & REST & Provisionnement des comptes \\
+\texttt{ingestion} & asset-service & REST/Feign + cache & Valider le capteur \\
+\texttt{feature} & ingestion-service & REST (URL presignee) & Recuperer le signal brut \\
+\texttt{inference} & model-registry-service & REST/Feign + cache & Obtenir le modele actif \\
+\texttt{alert} & asset-service & REST/Feign + cache & Criticite de l'actif \\
+\texttt{maintenance} & asset-service & REST/Feign & Details de l'actif \\
+\texttt{maintenance} & identity-service & REST/Feign & Technicien affecte \\
+\texttt{reporting} & asset-service & WebClient & Hierarchie pour les agregats \\
+\bottomrule
+\end{longtable}

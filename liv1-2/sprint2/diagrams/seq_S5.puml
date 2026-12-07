@@ -1,0 +1,25 @@
+@startuml
+autonumber
+actor "Ingenieur fiabilite" as RE
+participant "asset-service" as AST
+participant "ingestion-service" as ING
+participant "Passerelle" as GW
+
+RE -> AST : POST /sites
+AST --> RE : 201 Created
+RE -> AST : POST /assets
+AST --> RE : 201 Created
+RE -> AST : POST /sensors
+AST --> RE : 201 Created
+RE -> AST : POST /sensors/{id}/bindings
+AST --> RE : 201 Created
+RE -> ING : POST /datasources
+ING --> RE : 201 Created
+
+RE -> GW : mesure de test
+GW -> ING : POST /measurements
+ING -> AST : GET /internal/v1/sensors/{id}
+AST --> ING : capteur valide
+ING --> GW : 202 Accepted
+RE -> AST : PATCH /assets/{id} (ACTIVE)
+@enduml

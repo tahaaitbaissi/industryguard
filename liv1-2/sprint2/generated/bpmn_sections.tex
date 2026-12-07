@@ -1,0 +1,194 @@
+\section{P1 --- Acquisition et analyse d'une mesure}
+\label{sec:P1}
+
+\textbf{Objectif.} Transformer une fenetre de signal brute en prediction d'etat, puis en alerte si la regle de l'actif est satisfaite.
+
+\textbf{Déclencheur.} La passerelle capteur depose une mesure (REST ou gRPC). \quad \textbf{Résultat.} Une prediction est stockee; une alerte est creee ou aucune action n'est requise.
+
+\textbf{Acteurs et services.} Passerelle capteurs, ingestion-service, feature-service, inference-service, alert-service, notification-service
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.90\textheight]{bpmn/P1\_acquisition\_analyse_vertical.png}
+\caption{Processus P1 en BPMN 2.0, vue verticale du flux. Le fichier \texttt{P1\_acquisition\_analyse.bpmn} (couloirs complets) est fourni et s'ouvre dans bpmn.io.}
+\label{fig:P1}
+\end{figure}
+
+\noindent\begin{minipage}[t]{0.52\textwidth}
+\vspace{0pt}\raggedright
+\textbf{Déroulement par couloir.}\par\smallskip
+\begin{tabular}{@{}L{2.4cm}L{5.0cm}@{}}
+\toprule
+Couloir & Étape \\
+\midrule
+\texttt{Passerelle} & Collecter la fenetre de vibration \\
+\texttt{Passerelle} & POST /api/v1/measurements \\
+\texttt{Ingestion} & Valider capteur, horodatage, longueur \\
+\texttt{Ingestion} & Verifier l'idempotence (capteur + debut + checksum) \\
+\texttt{Ingestion} & Stocker le signal brut dans MinIO \\
+\texttt{Ingestion} & Inserer la mesure dans TimescaleDB \\
+\texttt{Ingestion} & Publier telemetry.measurement.received \\
+\texttt{Feature} & Consommer l'evenement \\
+\texttt{Feature} & Telecharger la fenetre brute \\
+\texttt{Feature} & Extraire les features v3 \\
+\texttt{Feature} & Publier analytics.features.ready \\
+\texttt{Inference} & Charger le modele actif (cache) \\
+\texttt{Inference} & Calculer la classe et les probabilites \\
+\texttt{Inference} & Stocker la prediction \\
+\texttt{Inference} & Publier inference.prediction.created \\
+\texttt{Alerte} & Charger la regle de l'actif \\
+\texttt{Alerte} & Appliquer seuil et confirmations \\
+\texttt{Alerte} & Dedupliquer et creer l'alerte \\
+\texttt{Alerte} & Publier alert.raised \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}
+\vspace{0pt}\raggedright
+\textbf{Décisions.}\par
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Mesure valide ?} Non -> rejet 400 et journal d'audit; Oui -> continuer
+\item \textbf{Anomalie confirmee ?} Non -> prediction archivee sans alerte; Oui -> creer l'alerte
+\end{itemize}
+\textbf{Indicateurs.} Latence mesure -> prediction (p95), Latence prediction -> alerte (p95), Taux de rejets, Taux de mesures dedupliquees
+\end{minipage}
+
+
+\section{P2 --- Traitement d'une alerte jusqu'a sa cloture}
+\label{sec:P2}
+
+\textbf{Objectif.} Prendre en charge une alerte, notifier les abonnes, ouvrir un ordre de travail si necessaire, tracer l'intervention et cloturer avec feedback.
+
+\textbf{Déclencheur.} Evenement alert.raised. \quad \textbf{Résultat.} Alerte cloturee, ordre de travail termine, feedback enregistre.
+
+\textbf{Acteurs et services.} alert-service, notification-service, maintenance-service, Technicien, reporting-service
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.90\textheight]{bpmn/P2\_traitement\_alerte_vertical.png}
+\caption{Processus P2 en BPMN 2.0, vue verticale du flux. Le fichier \texttt{P2\_traitement\_alerte.bpmn} (couloirs complets) est fourni et s'ouvre dans bpmn.io.}
+\label{fig:P2}
+\end{figure}
+
+\noindent\begin{minipage}[t]{0.52\textwidth}
+\vspace{0pt}\raggedright
+\textbf{Déroulement par couloir.}\par\smallskip
+\begin{tabular}{@{}L{2.4cm}L{5.0cm}@{}}
+\toprule
+Couloir & Étape \\
+\midrule
+\texttt{Alerte} & Recevoir alert.raised \\
+\texttt{Notification} & Charger les abonnements \\
+\texttt{Notification} & Envoyer e-mail / SMS / webhook \\
+\texttt{Alerte} & Attendre acquittement (SLA) \\
+\texttt{Maintenance} & Creer l'ordre de travail \\
+\texttt{Maintenance} & Affecter un technicien disponible \\
+\texttt{Technicien} & Realiser l'intervention \\
+\texttt{Technicien} & Saisir la cause racine et le verdict \\
+\texttt{Maintenance} & Publier maintenance.feedback.recorded \\
+\texttt{Alerte} & Cloturer l'alerte \\
+\texttt{Reporting} & Mettre a jour MTBF / MTTR / faux positifs \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}
+\vspace{0pt}\raggedright
+\textbf{Décisions.}\par
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Criticite haute ou alerte non acquittee dans le SLA ?} Oui -> ordre de travail immediat; Non -> acquittement simple puis cloture
+\item \textbf{Verdict du technicien ?} Confirme -> feedback positif pour le modele; Infirme -> faux positif trace
+\end{itemize}
+\textbf{Indicateurs.} Temps d'acquittement, MTTR, Taux de faux positifs, Taux d'escalade
+\end{minipage}
+
+
+\section{P3 --- Cycle de vie d'un modele ML}
+\label{sec:P3}
+
+\textbf{Objectif.} Enregistrer une version de modele, l'evaluer, la promouvoir et surveiller sa derive en production.
+
+\textbf{Déclencheur.} Un data scientist publie une nouvelle version. \quad \textbf{Résultat.} Une version est en production ou rejetee; la derive declenche un reentrainement.
+
+\textbf{Acteurs et services.} Data scientist, model-registry-service, inference-service, Monitoring
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.90\textheight]{bpmn/P3\_cycle\_vie\_modele_vertical.png}
+\caption{Processus P3 en BPMN 2.0, vue verticale du flux. Le fichier \texttt{P3\_cycle\_vie\_modele.bpmn} (couloirs complets) est fourni et s'ouvre dans bpmn.io.}
+\label{fig:P3}
+\end{figure}
+
+\noindent\begin{minipage}[t]{0.52\textwidth}
+\vspace{0pt}\raggedright
+\textbf{Déroulement par couloir.}\par\smallskip
+\begin{tabular}{@{}L{2.4cm}L{5.0cm}@{}}
+\toprule
+Couloir & Étape \\
+\midrule
+\texttt{Data scientist} & Entrainer et evaluer hors ligne \\
+\texttt{Data scientist} & Publier l'artefact et les metriques \\
+\texttt{Registre} & Creer la version en staging \\
+\texttt{Registre} & Verifier les seuils de qualite \\
+\texttt{Registre} & Demander l'approbation \\
+\texttt{Registre} & Promouvoir en production \\
+\texttt{Registre} & Publier model.promoted \\
+\texttt{Inference} & Recharger le modele a chaud \\
+\texttt{Surveillance} & Comparer confiance et distribution \\
+\texttt{Surveillance} & Emettre un rapport de derive \\
+\texttt{Registre} & Publier model.retraining.requested \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}
+\vspace{0pt}\raggedright
+\textbf{Décisions.}\par
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Metriques au-dessus des seuils ?} Non -> version rejetee, retour au data scientist; Oui -> promotion
+\item \textbf{Derive detectee ?} Oui -> demande de reentrainement; Non -> poursuivre la surveillance
+\end{itemize}
+\textbf{Indicateurs.} Temps de promotion, Nombre de versions actives, Derive (PSI), Taux de rollback
+\end{minipage}
+
+
+\section{P4 --- Onboarding d'un actif et de ses capteurs}
+\label{sec:P4}
+
+\textbf{Objectif.} Declarer un actif, ses composants et ses capteurs, puis valider la chaine d'acquisition avant mise en service.
+
+\textbf{Déclencheur.} Nouvel equipement installe sur un site. \quad \textbf{Résultat.} Actif actif, capteurs lies, source de donnees operationnelle.
+
+\textbf{Acteurs et services.} Ingenieur fiabilite, asset-service, ingestion-service, Administrateur
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.90\textheight]{bpmn/P4\_onboarding\_actif_vertical.png}
+\caption{Processus P4 en BPMN 2.0, vue verticale du flux. Le fichier \texttt{P4\_onboarding\_actif.bpmn} (couloirs complets) est fourni et s'ouvre dans bpmn.io.}
+\label{fig:P4}
+\end{figure}
+
+\noindent\begin{minipage}[t]{0.52\textwidth}
+\vspace{0pt}\raggedright
+\textbf{Déroulement par couloir.}\par\smallskip
+\begin{tabular}{@{}L{2.4cm}L{5.0cm}@{}}
+\toprule
+Couloir & Étape \\
+\midrule
+\texttt{Ingenieur} & Creer le site et la ligne \\
+\texttt{Actifs} & Creer l'actif et les composants \\
+\texttt{Actifs} & Declarer les capteurs \\
+\texttt{Actifs} & Lier les capteurs aux composants \\
+\texttt{Ingestion} & Declarer la source de donnees \\
+\texttt{Ingenieur} & Envoyer une mesure de test \\
+\texttt{Ingestion} & Valider la mesure et le schema \\
+\texttt{Administration} & Activer l'actif et les regles par defaut \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}
+\vspace{0pt}\raggedright
+\textbf{Décisions.}\par
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Mesure de test valide ?} Non -> corriger la liaison ou le protocole; Oui -> activer
+\end{itemize}
+\textbf{Indicateurs.} Duree d'onboarding, Taux d'echec de la mesure de test
+\end{minipage}

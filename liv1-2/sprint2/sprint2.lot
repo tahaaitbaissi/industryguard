@@ -1,0 +1,37 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Processus metiers modelises en BPMN 2.0.}}{2}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Contribution des services aux quatre processus (P = pilote, C = contributeur).}}{10}{table.2.2}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Cas d'utilisation par service (vue synthetique).}}{24}{table.3.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Conventions de modélisation des données.}}{44}{table.5.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Étapes de la saga et compensations.}}{52}{table.6.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces Conventions des API REST.}}{53}{table.7.1}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Codes d'erreur et signification.}}{53}{table.7.2}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Catalogue REST de \texttt {identity-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{53}{table.caption.49}%
+\contentsline {table}{\numberline {7.4}{\ignorespaces Catalogue REST de \texttt {asset-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{54}{table.caption.50}%
+\contentsline {table}{\numberline {7.5}{\ignorespaces Catalogue REST de \texttt {ingestion-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{54}{table.caption.51}%
+\contentsline {table}{\numberline {7.6}{\ignorespaces Catalogue REST de \texttt {feature-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{54}{table.caption.52}%
+\contentsline {table}{\numberline {7.7}{\ignorespaces Catalogue REST de \texttt {inference-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{54}{table.caption.53}%
+\contentsline {table}{\numberline {7.8}{\ignorespaces Catalogue REST de \texttt {alert-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{55}{table.caption.54}%
+\contentsline {table}{\numberline {7.9}{\ignorespaces Catalogue REST de \texttt {maintenance-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{55}{table.caption.55}%
+\contentsline {table}{\numberline {7.10}{\ignorespaces Catalogue REST de \texttt {notification-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{55}{table.caption.56}%
+\contentsline {table}{\numberline {7.11}{\ignorespaces Catalogue REST de \texttt {reporting-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{55}{table.caption.57}%
+\contentsline {table}{\numberline {7.12}{\ignorespaces Catalogue REST de \texttt {model-registry-service}. Les chemins sont relatifs au prefixe \texttt {/api/v1}.}}{56}{table.caption.58}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.3}{\ignorespaces Topics Kafka: partitions et retention (jours).}}{57}{table.caption.60}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces Catalogue des evenements de domaine. La cle de partition garantit l'ordre par agregat.}}{58}{table.caption.59}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {10.1}{\ignorespaces Contrôles de cohérence et résultat.}}{65}{table.10.1}%
+\contentsline {table}{\numberline {10.2}{\ignorespaces Matrice de tracabilite: exigences, cas d'utilisation, evenements et entites.}}{65}{table.10.2}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Couverture des taches du cahier des charges.}}{68}{table.A.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

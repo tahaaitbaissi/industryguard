@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\caption{Topics Kafka: partitions et retention (jours).}
+\label{tab:topics}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Topic & Partitions & Retention \\
+\midrule
+\texttt{telemetry.measurement.received} & 12 & 7 \\
+\texttt{analytics.features.ready} & 12 & 7 \\
+\texttt{inference.prediction.created} & 12 & 7 \\
+\texttt{alert.raised} & 6 & 30 \\
+\texttt{alert.acknowledged} & 6 & 30 \\
+\texttt{alert.closed} & 6 & 30 \\
+\texttt{maintenance.order.created} & 6 & 30 \\
+\texttt{maintenance.order.completed} & 6 & 30 \\
+\texttt{maintenance.feedback.recorded} & 6 & 30 \\
+\texttt{model.promoted} & 3 & 30 \\
+\texttt{model.drift.detected} & 3 & 30 \\
+\texttt{notification.delivered} & 3 & 7 \\
+\texttt{identity.user.created} & 3 & 30 \\
+\texttt{audit.events} & 6 & 365 \\
+\bottomrule
+\end{tabular}
+\end{table}

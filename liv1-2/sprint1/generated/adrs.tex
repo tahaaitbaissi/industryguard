@@ -1,0 +1,98 @@
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-01} --- Microservices plutot que monolithe modulaire}, fonttitle=\small]
+\textbf{Contexte.} Le domaine combine des charges tres differentes: ingestion temps reel, inference CPU/GPU, CRUD de gestion et reporting analytique. Un monolithe imposerait de dimensionner et de deployer l'ensemble pour la charge du pic d'ingestion.
+
+\textbf{Decision.} Decoupage par contexte metier, un deploiement et un dimensionnement par service.
+
+\textbf{Consequences.} Complexite operationnelle plus elevee; compensee par Kubernetes, l'observabilite et la CI/CD.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-02} --- Une base de donnees par service}, fonttitle=\small]
+\textbf{Contexte.} Chaque service doit pouvoir faire evoluer son schema sans coordonner une migration globale; les besoins de stockage sont heterogenes (relationnel, timeseries, objet).
+
+\textbf{Decision.} PostgreSQL par service, TimescaleDB pour la telemetrie, MinIO pour les artefacts, Redis pour les caches.
+
+\textbf{Consequences.} Coherence inter-services assuree par evenements et sagas, pas par transactions distribuees.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-03} --- Kafka comme colonne vertebrale evenementielle}, fonttitle=\small]
+\textbf{Contexte.} Les flux de mesure et de prediction sont des journaux ordonnes, rejouables, a haut debit, avec plusieurs consommateurs independants.
+
+\textbf{Decision.} Topics partitions par capteur ou actif, cle de message stable, retention 7 a 30 jours.
+
+\textbf{Consequences.} Pas de routage complexe par message; les taches de notification utilisent RabbitMQ.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-04} --- RabbitMQ pour les taches de notification}, fonttitle=\small]
+\textbf{Contexte.} Les notifications demandent des retries, des files par canal, des DLQ et un routage par severite, ce que les files de messages font mieux qu'un journal.
+
+\textbf{Decision.} Excanges topic + files par canal + DLQ + backoff exponentiel.
+
+\textbf{Consequences.} Deux systemes de messagerie a exploiter; justifie par la difference de semantique.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-05} --- REST/OpenFeign pour les requetes, gRPC pour l'ingestion}, fonttitle=\small]
+\textbf{Contexte.} Les lectures de referentiel sont peu frequentes et tolerantes a la latence; l'ingestion est a fort debit et beneficie d'un contrat binaire et d'un streaming.
+
+\textbf{Decision.} OpenFeign + Resilience4j pour les appels de lecture; gRPC pour IngestService.
+
+\textbf{Consequences.} Deux styles d'API a maintenir; documentes separement.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-06} --- Keycloak/OIDC et JWT courts}, fonttitle=\small]
+\textbf{Contexte.} Ne pas implementer soi-meme l'authentification; beneficier de MFA, federation, rotation de cles et conformite OAuth2.
+
+\textbf{Decision.} Authorization Code + PKCE pour l'UI, client credentials pour les services, JWT 15 min, refresh 8 h.
+
+\textbf{Consequences.} Dependance a Keycloak; il est deploie en haute disponibilite et sauvegarde.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-07} --- Outbox transactionnel et consommateurs idempotents}, fonttitle=\small]
+\textbf{Contexte.} Une ecriture metier et la publication d'un evenement doivent etre coherentes sans transaction distribuee.
+
+\textbf{Decision.} Table outbox dans la meme transaction, relais Kafka, table de deduplication cote consommateur.
+
+\textbf{Consequences.} Latence de publication de quelques centaines de millisecondes.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-08} --- Saga par choreographie}, fonttitle=\small]
+\textbf{Contexte.} Le processus alerte -> ordre de travail -> notification traverse quatre services sans acteur central; la choreographie limite le couplage.
+
+\textbf{Decision.} Evenements de domaine, compensation par evenement (annulation, escalade).
+
+\textbf{Consequences.} Le processus est moins lisible; une vue BPMN et des traces distribuees le rendent observable.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-09} --- TimescaleDB pour la telemetrie}, fonttitle=\small]
+\textbf{Contexte.} Les mesures sont des series temporelles a forte cardinalite, avec des agregats par fenetre et une retention par age.
+
+\textbf{Decision.} Hypertables, compression apres 7 jours, retention 12 mois, agregats continus.
+
+\textbf{Consequences.} Pas de requetes transactionnelles complexes sur ce store.
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{ADR-10} --- Kubernetes et GitOps}, fonttitle=\small]
+\textbf{Contexte.} Les services ont des profils de charge differents et doivent monter en charge independamment, avec des deploiements reproductibles.
+
+\textbf{Decision.} Images OCI, Helm, ArgoCD, HPA et KEDA pour les consommateurs Kafka.
+
+\textbf{Consequences.} Cout d'apprentissage; justifie par la cible multi-site.
+\end{tcolorbox}

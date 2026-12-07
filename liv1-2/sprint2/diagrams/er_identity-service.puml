@@ -1,0 +1,76 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam linetype ortho
+entity "tenant" as tenant {
+  * id : uuid <<PK>>
+  --
+  name : varchar(160)
+  --
+  plan : varchar(32)
+  --
+  status : varchar(32)
+  --
+  created_at : timestamptz
+}
+entity "user_profile" as user_profile {
+  * id : uuid <<PK>>
+  --
+  keycloak_id : varchar(160)
+  --
+  tenant_id : uuid <<FK>>
+  --
+  email : varchar(160)
+  --
+  full_name : varchar(160)
+  --
+  role : varchar(32)
+  --
+  active : boolean
+}
+entity "role" as role {
+  * id : uuid <<PK>>
+  --
+  code : varchar(32)
+  --
+  label : varchar(160)
+  --
+  permissions : jsonb
+}
+entity "api_client" as api_client {
+  * id : uuid <<PK>>
+  --
+  tenant_id : uuid <<FK>>
+  --
+  client_id : varchar(160)
+  --
+  secret_hash : varchar(160)
+  --
+  scopes : jsonb
+  --
+  active : boolean
+}
+tenant ||--o{ user_profile : emplois
+tenant ||--o{ api_client : possede
+role ||--o{ user_profile : attribue
+@enduml

@@ -1,0 +1,82 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam linetype ortho
+entity "alert_rule" as alert_rule {
+  * id : uuid <<PK>>
+  --
+  tenant_id : uuid <<FK>>
+  --
+  asset_id : uuid
+  --
+  condition : jsonb
+  --
+  severity : varchar(32)
+  --
+  confirmations : integer
+  --
+  active : boolean
+}
+entity "alert" as alert {
+  * id : uuid <<PK>>
+  --
+  asset_id : uuid <<FK>>
+  --
+  sensor_id : uuid
+  --
+  prediction_id : uuid <<FK>>
+  --
+  rule_id : uuid <<FK>>
+  --
+  severity : varchar(32)
+  --
+  status : varchar(32)
+  --
+  dedup_key : varchar(160)
+  --
+  opened_at : timestamptz
+}
+entity "alert_event" as alert_event {
+  * id : uuid <<PK>>
+  --
+  alert_id : uuid <<FK>>
+  --
+  type : varchar(32)
+  --
+  actor : varchar(160)
+  --
+  occurred_at : timestamptz
+}
+entity "alert_subscription" as alert_subscription {
+  * id : uuid <<PK>>
+  --
+  alert_rule_id : uuid <<FK>>
+  --
+  channel : varchar(32)
+  --
+  target : varchar(160)
+}
+alert_rule ||--o{ alert : declenche
+alert ||--o{ alert_event : historise
+alert_rule ||--o{ alert_subscription : notifie
+@enduml

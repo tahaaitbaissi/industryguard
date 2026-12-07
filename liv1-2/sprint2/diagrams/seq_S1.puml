@@ -1,0 +1,37 @@
+@startuml
+autonumber
+skinparam maxMessageSize 150
+participant "Passerelle" as GW
+participant "API Gateway" as APIGW
+participant "ingestion-service" as ING
+participant "feature-service" as FEAT
+participant "inference-service" as INF
+participant "model-registry" as REG
+participant "alert-service" as AL
+participant "notification-service" as NOT
+
+GW -> APIGW : POST /api/v1/measurements\n(JWT, Idempotency-Key)
+APIGW -> ING : route + validation JWT
+ING -> ING : valider capteur, horodatage, longueur
+ING -> ING : verifier idempotence
+ING --> APIGW : 202 Accepted
+APIGW --> GW : 202 Accepted
+note right of ING : stockage MinIO + TimescaleDB\npuis publication de l'evenement
+
+ING ->> FEAT : measurement.received (Kafka)
+FEAT -> FEAT : extraire les features v3
+FEAT ->> INF : features.ready (Kafka)
+
+INF -> REG : GET /models/active (Feign + cache)
+REG --> INF : modele + checksum
+INF -> INF : calculer classe et probabilites
+INF ->> AL : prediction.created (Kafka)
+
+AL -> AL : charger la regle + deduplication
+alt anomalie confirmee
+  AL ->> NOT : alert.raised (Kafka)
+  NOT -> NOT : envoyer e-mail / SMS / webhook
+else pas d'anomalie
+  AL -> AL : archiver la prediction
+end
+@enduml

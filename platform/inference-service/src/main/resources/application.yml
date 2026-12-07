@@ -1,0 +1,29 @@
+server:
+  port: ${INFERENCE_PORT:9084}
+
+spring:
+  application:
+    name: inference-service
+  datasource:
+    url: ${INFERENCE_DB_URL:jdbc:postgresql://localhost:5433/inferencedb}
+    username: ${POSTGRES_USER:industryguard}
+    password: ${POSTGRES_PASSWORD:industryguard}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+industryguard:
+  security:
+    secret: ${INDUSTRYGUARD_JWT_SECRET:dev-only-secret-0123456789abcdef0123456789abcdef}
+    access-ttl: 15m
+  ml:
+    base-url: ${INDUSTRYGUARD_ML_URL:http://localhost:8123}

@@ -1,0 +1,118 @@
+\subsection{\texttt{identity-service} --- Identite \& acces}
+\label{sec:uc-identity-service}
+Les cas d'utilisation couverts sont : Creer un tenant, Gerer les utilisateurs, Attribuer un role, Creer un client API, Consulter son profil.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_identity-service.png}
+\caption{Cas d'utilisation de \texttt{identity-service}.}
+\label{fig:uc-identity-service}
+\end{figure}
+
+
+\subsection{\texttt{asset-service} --- Actifs \& capteurs}
+\label{sec:uc-asset-service}
+Les cas d'utilisation couverts sont : Creer un site et une ligne, Creer un actif, Enregistrer un capteur, Consulter la hierarchie, Lier un capteur a un composant.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_asset-service.png}
+\caption{Cas d'utilisation de \texttt{asset-service}.}
+\label{fig:uc-asset-service}
+\end{figure}
+
+
+\subsection{\texttt{ingestion-service} --- Ingestion telemetrie}
+\label{sec:uc-ingestion-service}
+Les cas d'utilisation couverts sont : Envoyer une mesure, Envoyer un lot de mesures, Consulter une mesure, Declarer une source de donnees, Rejeter une mesure invalide.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_ingestion-service.png}
+\caption{Cas d'utilisation de \texttt{ingestion-service}.}
+\label{fig:uc-ingestion-service}
+\end{figure}
+
+
+\subsection{\texttt{feature-service} --- Extraction de features}
+\label{sec:uc-feature-service}
+Les cas d'utilisation couverts sont : Declarer un jeu de features, Extraire les features d'une mesure, Consulter un vecteur, Rejouer un historique.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_feature-service.png}
+\caption{Cas d'utilisation de \texttt{feature-service}.}
+\label{fig:uc-feature-service}
+\end{figure}
+
+
+\subsection{\texttt{inference-service} --- Inference ML}
+\label{sec:uc-inference-service}
+Les cas d'utilisation couverts sont : Obtenir une prediction, Consulter une prediction, Recharger le modele actif, Signaler une derive.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_inference-service.png}
+\caption{Cas d'utilisation de \texttt{inference-service}.}
+\label{fig:uc-inference-service}
+\end{figure}
+
+
+\subsection{\texttt{alert-service} --- Moteur d'alertes}
+\label{sec:uc-alert-service}
+Les cas d'utilisation couverts sont : Definir une regle d'alerte, Consulter les alertes, Acquitter une alerte, Cloturer une alerte, Consulter les statistiques.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_alert-service.png}
+\caption{Cas d'utilisation de \texttt{alert-service}.}
+\label{fig:uc-alert-service}
+\end{figure}
+
+
+\subsection{\texttt{maintenance-service} --- Maintenance \& feedback}
+\label{sec:uc-maintenance-service}
+Les cas d'utilisation couverts sont : Creer un ordre de travail, Affecter un technicien, Saisir une intervention, Saisir le feedback, Consulter les ordres.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_maintenance-service.png}
+\caption{Cas d'utilisation de \texttt{maintenance-service}.}
+\label{fig:uc-maintenance-service}
+\end{figure}
+
+
+\subsection{\texttt{notification-service} --- Notifications}
+\label{sec:uc-notification-service}
+Les cas d'utilisation couverts sont : Envoyer une notification, Gerer les gabarits, Consulter le journal, Reessayer une livraison.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_notification-service.png}
+\caption{Cas d'utilisation de \texttt{notification-service}.}
+\label{fig:uc-notification-service}
+\end{figure}
+
+
+\subsection{\texttt{reporting-service} --- Reporting \& KPIs}
+\label{sec:uc-reporting-service}
+Les cas d'utilisation couverts sont : Consulter les KPIs, Generer un rapport, Planifier un rapport, Telecharger un export.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_reporting-service.png}
+\caption{Cas d'utilisation de \texttt{reporting-service}.}
+\label{fig:uc-reporting-service}
+\end{figure}
+
+
+\subsection{\texttt{model-registry-service} --- Registre de modeles (MLOps)}
+\label{sec:uc-model-registry-service}
+Les cas d'utilisation couverts sont : Enregistrer un modele, Publier une version, Promouvoir une version, Consulter les metriques, Signaler une derive.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/uc_model-registry-service.png}
+\caption{Cas d'utilisation de \texttt{model-registry-service}.}
+\label{fig:uc-model-registry-service}
+\end{figure}

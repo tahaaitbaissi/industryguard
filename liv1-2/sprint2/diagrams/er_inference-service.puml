@@ -1,0 +1,74 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam linetype ortho
+entity "model_deployment" as model_deployment {
+  * id : uuid <<PK>>
+  --
+  model_version_id : uuid <<FK>>
+  --
+  environment : varchar(32)
+  --
+  status : varchar(32)
+  --
+  loaded_at : timestamptz
+}
+entity "prediction" as prediction {
+  * id : uuid <<PK>>
+  --
+  measurement_id : uuid <<FK>>
+  --
+  feature_vector_id : uuid <<FK>>
+  --
+  model_version_id : uuid <<FK>>
+  --
+  predicted_class : varchar(160)
+  --
+  confidence : double precision
+  --
+  scores : jsonb
+  --
+  latency_ms : integer
+}
+entity "prediction_score" as prediction_score {
+  * id : uuid <<PK>>
+  --
+  prediction_id : uuid <<FK>>
+  --
+  label : varchar(160)
+  --
+  score : double precision
+}
+entity "inference_audit" as inference_audit {
+  * id : uuid <<PK>>
+  --
+  prediction_id : uuid <<FK>>
+  --
+  model_checksum : varchar(160)
+  --
+  created_at : timestamptz
+}
+model_deployment ||--o{ prediction : sert
+prediction ||--o{ prediction_score : detaille
+prediction ||--o{ inference_audit : trace
+@enduml

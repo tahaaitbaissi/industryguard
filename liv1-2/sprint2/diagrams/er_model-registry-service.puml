@@ -1,0 +1,88 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam linetype ortho
+entity "ml_model" as ml_model {
+  * id : uuid <<PK>>
+  --
+  tenant_id : uuid <<FK>>
+  --
+  name : varchar(160)
+  --
+  task : varchar(32)
+  --
+  description : varchar(160)
+}
+entity "model_version" as model_version {
+  * id : uuid <<PK>>
+  --
+  model_id : uuid <<FK>>
+  --
+  version : varchar(160)
+  --
+  artifact_uri : varchar(160)
+  --
+  checksum : varchar(160)
+  --
+  stage : varchar(32)
+}
+entity "model_metric" as model_metric {
+  * id : uuid <<PK>>
+  --
+  version_id : uuid <<FK>>
+  --
+  name : varchar(160)
+  --
+  value : double precision
+  --
+  dataset : varchar(160)
+}
+entity "promotion" as promotion {
+  * id : uuid <<PK>>
+  --
+  version_id : uuid <<FK>>
+  --
+  from_stage : varchar(32)
+  --
+  to_stage : varchar(32)
+  --
+  approved_by : uuid
+  --
+  approved_at : timestamptz
+}
+entity "drift_report" as drift_report {
+  * id : uuid <<PK>>
+  --
+  version_id : uuid <<FK>>
+  --
+  metric : varchar(160)
+  --
+  score : double precision
+  --
+  detected_at : timestamptz
+}
+ml_model ||--o{ model_version : versionne
+model_version ||--o{ model_metric : mesure
+model_version ||--o{ promotion : promeut
+model_version ||--o{ drift_report : surveille
+@enduml

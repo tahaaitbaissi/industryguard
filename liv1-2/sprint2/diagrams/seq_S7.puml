@@ -1,0 +1,26 @@
+@startuml
+autonumber
+actor "Utilisateur" as U
+participant "UI" as UI
+participant "Keycloak" as KC
+participant "API Gateway" as G
+participant "Service" as S
+
+U -> UI : ouvrir l'application
+UI -> KC : /authorize (PKCE, openid profile)
+KC -> U : page de connexion + MFA
+U --> KC : identifiants + second facteur
+KC --> UI : code d'autorisation
+UI -> KC : /token (code + verifier)
+KC --> UI : access_token 15 min + refresh_token 8 h
+UI -> G : GET /api/v1/assets (Bearer)
+G -> G : verifier signature (JWKS), exp, scopes
+G -> S : requete + claims (tenant_id, roles)
+S --> G : 200
+G --> UI : 200
+
+opt expiration
+  UI -> KC : grant_type=refresh_token
+  KC --> UI : nouvel access_token
+end
+@enduml

@@ -1,0 +1,68 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam classAttributeIconSize 0
+package "model-registry-service" {
+class MlModel {
+  - id : UUID <<PK>>
+  - tenantId : UUID <<FK>>
+  - name : String
+  - task : MlTask
+  - description : String
+}
+class ModelVersion {
+  - id : UUID <<PK>>
+  - modelId : UUID <<FK>>
+  - version : String
+  - artifactUri : String
+  - checksum : String
+  - stage : Stage
+}
+class ModelMetric {
+  - id : UUID <<PK>>
+  - versionId : UUID <<FK>>
+  - name : String
+  - value : double
+  - dataset : String
+}
+class Promotion {
+  - id : UUID <<PK>>
+  - versionId : UUID <<FK>>
+  - fromStage : Stage
+  - toStage : Stage
+  - approvedBy : UUID
+  - approvedAt : Instant
+}
+class DriftReport {
+  - id : UUID <<PK>>
+  - versionId : UUID <<FK>>
+  - metric : String
+  - score : double
+  - detectedAt : Instant
+}
+MlModel "1" --> "0..*" ModelVersion : versionne
+ModelVersion "1" --> "0..*" ModelMetric : mesure
+ModelVersion "1" --> "0..*" Promotion : promeut
+ModelVersion "1" --> "0..*" DriftReport : surveille
+}
+@enduml

@@ -1,0 +1,215 @@
+\subsection*{identity-service --- Identite \& acces}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{identity-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-identity-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{GET} & \texttt{/tenants/{id}} & - & TenantDto & 200,404 & PLATFORM\_ADMIN \\
+\texttt{POST} & \texttt{/tenants} & CreateTenantRequest & TenantDto & 201,400,409 & PLATFORM\_ADMIN \\
+\texttt{GET} & \texttt{/users} & - & Page<UserDto> & 200 & TENANT\_ADMIN \\
+\texttt{GET} & \texttt{/users/{id}} & - & UserDto & 200,404 & TENANT\_ADMIN \\
+\texttt{PATCH} & \texttt{/users/{id}/role} & ChangeRoleRequest & UserDto & 200,400,404 & TENANT\_ADMIN \\
+\texttt{GET} & \texttt{/me} & - & UserDto & 200,401 & authenticated \\
+\texttt{POST} & \texttt{/api-clients} & CreateApiClientRequest & ApiClientSecretDto & 201,400 & TENANT\_ADMIN \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{asset-service --- Actifs \& capteurs}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{asset-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-asset-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{GET} & \texttt{/sites} & - & List<SiteDto> & 200 & VIEWER \\
+\texttt{POST} & \texttt{/sites} & CreateSiteRequest & SiteDto & 201,400 & TENANT\_ADMIN \\
+\texttt{GET} & \texttt{/assets} & q,lineId,criticality & Page<AssetDto> & 200 & VIEWER \\
+\texttt{POST} & \texttt{/assets} & CreateAssetRequest & AssetDto & 201,400 & RELIABILITY\_ENGINEER \\
+\texttt{GET} & \texttt{/assets/{id}/hierarchy} & - & AssetHierarchyDto & 200,404 & VIEWER \\
+\texttt{POST} & \texttt{/sensors} & CreateSensorRequest & SensorDto & 201,400 & RELIABILITY\_ENGINEER \\
+\texttt{POST} & \texttt{/sensors/{id}/bindings} & BindSensorRequest & SensorBindingDto & 201,404,409 & RELIABILITY\_ENGINEER \\
+\texttt{GET} & \texttt{/internal/v1/sensors/{id}} & - & SensorDto & 200,404 & service \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{ingestion-service --- Ingestion telemetrie}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{ingestion-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-ingestion-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{POST} & \texttt{/measurements} & MeasurementRequest & MeasurementAcceptedDto & 202,400,404,409 & OPERATOR/service \\
+\texttt{POST} & \texttt{/measurements:batch} & MeasurementBatchRequest & BatchAcceptedDto & 202,400,413 & service \\
+\texttt{GET} & \texttt{/measurements/{id}} & - & MeasurementDto & 200,404 & VIEWER \\
+\texttt{GET} & \texttt{/measurements} & sensorId,from,to & Page<MeasurementDto> & 200 & VIEWER \\
+\texttt{POST} & \texttt{/datasources} & CreateDataSourceRequest & DataSourceDto & 201,400 & TENANT\_ADMIN \\
+\texttt{gRPC} & \texttt{IngestService.Ingest} & IngestRequest & IngestReply & OK,INVALID\_ARGUMENT & service \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{feature-service --- Extraction de features}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{feature-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-feature-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{GET} & \texttt{/feature-sets} & - & List<FeatureSetDto> & 200 & VIEWER \\
+\texttt{POST} & \texttt{/feature-sets} & CreateFeatureSetRequest & FeatureSetDto & 201,400 & DATA\_SCIENTIST \\
+\texttt{GET} & \texttt{/features/{measurementId}} & - & FeatureVectorDto & 200,404 & service \\
+\texttt{POST} & \texttt{/features:extract} & ExtractRequest & FeatureVectorDto & 200,400 & service \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{inference-service --- Inference ML}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{inference-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-inference-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{POST} & \texttt{/predictions} & PredictRequest & PredictionDto & 200,400,503 & service \\
+\texttt{GET} & \texttt{/predictions/{id}} & - & PredictionDto & 200,404 & VIEWER \\
+\texttt{GET} & \texttt{/predictions} & assetId,from,to & Page<PredictionDto> & 200 & VIEWER \\
+\texttt{GET} & \texttt{/models/active} & - & ActiveModelDto & 200,503 & service \\
+\texttt{POST} & \texttt{/models/reload} & - & ActiveModelDto & 200,503 & PLATFORM\_ADMIN \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{alert-service --- Moteur d'alertes}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{alert-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-alert-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{GET} & \texttt{/rules} & - & List<AlertRuleDto> & 200 & RELIABILITY\_ENGINEER \\
+\texttt{POST} & \texttt{/rules} & CreateRuleRequest & AlertRuleDto & 201,400 & RELIABILITY\_ENGINEER \\
+\texttt{GET} & \texttt{/alerts} & status,severity,assetId & Page<AlertDto> & 200 & VIEWER \\
+\texttt{POST} & \texttt{/alerts/{id}/ack} & AckRequest & AlertDto & 200,404,409 & OPERATOR \\
+\texttt{POST} & \texttt{/alerts/{id}/close} & CloseRequest & AlertDto & 200,404,409 & RELIABILITY\_ENGINEER \\
+\texttt{GET} & \texttt{/alerts/stats} & from,to & AlertStatsDto & 200 & VIEWER \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{maintenance-service --- Maintenance \& feedback}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{maintenance-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-maintenance-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{POST} & \texttt{/work-orders} & CreateWorkOrderRequest & WorkOrderDto & 201,400,409 & RELIABILITY\_ENGINEER \\
+\texttt{GET} & \texttt{/work-orders} & status,assignedTo & Page<WorkOrderDto> & 200 & VIEWER \\
+\texttt{PATCH} & \texttt{/work-orders/{id}} & UpdateWorkOrderRequest & WorkOrderDto & 200,400,404 & MAINTENANCE\_TECH \\
+\texttt{POST} & \texttt{/work-orders/{id}/interventions} & InterventionRequest & InterventionDto & 201,404,409 & MAINTENANCE\_TECH \\
+\texttt{POST} & \texttt{/work-orders/{id}/feedback} & FeedbackRequest & FeedbackDto & 201,404,409 & MAINTENANCE\_TECH \\
+\texttt{GET} & \texttt{/work-orders/{id}} & - & WorkOrderDto & 200,404 & VIEWER \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{notification-service --- Notifications}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{notification-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-notification-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{POST} & \texttt{/notifications} & SendNotificationRequest & NotificationDto & 202,400 & service \\
+\texttt{GET} & \texttt{/notifications/{id}} & - & NotificationDto & 200,404 & TENANT\_ADMIN \\
+\texttt{GET} & \texttt{/templates} & - & List<TemplateDto> & 200 & TENANT\_ADMIN \\
+\texttt{POST} & \texttt{/templates} & TemplateRequest & TemplateDto & 201,400 & TENANT\_ADMIN \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{reporting-service --- Reporting \& KPIs}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{reporting-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-reporting-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{GET} & \texttt{/kpis} & assetId,from,to,granularity & List<KpiDto> & 200 & VIEWER \\
+\texttt{GET} & \texttt{/reports} & - & List<ReportDefinitionDto> & 200 & VIEWER \\
+\texttt{POST} & \texttt{/reports} & CreateReportRequest & ReportDefinitionDto & 201,400 & RELIABILITY\_ENGINEER \\
+\texttt{GET} & \texttt{/reports/{id}/runs} & - & List<ReportRunDto> & 200 & VIEWER \\
+\texttt{GET} & \texttt{/reports/runs/{runId}/download} & - & binary & 200,404 & VIEWER \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{model-registry-service --- Registre de modeles (MLOps)}
+\begin{table}[H]
+\centering
+\caption{Catalogue REST de \texttt{model-registry-service}. Les chemins sont relatifs au prefixe \texttt{/api/v1}.}
+\label{tab:api-model-registry-service}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.3cm}L{3.3cm}L{3.4cm}L{3.2cm}L{1.7cm}L{1.9cm}@{}}
+\toprule
+Methode & Chemin & Requete & Reponse & Codes & Role \\
+\midrule
+\texttt{POST} & \texttt{/models} & CreateModelRequest & ModelDto & 201,400 & DATA\_SCIENTIST \\
+\texttt{POST} & \texttt{/models/{id}/versions} & CreateVersionRequest & VersionDto & 201,400,404 & DATA\_SCIENTIST \\
+\texttt{GET} & \texttt{/models/{id}/versions} & - & List<VersionDto> & 200 & VIEWER \\
+\texttt{POST} & \texttt{/versions/{id}/promote} & PromoteRequest & VersionDto & 200,400,409 & PLATFORM\_ADMIN \\
+\texttt{GET} & \texttt{/models/active} & tenantId,name & ActiveModelDto & 200,404 & service \\
+\texttt{POST} & \texttt{/drift-reports} & DriftReportRequest & DriftReportDto & 201,400 & service \\
+\bottomrule
+\end{tabular}
+\end{table}

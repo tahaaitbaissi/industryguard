@@ -1,0 +1,64 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam linetype ortho
+entity "notification_template" as notification_template {
+  * id : uuid <<PK>>
+  --
+  code : varchar(160)
+  --
+  channel : varchar(32)
+  --
+  subject : varchar(160)
+  --
+  body : text
+  --
+  locale : varchar(160)
+}
+entity "notification" as notification {
+  * id : uuid <<PK>>
+  --
+  template_id : uuid <<FK>>
+  --
+  recipient : varchar(160)
+  --
+  payload : jsonb
+  --
+  status : varchar(32)
+  --
+  created_at : timestamptz
+}
+entity "delivery_attempt" as delivery_attempt {
+  * id : uuid <<PK>>
+  --
+  notification_id : uuid <<FK>>
+  --
+  attempt : integer
+  --
+  result : varchar(160)
+  --
+  error : varchar(160)
+}
+notification_template ||--o{ notification : instancie
+notification ||--o{ delivery_attempt : tente
+@enduml

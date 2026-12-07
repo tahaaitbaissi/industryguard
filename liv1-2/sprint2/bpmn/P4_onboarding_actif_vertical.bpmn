@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_P4" targetNamespace="http://industryguard.emsi/bpmn">
+  <bpmn:process id="P4" name="Onboarding d&#39;un actif et de ses capteurs" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Nouvel equipement">
+      <bpmn:outgoing>f01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Site" name="Creer site et ligne">
+      <bpmn:incoming>f01</bpmn:incoming>
+      <bpmn:outgoing>f02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Asset" name="Creer actif et composants">
+      <bpmn:incoming>f02</bpmn:incoming>
+      <bpmn:outgoing>f03</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Sensors" name="Declarer les capteurs">
+      <bpmn:incoming>f03</bpmn:incoming>
+      <bpmn:outgoing>f04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Bind" name="Lier capteurs aux composants">
+      <bpmn:incoming>f04</bpmn:incoming>
+      <bpmn:outgoing>f05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Source" name="Declarer la source de donnees">
+      <bpmn:incoming>f05</bpmn:incoming>
+      <bpmn:outgoing>f06</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Test" name="Envoyer une mesure de test">
+      <bpmn:incoming>f06</bpmn:incoming>
+      <bpmn:incoming>f09</bpmn:incoming>
+      <bpmn:outgoing>f07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GwTest" name="Mesure valide ?">
+      <bpmn:incoming>f07</bpmn:incoming>
+      <bpmn:outgoing>f08</bpmn:outgoing>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Fix" name="Corriger liaison ou protocole">
+      <bpmn:incoming>f08</bpmn:incoming>
+      <bpmn:outgoing>f09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activate" name="Activer actif et regles">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End" name="Actif operationnel">
+      <bpmn:incoming>f11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f01" sourceRef="Start" targetRef="Site" />
+    <bpmn:sequenceFlow id="f02" sourceRef="Site" targetRef="Asset" />
+    <bpmn:sequenceFlow id="f03" sourceRef="Asset" targetRef="Sensors" />
+    <bpmn:sequenceFlow id="f04" sourceRef="Sensors" targetRef="Bind" />
+    <bpmn:sequenceFlow id="f05" sourceRef="Bind" targetRef="Source" />
+    <bpmn:sequenceFlow id="f06" sourceRef="Source" targetRef="Test" />
+    <bpmn:sequenceFlow id="f07" sourceRef="Test" targetRef="GwTest" />
+    <bpmn:sequenceFlow id="f08" name="Non" sourceRef="GwTest" targetRef="Fix" />
+    <bpmn:sequenceFlow id="f09" sourceRef="Fix" targetRef="Test" />
+    <bpmn:sequenceFlow id="f10" name="Oui" sourceRef="GwTest" targetRef="Activate" />
+    <bpmn:sequenceFlow id="f11" sourceRef="Activate" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P4">
+    <bpmndi:BPMNPlane id="BPMNPlane_P4" bpmnElement="P4">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="52" y="57" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Site_di" bpmnElement="Site">
+        <dc:Bounds x="30" y="175" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Asset_di" bpmnElement="Asset">
+        <dc:Bounds x="30" y="325" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sensors_di" bpmnElement="Sensors">
+        <dc:Bounds x="30" y="475" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bind_di" bpmnElement="Bind">
+        <dc:Bounds x="30" y="625" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Source_di" bpmnElement="Source">
+        <dc:Bounds x="30" y="775" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Test_di" bpmnElement="Test">
+        <dc:Bounds x="30" y="925" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwTest_di" bpmnElement="GwTest" isMarkerVisible="true">
+        <dc:Bounds x="45" y="1100" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fix_di" bpmnElement="Fix">
+        <dc:Bounds x="30" y="1225" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activate_di" bpmnElement="Activate">
+        <dc:Bounds x="170" y="1225" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="192" y="1407" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f01_di" bpmnElement="f01">
+        <di:waypoint x="70" y="93" />
+        <di:waypoint x="70" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f02_di" bpmnElement="f02">
+        <di:waypoint x="70" y="275" />
+        <di:waypoint x="70" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_di" bpmnElement="f03">
+        <di:waypoint x="70" y="425" />
+        <di:waypoint x="70" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_di" bpmnElement="f04">
+        <di:waypoint x="70" y="575" />
+        <di:waypoint x="70" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f05_di" bpmnElement="f05">
+        <di:waypoint x="70" y="725" />
+        <di:waypoint x="70" y="775" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_di" bpmnElement="f06">
+        <di:waypoint x="70" y="875" />
+        <di:waypoint x="70" y="925" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f07_di" bpmnElement="f07">
+        <di:waypoint x="70" y="1025" />
+        <di:waypoint x="70" y="1100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f08_di" bpmnElement="f08">
+        <di:waypoint x="70" y="1150" />
+        <di:waypoint x="70" y="1225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="95" y="1125" />
+        <di:waypoint x="210" y="1125" />
+        <di:waypoint x="210" y="1225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f09_di" bpmnElement="f09">
+        <di:waypoint x="110" y="1275" />
+        <di:waypoint x="140" y="1275" />
+        <di:waypoint x="140" y="975" />
+        <di:waypoint x="110" y="975" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="210" y="1325" />
+        <di:waypoint x="210" y="1407" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

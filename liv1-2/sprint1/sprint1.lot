@@ -1,0 +1,45 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Hypothèses de conception.}}{2}{table.1.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces User stories du MVP.}}{3}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Exigences fonctionnelles.}}{3}{table.2.2}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Règles métier structurantes.}}{4}{table.2.3}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Exigences non fonctionnelles et cibles mesurables.}}{7}{table.3.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Acteurs du systeme.}}{8}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Matrice des permissions (A = administrer, L = lire, E = écrire, X = exécuter).}}{8}{table.4.2}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Contextes bornés et leur responsabilité.}}{10}{table.5.1}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Glossaire du domaine.}}{10}{table.5.2}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Alternatives architecturales.}}{13}{table.6.1}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Synthese des dix microservices.}}{13}{table.6.2}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.1}{\ignorespaces Appels synchrones entre services.}}{21}{table.8.1}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces Critères de choix entre les deux courtiers.}}{22}{table.caption.8}%
+\contentsline {table}{\numberline {8.3}{\ignorespaces Matrice des communications. S = appel synchrone (REST/Feign/gRPC), A = evenement asynchrone (Kafka). Lignes = emetteur, colonnes = destinataire.}}{22}{table.caption.9}%
+\contentsline {table}{\numberline {8.4}{\ignorespaces Patterns de communication et leur rôle.}}{23}{table.8.4}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {9.1}{\ignorespaces Matrice technologique (versions a date de decembre 2026).}}{24}{table.9.1}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Types de stockage et affectation.}}{25}{table.9.2}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {11.1}{\ignorespaces Menaces STRIDE et parades.}}{29}{table.11.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {12.1}{\ignorespaces Scénarios de défaillance et comportement attendu.}}{31}{table.12.1}%
+\contentsline {table}{\numberline {12.2}{\ignorespaces Objectifs de niveau de service.}}{31}{table.12.2}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {13.1}{\ignorespaces Compromis assumés.}}{35}{table.13.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {14.1}{\ignorespaces Registre des risques.}}{37}{table.14.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {15.1}{\ignorespaces Découpage en versions.}}{38}{table.15.1}%
+\contentsline {table}{\numberline {15.2}{\ignorespaces Plan de livraison pour trois étudiants.}}{38}{table.15.2}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Couverture des taches du cahier des charges.}}{40}{table.A.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

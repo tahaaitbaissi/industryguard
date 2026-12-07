@@ -1,0 +1,1001 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{rotating}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{amssymb}
+
+\definecolor{igblue}{HTML}{2F5D8A}
+\definecolor{iglight}{HTML}{EDF2F9}
+\definecolor{iggreen}{HTML}{2E7D4F}
+\definecolor{igorange}{HTML}{B5651D}
+
+\hypersetup{colorlinks=true,linkcolor=igblue,urlcolor=igblue,citecolor=igblue,
+  pdftitle={IndustryGuard - Sprint 1 - Architecture microservices},
+  pdfauthor={Taha Ait Baissi, Mohamed Amine El Hezzam, Khalil Boucetta}}
+
+\titleformat{\chapter}[hang]{\bfseries\LARGE\color{igblue}}{\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\section}[hang]{\bfseries\Large\color{igblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}[hang]{\bfseries\large}{\thesubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{igblue}IndustryGuard}
+\fancyhead[R]{\small Sprint 1 --- Architecture microservices}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{iglight},
+  frame=single,rulecolor=\color{igblue!40},breaklines=true,
+  keywordstyle=\color{igblue}\bfseries,commentstyle=\color{iggreen},
+  showstringspaces=false}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\newcommand{\svc}[1]{\texttt{#1}}
+\newcommand{\figref}[1]{figure~\ref{#1}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ cover
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+{\large \textsc{École Marocaine des Sciences de l'Ingénieur} --- Marrakech}\\[0.2cm]
+{\large Département Informatique}\\[1.6cm]
+{\color{igblue}\rule{\textwidth}{1.2pt}}\\[0.8cm]
+{\Huge\bfseries IndustryGuard}\\[0.4cm]
+{\Large Plateforme de maintenance prédictive\\ pour équipements industriels}\\[1.2cm]
+{\LARGE\bfseries Sprint 1}\\[0.3cm]
+{\LARGE Architecture microservices}\\[0.5cm]
+{\large Dossier d'architecture, de justification et de décision}\\[1.0cm]
+{\color{igblue}\rule{\textwidth}{1.2pt}}\\[1.8cm]
+
+\begin{tabular}{ll}
+\textbf{Réalisé par} & Taha Ait Baissi \\
+                     & Mohamed Amine El Hezzam \\
+                     & Khalil Boucetta \\[0.35cm]
+\textbf{Encadré par} & Pr.\ Mohamed Lachgar \\[0.35cm]
+\textbf{Version}     & 1.0 \\[0.35cm]
+\textbf{Date}        & Décembre 2026 \\
+\end{tabular}
+
+\vfill
+{\small Document de conception --- Sprint 1 (3 jours) : définition de l'architecture microservices.}
+\end{titlepage}
+
+% ------------------------------------------------------------------ front matter
+\pagenumbering{roman}
+\chapter*{Résumé exécutif}
+\addcontentsline{toc}{chapter}{Résumé exécutif}
+
+IndustryGuard est une plateforme de maintenance conditionnelle qui ingère des fenêtres de
+mesure vibratoire, les transforme en descripteurs, exécute un modèle de classification et
+déclenche une alerte lorsqu'une règle métier est satisfaite. Le présent dossier couvre le
+premier sprint : transformer cette ambition en une architecture microservices cohérente,
+justifiée et réalisable par une équipe de trois étudiants en six jours.
+
+Le système est découpé en \textbf{dix services métier} regroupés en trois familles
+(acquisition et analyse, exploitation, référentiels et pilotage) et s'appuie sur quatre
+services d'infrastructure (passerelle, découverte, configuration, identité). Chaque service
+possède sa propre base de données ; les échanges synchrones se limitent aux lectures de
+référentiel et aux commandes, tandis que les flux de mesure, de prédiction et d'alerte
+circulent sous forme d'événements Kafka. Les notifications utilisent RabbitMQ pour ses
+files de travail, ses reprises et ses files d'attente mortes. La sécurité repose sur
+Keycloak (OIDC), des jetons JWT courts, des rôles et un isolement multi-tenant à trois
+niveaux. La résilience combine Resilience4j, le motif \textit{outbox}, des consommateurs
+idempotents et des sagas par chorégraphie. L'exploitation s'appuie sur Kubernetes, GitOps,
+Prometheus, Grafana, Loki et Tempo.
+
+Le dossier justifie chaque décision par un ADR, évalue les alternatives (monolithe, SOA,
+serverless), identifie les risques et fixe des objectifs mesurables : 99,9\,\% de
+disponibilité pour les services critiques, p99 de 150\,ms à l'ingestion, p99 de 300\,ms à
+l'inférence, p95 de 5\,s de la mesure à l'alerte, RPO de 5 minutes et RTO de 30 minutes.
+Il se termine par un plan de livraison en six sprints et par la matrice de couverture des
+quatorze tâches demandées.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Acronymes}
+\addcontentsline{toc}{chapter}{Acronymes}
+\begin{longtable}{@{}L{3.2cm}L{11.5cm}@{}}
+\toprule
+Sigle & Signification \\
+\midrule
+ADR & Architecture Decision Record \\
+API & Application Programming Interface \\
+BPMN & Business Process Model and Notation \\
+CQRS & Command Query Responsibility Segregation \\
+DDD & Domain-Driven Design \\
+DLQ & Dead Letter Queue \\
+DTO & Data Transfer Object \\
+JWT & JSON Web Token \\
+KPI & Key Performance Indicator \\
+MTBF & Mean Time Between Failures \\
+MTTR & Mean Time To Repair \\
+OIDC & OpenID Connect \\
+RBAC & Role-Based Access Control \\
+RPO / RTO & Recovery Point / Time Objective \\
+SLO / SLI & Service Level Objective / Indicator \\
+STRIDE & Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege \\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\pagenumbering{arabic}
+
+% ------------------------------------------------------------------ 1
+\chapter{Contexte et objectifs}
+
+\section{Contexte industriel}
+
+Dans une usine, un arrêt non planifié d'une ligne de production coûte généralement plus
+cher que l'entretien qui l'aurait évité. La maintenance conditionnelle remplace le
+calendrier par la mesure : on équipe les machines de capteurs, on observe leur signature
+vibratoire ou électrique, et on intervient lorsque la signature change. La difficulté n'est
+pas de collecter la donnée --- les capteurs et les automates en produisent déjà --- mais de
+la transformer en une décision exploitable, au bon moment, pour la bonne personne.
+
+Le projet IndustryGuard répond à ce besoin avec une plateforme multi-site qui :
+\begin{itemize}[leftmargin=*]
+  \item reçoit des fenêtres de mesure de plusieurs protocoles (REST, gRPC, passerelles IoT) ;
+  \item calcule des descripteurs et exécute un modèle de classification par fenêtre ;
+  \item applique des règles d'alerte par actif et par sévérité ;
+  \item ouvre des ordres de travail, notifie les équipes et recueille le retour terrain ;
+  \item agrège les indicateurs de fiabilité (MTBF, MTTR, disponibilité, faux positifs) ;
+  \item versionne les modèles et surveille leur dérive.
+\end{itemize}
+
+\section{Problématique architecturale}
+
+La plateforme réunit des charges aux profils opposés. L'ingestion est un flux continu, à
+fort débit, sensible à la latence et tolerant la perte de quelques messages. L'inférence
+est une opération CPU/GPU lourde, parallélisable, dont la disponibilité conditionne la
+valeur du service. La gestion des actifs est un CRUD relationnel à faible débit mais à
+forte intégrité. Le reporting est analytique, périodique et volumineux. Enfin, la
+maintenance et les notifications exigent des garanties de livraison et des reprises.
+
+Un déploiement unique imposerait de dimensionner l'ensemble pour le pic d'ingestion, de
+redéployer le reporting à chaque correction d'un service, et de coupler des équipes qui
+n'ont ni le même rythme ni les mêmes contraintes. C'est cette hétérogénéité qui motive le
+découpage en microservices, et non une préférence de style.
+
+\section{Objectifs du sprint}
+
+Les objectifs sont ceux fixés par le cahier des charges :
+\begin{enumerate}[leftmargin=*]
+  \item identifier les besoins fonctionnels et non fonctionnels ;
+  \item identifier les acteurs et les domaines métier ;
+  \item décomposer le système en services autonomes et définir leur responsabilité ;
+  \item choisir les technologies, les bases de données et les modes de communication ;
+  \item définir la sécurité, la résilience, le monitoring et la traçabilité ;
+  \item produire le diagramme d'architecture détaillé et justifier les choix.
+\end{enumerate}
+
+\section{Périmètre et hors-périmètre}
+
+\textbf{Inclus} : l'architecture logique et physique, le catalogue des services, les
+contrats d'interface de haut niveau, les décisions technologiques, la sécurité, la
+résilience, l'observabilité, le déploiement et le plan de livraison.
+
+\textbf{Exclu de ce sprint} : l'implémentation du code, les schémas de base détaillés (traités
+au sprint 2), les tests de charge réels, la certification de sécurité et le chiffrage
+budgétaire d'infrastructure.
+
+\section{Méthode}
+
+L'équipe a appliqué une démarche en cinq temps :
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Event Storming} sur tableau blanc pour lister les événements métier, les
+        commandes et les acteurs, et faire apparaître les frontières naturelles.
+  \item \textbf{Domain-Driven Design} pour regrouper ces frontières en contextes bornés et
+        définir un langage omniprésent.
+  \item \textbf{Architecture par capacités} pour vérifier que chaque contexte correspond à
+        une capacité métier et non à une couche technique.
+  \item \textbf{ADR} pour tracer chaque décision structurante, ses alternatives et ses
+        conséquences.
+  \item \textbf{Revue ATAM allégée} pour éprouver les scénarios de qualité, identifier les
+        points de sensibilité et les compromis.
+\end{enumerate}
+
+\section{Hypothèses et contraintes}
+
+\begin{longtable}{@{}L{4.0cm}L{10.8cm}@{}}
+\caption{Hypothèses de conception.}\label{tab:hypotheses}\\
+\toprule
+Sujet & Hypothèse retenue \\
+\midrule
+Équipe & Trois étudiants, six jours pour les deux sprints de conception \\
+Compétences & Java/Spring, SQL, Docker, bases du cloud ; pas d'expérience Kafka en production \\
+Infrastructure cible & Kubernetes managé ou cluster auto-hébergé, multi-zone \\
+Volumétrie initiale & 500 capteurs, une mesure par seconde en moyenne, pic à 5\,000\,msg/s \\
+Rétention & 12 mois de mesures agrégées, 30 jours de signaux bruts \\
+Clients & Interface web, passerelles IoT, ERP de maintenance (webhooks) \\
+Contraintes & Pas de dépendance à un fournisseur cloud unique ; données hébergées au Maroc \\
+\bottomrule
+\end{longtable}
+
+% ------------------------------------------------------------------ 2
+\chapter{Besoins fonctionnels}
+
+\section{Recueil et personas}
+
+Quatre personas structurent les parcours : l'\textbf{ingénieur fiabilité}, qui configure les
+actifs et les règles ; l'\textbf{opérateur}, qui surveille et acquitte ; le
+\textbf{technicien}, qui intervient et renseigne le diagnostic ; le \textbf{data scientist},
+qui publie et surveille les modèles. À ces personas s'ajoutent deux acteurs système : la
+passerelle capteur et le planificateur de rapports.
+
+\section{User stories principales}
+
+\begin{longtable}{@{}L{1.0cm}L{4.4cm}L{6.2cm}L{3.0cm}@{}}
+\caption{User stories du MVP.}\label{tab:us}\\
+\toprule
+ID & En tant que & Je veux & Afin de \\
+\midrule
+US-01 & Ingénieur fiabilité & créer un site, une ligne et un actif & représenter mon installation \\
+US-02 & Ingénieur fiabilité & déclarer un capteur et le lier à un composant & savoir d'où vient la mesure \\
+US-03 & Passerelle & envoyer une mesure idempotente & éviter les doublons \\
+US-04 & Opérateur & voir les alertes ouvertes par actif & prioriser mon intervention \\
+US-05 & Opérateur & acquitter une alerte & signaler que je l'ai prise en charge \\
+US-06 & Technicien & saisir le diagnostic et le verdict & améliorer le modèle \\
+US-07 & Ingénieur fiabilité & définir un seuil et un nombre de confirmations & réduire les fausses alertes \\
+US-08 & Superviseur & consulter MTBF, MTTR et disponibilité & piloter la maintenance \\
+US-09 & Data scientist & publier une version de modèle & la tester puis la promouvoir \\
+US-10 & Administrateur & approuver une promotion & garder le contrôle \\
+\bottomrule
+\end{longtable}
+
+\section{Exigences fonctionnelles}
+
+Le catalogue complet figure en table~\ref{tab:rf}. Chaque exigence est priorisée selon
+MoSCoW : \textbf{Must} pour le MVP (14 exigences), \textbf{Should} pour la première version
+(5), \textbf{Could} pour les évolutions (1). Le MVP couvre l'onboarding, l'ingestion,
+l'inférence, l'alerte, l'ordre de travail et le registre de modèles ; le reporting avancé
+et les exports sont planifiés pour la version suivante.
+
+\input{generated/requirements}
+
+\section{Règles métier}
+
+\begin{longtable}{@{}L{1.3cm}L{13.4cm}@{}}
+\caption{Règles métier structurantes.}\label{tab:br}\\
+\toprule
+ID & Règle \\
+\midrule
+BR-01 & Une mesure est identifiée par (capteur, début de fenêtre, checksum) ; un doublon renvoie l'identifiant existant. \\
+BR-02 & Une fenêtre doit contenir exactement la longueur déclarée par le capteur, sans valeur manquante. \\
+BR-03 & Une alerte n'est créée qu'après $N$ prédictions anormales consécutives, $N$ étant défini par la règle. \\
+BR-04 & Une alerte ne peut être cloturée que si elle a été acquittée ou si un ordre de travail a été annulé. \\
+BR-05 & Un ordre de travail hérite de la criticité de l'actif et de la sévérité de l'alerte. \\
+BR-06 & Un feedback de maintenance ne modifie jamais une prédiction passée ; il alimente le registre. \\
+BR-07 & Un modèle ne passe en production qu'après approbation explicite et vérification du checksum. \\
+BR-08 & Une prédiction conserve l'identifiant de la version de modèle et de la version de features. \\
+BR-09 & Toute requête est filtrée par le tenant du jeton ; aucun service ne peut y déroger. \\
+BR-10 & Les événements sont immuables ; une correction produit un nouvel événement. \\
+\bottomrule
+\end{longtable}
+
+% ------------------------------------------------------------------ 3
+\chapter{Besoins non fonctionnels}
+
+\section{Performance et capacité}
+
+Le dimensionnement part de 500 capteurs à une mesure par seconde, soit 500\,msg/s en
+régime nominal et 5\,000\,msg/s en pointe. Une fenêtre de 1\,024 échantillons en
+\texttt{float32} occupe 4\,Ko ; le débit brut est donc de 20\,Mo/s en pointe, soit
+1,7\,To/jour avant compression. Le stockage objet absorbe les signaux bruts, tandis que
+TimescaleDB ne conserve que les métadonnées et les agrégats. Les objectifs de latence sont
+fixés par usage : 150\,ms à l'ingestion, 300\,ms à l'inférence, 5\,s de bout en bout pour
+l'alerte.
+
+\section{Disponibilité et continuité}
+
+Les services critiques (ingestion, inférence, alerte) visent 99,9\,\% de disponibilité
+mensuelle, soit environ 43 minutes d'indisponibilité. Les services de gestion visent
+99,5\,\%. La perte de données acceptable est de 5 minutes (RPO) et le retour à la normale
+de 30 minutes (RTO). Ces objectifs imposent des bases répliquées, un broker Kafka à trois
+nœuds et des sauvegardes testées.
+
+\section{Scalabilité}
+
+Trois axes sont distingués : \emph{horizontal} (ajout de replicas sans état),
+\emph{partitionné} (topics Kafka et hypertables TimescaleDB) et \emph{fonctionnel} (chaque
+service peut être redimensionné indépendamment). L'ingestion et l'inférence sont les deux
+seuls services autorisés à dépasser cinq replicas ; les autres restent en deçà pour
+préserver la lisibilité opérationnelle.
+
+\section{Sécurité et conformité}
+
+Le système manipule des données d'équipement (non personnelles) et des comptes
+utilisateurs (personnelles). Il applique donc la minimisation, la durée de conservation,
+le chiffrement au repos et en transit, la journalisation des accès et la possibilité
+d'effacement d'un compte. L'authentification est déléguée à Keycloak ; aucun mot de passe
+ne transite dans les services.
+
+\section{Observabilité et exploitabilité}
+
+Chaque requête porte un identifiant de corrélation propagé de la passerelle jusqu'à la base.
+Les métriques suivent les modèles RED (débit, erreurs, durée) et USE (utilisation,
+saturation, erreurs). Les journaux sont structurés en JSON et corrélés par trace. Trois
+tableaux de bord minimum sont exigés : santé de la plateforme, qualité de l'inférence,
+activité de maintenance.
+
+\section{Maintenabilité et évolutivité}
+
+Le couplage est limité par trois règles : pas de base partagée, pas d'appel synchrone dans
+une chaîne de plus de deux services, pas de contrat implicite. Les contrats REST sont
+publiés en OpenAPI et vérifiés par des tests de contrat. Les événements sont versionnés et
+les consommateurs tolèrent les champs inconnus.
+
+\input{generated/nfr}
+
+% ------------------------------------------------------------------ 4
+\chapter{Acteurs et rôles}
+
+\section{Acteurs}
+
+\input{generated/actors}
+
+\section{Matrice RBAC}
+
+\begin{longtable}{@{}L{4.6cm}C{1.2cm}C{1.2cm}C{1.2cm}C{1.2cm}C{1.2cm}C{1.2cm}@{}}
+\caption{Matrice des permissions (A = administrer, L = lire, E = écrire, X = exécuter).}\label{tab:rbac}\\
+\toprule
+Permission & Admin. plateforme & Admin. tenant & Ing. fiabilité & Opérateur & Technicien & Data scientist \\
+\midrule
+Gérer les tenants & A & -- & -- & -- & -- & -- \\
+Gérer utilisateurs et rôles & L & A & -- & -- & -- & -- \\
+Gérer les actifs & L & A & E & L & L & -- \\
+Déclarer une source & -- & A & E & -- & -- & -- \\
+Envoyer une mesure & -- & -- & -- & E & -- & -- \\
+Consulter les prédictions & L & L & L & L & L & L \\
+Définir les règles d'alerte & -- & L & A & L & -- & -- \\
+Acquitter une alerte & -- & -- & E & E & L & -- \\
+Cloturer une alerte & -- & -- & E & -- & L & -- \\
+Créer un ordre de travail & -- & L & E & L & L & -- \\
+Saisir un feedback & -- & -- & -- & -- & E & -- \\
+Consulter les KPIs & L & L & L & L & L & L \\
+Gérer les modèles & -- & L & -- & -- & -- & E \\
+Promouvoir un modèle & A & -- & -- & -- & -- & L \\
+Consulter l'audit & A & A & L & -- & -- & -- \\
+\bottomrule
+\end{longtable}
+
+\section{Isolement multi-tenant}
+
+L'isolement est assuré à trois niveaux. \textbf{Niveau 1} : le jeton JWT contient un claim
+\texttt{tenant\_id} signé, que la passerelle vérifie et propage. \textbf{Niveau 2} : chaque
+service applique un filtre Hibernate qui ajoute systématiquement la clause de tenant ; une
+requête sans tenant est rejetée. \textbf{Niveau 3} : les bases sont logiquement séparées par
+tenant (colonne indexée) et, pour les clients critiques, physiquement séparées
+(\textit{schema-per-tenant}). Un test d'intrusion interne vérifie qu'aucun endpoint ne
+renvoie de ligne d'un autre tenant.
+
+% ------------------------------------------------------------------ 5
+\chapter{Domaines métiers et contextes bornés}
+
+\section{Event Storming}
+
+L'atelier a produit une chronologie d'événements : \emph{mesure reçue}, \emph{features
+calculées}, \emph{prédiction produite}, \emph{alerte levée}, \emph{ordre créé},
+\emph{intervention réalisée}, \emph{feedback enregistré}, \emph{modèle promu}. Les commandes
+associées (\emph{enregistrer une mesure}, \emph{acquitter}, \emph{clôturer},
+\emph{promouvoir}) et les acteurs ont fait apparaître neuf frontières naturelles.
+
+\section{Contextes bornés}
+
+\begin{longtable}{@{}L{3.4cm}L{6.2cm}L{5.2cm}@{}}
+\caption{Contextes bornés et leur responsabilité.}\label{tab:contexts}\\
+\toprule
+Contexte & Responsabilité & Événements clés \\
+\midrule
+Identité & Tenants, comptes, rôles, clients API & user.created, user.deactivated \\
+Actifs & Hiérarchie, composants, capteurs & asset.created, sensor.registered \\
+Ingestion & Réception, validation, stockage brut & measurement.received \\
+Analytique & Features et inférence & features.ready, prediction.created \\
+Surveillance & Règles, alertes, acquittement & alert.raised, alert.closed \\
+Maintenance & Ordres, interventions, feedback & order.created, feedback.recorded \\
+Notification & Gabarits, canaux, livraison & notification.delivered \\
+Pilotage & KPIs, rapports, exports & report.generated \\
+MLOps & Versions, promotion, dérive & model.promoted, drift.detected \\
+\bottomrule
+\end{longtable}
+
+\section{Context map}
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=\textheight]{diagrams/arch_context_map.png}
+\caption{Context map. Les flèches indiquent la direction de dépendance ; les relations
+sont de type client/fournisseur, conformiste, langage publié ou anti-corruption.}
+\label{fig:context}
+\end{sidewaysfigure}
+
+Les relations ne sont pas symétriques. L'identité est un fournisseur amont pour tous les
+services. Les actifs sont un fournisseur conformiste pour l'ingestion (le format du capteur
+est imposé). L'analytique publie un langage commun (les événements de features et de
+prédiction) que la surveillance consomme sans négociation. La maintenance protège son
+domaine du format interne de la surveillance par une couche anti-corruption : elle ne
+stocke que les identifiants et les décisions, jamais la structure de la prédiction.
+
+\section{Langage omniprésent}
+
+\begin{longtable}{@{}L{3.2cm}L{11.2cm}@{}}
+\caption{Glossaire du domaine.}\label{tab:glossary}\\
+\toprule
+Terme & Définition \\
+\midrule
+Actif & Équipement physique surveillé (machine, pompe, convoyeur) identifié par un code unique dans un tenant. \\
+Capteur & Dispositif produisant une série de mesures, rattaché à un actif et à un composant. \\
+Fenêtre & Segment contigu de $L$ échantillons, unité d'analyse et d'inférence. \\
+Feature & Descripteur numérique calculé sur une fenêtre (statistique, énergie de bande). \\
+Prédiction & Classe d'état et vecteur de probabilités produits par un modèle pour une fenêtre. \\
+Règle & Condition métier (seuil, confirmations, sévérité) appliquée aux prédictions d'un actif. \\
+Alerte & Signal de surveillance ouvert, acquitté puis cloturé, rattaché à un actif. \\
+Ordre de travail & Demande d'intervention créée à partir d'une alerte. \\
+Feedback & Verdict du technicien sur une prédiction (confirmée ou faux positif) et cause racine. \\
+Modèle & Artefact d'apprentissage versionné, avec ses métriques et son stade de déploiement. \\
+Dérive & Écart entre la distribution observée en production et celle du jeu d'entraînement. \\
+\bottomrule
+\end{longtable}
+
+\section{Pourquoi neuf contextes et dix services}
+
+Un contexte n'est pas un service. L'identité porte deux services potentiels (profils et
+authentification) mais Keycloak absorbe l'authentification, ce qui laisse un seul service.
+À l'inverse, l'analytique porte deux services (features et inférence) parce que leurs
+profils de charge et leurs cycles de vie diffèrent : les features changent avec la
+conception du signal, l'inférence change avec les modèles. Le découpage final compte donc
+dix services pour neuf contextes.
+
+% ------------------------------------------------------------------ 6
+\chapter{Décomposition en microservices}
+
+\section{Critères de découpage}
+
+Cinq critères ont guidé la décision : (i) une capacité métier par service, (ii) une
+propriété de données exclusive, (iii) un cycle de déploiement indépendant, (iv) un profil
+de charge homogène, (v) une taille compatible avec une équipe de trois personnes. Un
+service qui échoue à l'un de ces critères est fusionné avec son voisin.
+
+\section{Alternatives évaluées}
+
+\begin{longtable}{@{}L{3.0cm}L{5.0cm}L{4.6cm}L{2.4cm}@{}}
+\caption{Alternatives architecturales.}\label{tab:alternatives}\\
+\toprule
+Option & Avantages & Inconvénients & Verdict \\
+\midrule
+Monolithe modulaire & Simplicité, transactions locales, un déploiement & Un seul dimensionnement, couplage des releases, difficile à faire évoluer par domaine & Rejeté \\
+SOA avec bus & Réutilisation, gouvernance centrale & Bus central fragile, contrats lourds, latence & Rejeté \\
+Serverless & Élasticité, coût à l'usage & Démarrage à froid, limites de durée, inférence GPU difficile & Partiel (rapports) \\
+Microservices & Autonomie, dimensionnement, résilience & Complexité opérationnelle, cohérence distribuée & Retenu \\
+\bottomrule
+\end{longtable}
+
+\section{Les dix services}
+
+\input{generated/services_summary}
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[height=0.86\textheight]{diagrams/arch_global.png}
+\caption{Architecture microservices globale. La passerelle est l'unique point d'entrée ;
+les services publient et consomment des événements Kafka ; les notifications sortantes
+passent par RabbitMQ. Chaque service possède sa base (figure~\ref{fig:data}).}
+\label{fig:arch}
+\end{sidewaysfigure}
+
+\section{Règles de couplage}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Une seule base par service.} Aucun service ne lit la base d'un autre ; les
+        données nécessaires sont obtenues par API ou par événement.
+  \item \textbf{Pas de chaîne synchrone longue.} Une requête utilisateur traverse au plus
+        deux services synchrones ; au-delà, le flux devient événementiel.
+  \item \textbf{Contrats explicites.} Toute API est décrite en OpenAPI ; tout événement
+        possède un schéma versionné et une clé de partition stable.
+  \item \textbf{Pas de transaction distribuée.} Les invariants multi-services sont garantis
+        par des sagas et des compensations.
+  \item \textbf{Autonomie de déploiement.} Un service peut être déployé sans redémarrer ses
+        voisins ; les compatibilités sont ascendantes.
+\end{enumerate}
+
+\section{Anti-patrons évités}
+
+Le \emph{monolithe distribué} est évité en refusant les appels synchrones en cascade et les
+librairies métier partagées. Les \emph{tables partagées} sont interdites. Le \emph{chatty
+service} est limité par des DTO agrégés et des endpoints de lecture dédiés. Le \emph{contrat
+implicite} est combattu par les tests de contrat et la revue d'API.
+
+% ------------------------------------------------------------------ 7
+\chapter{Fiches descriptives des services}
+
+Chaque fiche suit le même gabarit : responsabilité, responsabilités clés, entités,
+communications sortantes, événements, données, technologies, mise à l'échelle et SLO.
+Les entités sont détaillées au sprint 2 (diagrammes de classes et modèles de données).
+
+\input{generated/service_cards}
+
+% ------------------------------------------------------------------ 8
+\chapter{Communications interservices}
+
+\section{Communication synchrone}
+
+Trois styles sont utilisés, chacun pour un usage précis :
+\begin{itemize}[leftmargin=*]
+  \item \textbf{REST + OpenFeign} pour les lectures de référentiel et les commandes
+        idempotentes entre services Spring. Le client déclaratif intègre le load balancing,
+        les timeouts et le circuit breaker.
+  \item \textbf{WebClient} pour les agrégations réactives du reporting et les appels
+        parallèles avec budget de temps.
+  \item \textbf{gRPC} pour l'ingestion à fort débit : contrat binaire, streaming et
+        compression, adaptés aux passerelles industrielles.
+\end{itemize}
+
+\input{generated/sync_calls}
+
+\section{Communication asynchrone}
+
+Le système utilise deux courtiers, volontairement.
+
+\textbf{Kafka} est la colonne vertébrale événementielle : journal ordonné, partitionné,
+rejouable, avec plusieurs consommateurs indépendants. Il porte les mesures, les features,
+les prédictions, les alertes, les ordres et les événements de modèles. La clé de partition
+est l'identifiant d'agrégat (capteur, actif, alerte, modèle), ce qui garantit l'ordre par
+agrégat sans ordre global.
+
+\textbf{RabbitMQ} porte les tâches de notification : files par canal, routage par sévérité,
+reprises avec backoff, file d'attente morte. Un journal d'événements n'est pas conçu pour
+retenter une livraison SMTP ; une file de travail l'est.
+
+\begin{table}[H]
+\centering
+\caption{Critères de choix entre les deux courtiers.}\label{tab:brokers}
+\small
+\begin{tabular}{@{}L{4.2cm}L{5.2cm}L{5.2cm}@{}}
+\toprule
+Critère & Kafka & RabbitMQ \\
+\midrule
+Modèle & Journal partitionné, consommation par offset & File de messages, acquittement par message \\
+Ordre & Par partition & Par file \\
+Rejeu & Oui, par offset & Non (sauf requeue) \\
+Débit & Très élevé, batch & Élevé, latence faible \\
+Routage & Simple (clé) & Complexe (exchange, binding) \\
+Usage retenu & Domaine, flux & Notifications, tâches \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Matrice des communications}
+
+\input{generated/comm_matrix}
+
+\section{Patterns de fiabilité des échanges}
+
+\begin{longtable}{@{}L{3.4cm}L{6.0cm}L{5.4cm}@{}}
+\caption{Patterns de communication et leur rôle.}\label{tab:patterns}\\
+\toprule
+Pattern & Principe & Usage dans IndustryGuard \\
+\midrule
+Outbox transactionnel & Écrire l'événement dans la même transaction que l'état, puis le relayer & Tous les producteurs \\
+Idempotence & Clé d'idempotence + table de déduplication & Ingestion, consommateurs \\
+Saga chorégraphiée & Chaque service réagit et compense & Alerte $\rightarrow$ ordre $\rightarrow$ notification \\
+DLQ & File d'attente morte après échecs & Notifications, inférence \\
+Retry avec backoff & Reprise bornée avec jitter & Appels Feign, consommateurs \\
+Schéma versionné & Champ \texttt{version} + compatibilité ascendante & Tous les événements \\
+\bottomrule
+\end{longtable}
+
+\section{Contrats et versionnement}
+
+Les API sont versionnées dans le chemin (\texttt{/api/v1}). Un changement incompatible
+impose une nouvelle version majeure et une période de double exposition. Les événements
+portent un champ \texttt{version} et suivent la règle du \emph{tolerant reader} : un
+consommateur ignore les champs inconnus et ne casse pas si un champ optionnel apparaît.
+Les tests de contrat (Pact) vérifient que le producteur ne casse pas ses consommateurs.
+
+% ------------------------------------------------------------------ 9
+\chapter{Technologies et bases de données}
+
+\section{Principes de choix}
+
+Quatre principes : privilégier les versions LTS et supportées, éviter la nouveauté non
+éprouvée en production, rester portable entre clouds, et ne pas multiplier les technologies
+au-delà de ce que l'équipe peut exploiter. Chaque choix est tracé dans la matrice
+technologique.
+
+\input{generated/technology}
+
+\section{Une base par service}
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[height=0.82\textheight]{diagrams/arch_data.png}
+\caption{Carte des données. Chaque service est propriétaire de son schéma ; TimescaleDB
+porte la télémétrie et les features, MinIO les signaux bruts et les artefacts, Redis les
+caches et la déduplication.}
+\label{fig:data}
+\end{sidewaysfigure}
+
+\section{Choix par type de données}
+
+\begin{longtable}{@{}L{3.2cm}L{3.6cm}L{7.2cm}@{}}
+\caption{Types de stockage et affectation.}\label{tab:stores}\\
+\toprule
+Type & Technologie & Données hébergées \\
+\midrule
+Relationnel & PostgreSQL 18 & Identité, actifs, alertes, maintenance, notifications, reporting, registre \\
+Séries temporelles & TimescaleDB & Mesures indexées, features, agrégats continus \\
+Objet & MinIO (S3) & Signaux bruts, artefacts de modèles, exports de rapports \\
+Cache & Redis 7 & Référentiel chaud, modèle actif, déduplication d'alertes \\
+\bottomrule
+\end{longtable}
+
+\section{Politique de schéma}
+
+Chaque service gère son schéma avec Flyway. Les migrations suivent le modèle
+\emph{expand/contract} : ajouter une colonne nullable, déployer le code qui l'utilise,
+remplir les données, puis supprimer l'ancienne colonne dans une version ultérieure. Aucune
+migration n'est appliquée automatiquement en production sans validation.
+
+\section{Sauvegarde et rétention}
+
+PostgreSQL : sauvegarde base complète quotidienne, journalisation WAL continue, restauration
+testée mensuellement. TimescaleDB : compression après sept jours, rétention des mesures
+brutes de 30 jours, agrégats conservés 12 mois. MinIO : réplication inter-sites et
+verrouillage d'objet pour les artefacts de modèles. Redis : réplica, mais aucune donnée
+critique n'y réside seule.
+
+% ------------------------------------------------------------------ 10
+\chapter{Services d'infrastructure}
+
+\section{API Gateway}
+
+Spring Cloud Gateway est l'unique point d'entrée. Il assure le routage par préfixe, la
+validation du JWT auprès du JWKS de Keycloak, l'injection des claims, la limitation de débit
+par client et par route, la journalisation d'accès et la conversion des erreurs en un format
+commun. Les routes sont décrites dans le Config Server et versionnées avec le code.
+
+\section{Découverte et configuration}
+
+Eureka enregistre les instances et fournit l'équilibrage côté client à OpenFeign. Le Config
+Server sert la configuration par environnement et par service ; les secrets ne sont jamais
+dans Git et sont lus depuis Vault. Les propriétés sont rechargées à chaud via Spring Cloud
+Bus lorsque nécessaire.
+
+\section{Kafka}
+
+Kafka 4.1 en mode KRaft (sans ZooKeeper) avec trois contrôleurs et trois courtiers. Les
+topics sont créés par GitOps, avec un nombre de partitions fixé par la clé de partition et
+une rétention adaptée (7 jours pour les flux, 30 jours pour les alertes, 365 jours pour
+l'audit). La compression est activée et les producteurs utilisent \texttt{acks=all} avec
+idempotence.
+
+\section{RabbitMQ}
+
+Trois nœuds, exchanges de type \textit{topic}, files par canal et par sévérité, file de
+reprise avec backoff et file d'attente morte. Les messages sont persistants et les
+consommateurs acquittent manuellement après succès.
+
+\section{Déploiement}
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=\textheight]{diagrams/arch_deployment.png}
+\caption{Vue de déploiement Kubernetes. Quatre namespaces isolent les services, les
+données, la messagerie et l'observabilité.}
+\label{fig:deploy}
+\end{sidewaysfigure}
+
+Chaque service est packagé en image OCI (Buildpacks ou Jib) et déployé par Helm via ArgoCD.
+Les manifestes fixent les \textit{requests/limits}, les sondes de vivacité et de
+disponibilité, les PodDisruptionBudgets et les NetworkPolicies. Les consommateurs Kafka
+montent en charge avec KEDA sur le lag, les services HTTP avec le HPA sur CPU et latence.
+
+\section{CI/CD}
+
+La chaîne GitHub Actions exécute : compilation, tests unitaires, tests d'intégration
+Testcontainers, tests de contrat, analyse statique (Semgrep), scan de dépendances et
+d'image (Trivy), signature (Cosign), publication de l'image, mise à jour du dépôt GitOps.
+Le déploiement en production exige une approbation manuelle et un test de fumée.
+
+% ------------------------------------------------------------------ 11
+\chapter{Sécurité}
+
+\section{Modèle de menaces STRIDE}
+
+\begin{longtable}{@{}L{2.6cm}L{5.4cm}L{6.6cm}@{}}
+\caption{Menaces STRIDE et parades.}\label{tab:stride}\\
+\toprule
+Menace & Exemple & Parade \\
+\midrule
+Spoofing & Vol de jeton, faux service & OIDC, JWT signé, mTLS, client credentials \\
+Tampering & Modification d'une mesure ou d'un événement & TLS, signature d'événement, checksum \\
+Repudiation & Contestation d'une action & Audit immuable, journaux signés \\
+Information disclosure & Fuite entre tenants & Claim tenant, filtre applicatif, RLS \\
+Denial of service & Flood d'ingestion & Rate limiting, quotas, backpressure \\
+Elevation of privilege & Appel direct sans scope & Vérification au service, moindre privilège \\
+\bottomrule
+\end{longtable}
+
+\section{OIDC et cycle de vie des jetons}
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=\textheight]{diagrams/arch_security.png}
+\caption{Chaîne d'authentification et d'autorisation. L'UI utilise Authorization Code +
+PKCE ; les services utilisent client credentials ; la passerelle valide le JWT et propage
+les claims.}
+\label{fig:security}
+\end{sidewaysfigure}
+
+Les jetons d'accès durent 15 minutes, les jetons de rafraîchissement 8 heures. Keycloak
+applique la rotation des clés de signature ; la passerelle met en cache le JWKS. Les
+services vérifient la signature, l'expiration, l'émetteur, l'audience et le scope ; un
+service ne fait jamais confiance à un en-tête de rôle non signé.
+
+\section{Rôles et scopes}
+
+Les rôles sont portés par le jeton (\texttt{realm\_access}). Les scopes limitent les
+opérations : \texttt{assets:read}, \texttt{assets:write}, \texttt{ingestion:write},
+\texttt{inference:read}, \texttt{alerts:write}, \texttt{reports:read},
+\texttt{models:admin}. Un client de type \emph{service} ne reçoit que les scopes nécessaires
+à son usage.
+
+\section{Isolement réseau et secrets}
+
+Les services ne sont pas exposés publiquement ; seuls la passerelle et Keycloak le sont.
+Les NetworkPolicies limitent les flux au strict nécessaire (par exemple, seul
+\texttt{alert-service} peut appeler \texttt{asset-service} en lecture). Les secrets sont
+stockés dans Vault, injectés à l'exécution, jamais dans l'image. Les certificats internes
+sont émis par cert-manager et renouvelés automatiquement.
+
+\section{Audit et conformité}
+
+Toute action sensible (création d'actif, promotion de modèle, changement de rôle,
+clôture d'alerte) produit un événement d'audit immuable conservé 12 mois. Les données
+personnelles sont limitées au strict nécessaire (nom, e-mail, rôle) et supprimables sur
+demande. Les journaux ne contiennent ni jeton ni secret.
+
+% ------------------------------------------------------------------ 12
+\chapter{Résilience, monitoring et traçabilité}
+
+\section{Scénarios de défaillance}
+
+\begin{longtable}{@{}L{4.0cm}L{4.8cm}L{6.2cm}@{}}
+\caption{Scénarios de défaillance et comportement attendu.}\label{tab:failures}\\
+\toprule
+Défaillance & Impact & Comportement \\
+\midrule
+Inférence indisponible & Pas de prédiction & Ingestion acceptée, événements conservés, reprise automatique \\
+Kafka indisponible & Flux suspendu & Producteurs en tampon disque, alerte, reprise \\
+Base d'un service indisponible & Service dégradé & Circuit breaker, réponse 503, autres services intacts \\
+Consommateur lent & Lag croissant & HPA/KEDA, alerte de lag, partition rééquilibrée \\
+Notification en échec & Alerte non délivrée & Retry, DLQ, reprise manuelle, alerte opérateur \\
+Perte d'un nœud & Réplicas réduits & Anti-affinité, PDB, rescheduling \\
+\bottomrule
+\end{longtable}
+
+\section{Patterns de résilience}
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=\textheight]{diagrams/arch_resilience.png}
+\caption{Points de résilience. Circuit breaker sur l'appel au registre, bulkheads sur les
+consommateurs, retries bornés et files mortes.}
+\label{fig:resilience}
+\end{sidewaysfigure}
+
+Resilience4j est configuré par service : circuit breaker (50\,\% d'échecs sur 10 appels,
+ouverture 30\,s), retry (3 tentatives, backoff exponentiel avec jitter), bulkhead (limite de
+concurrence par dépendance), time limiter (budget de temps par appel), rate limiter (par
+client à la passerelle). Les timeouts sont inférieurs au budget de la requête amont pour
+éviter l'empilement.
+
+\section{SLO et budgets d'erreur}
+
+\begin{longtable}{@{}L{3.6cm}L{3.4cm}L{3.2cm}L{4.4cm}@{}}
+\caption{Objectifs de niveau de service.}\label{tab:slo}\\
+\toprule
+Service & SLI & SLO & Budget mensuel \\
+\midrule
+Ingestion & Disponibilité & 99,9\,\% & 43 min \\
+Ingestion & Latence p99 & 150 ms & 5\,\% des requêtes \\
+Inférence & Disponibilité & 99,9\,\% & 43 min \\
+Inférence & Latence p99 & 300 ms & 5\,\% des requêtes \\
+Alerte & Mesure $\rightarrow$ alerte p95 & 5 s & 5\,\% des alertes \\
+Reporting & Disponibilité & 99,5\,\% & 3,6 h \\
+\bottomrule
+\end{longtable}
+
+\section{Observabilité}
+
+Chaque service expose \texttt{/actuator/health}, \texttt{/actuator/prometheus} et des
+métriques métier (mesures reçues, prédictions, alertes, lag de consommation). Les traces
+suivent le standard W3C Trace Context et sont collectées par Tempo ; les journaux par Loki ;
+les métriques par Prometheus. Trois tableaux de bord sont livrés : santé plateforme,
+qualité de l'inférence, activité de maintenance.
+
+\section{Runbooks}
+
+Trois procédures sont documentées dès la conception : \emph{reprendre un consommateur en
+retard}, \emph{rejouer une file morte de notifications}, \emph{revenir à la version de
+modèle précédente}. Chaque runbook précise le symptôme, la vérification, l'action et le
+retour arrière.
+
+% ------------------------------------------------------------------ 13
+\chapter{Justification des choix architecturaux}
+
+\section{Méthode de revue}
+
+Une revue ATAM allégée a été conduite sur quatre scénarios de qualité : pic d'ingestion,
+panne d'inférence, promotion de modèle, fuite de tenant. Pour chaque scénario, l'équipe a
+identifié les points de sensibilité (latence de la passerelle, lag Kafka, taille du cache
+de modèle), les compromis (cohérence vs disponibilité, simplicité vs élasticité) et les
+risques résiduels.
+
+\section{ADR}
+
+\input{generated/adrs}
+
+\section{Synthèse des compromis}
+
+\begin{longtable}{@{}L{3.4cm}L{5.2cm}L{6.4cm}@{}}
+\caption{Compromis assumés.}\label{tab:tradeoffs}\\
+\toprule
+Décision & Ce que nous gagnons & Ce que nous payons \\
+\midrule
+Microservices & Autonomie, dimensionnement & Complexité opérationnelle, tests distribués \\
+Base par service & Évolution indépendante & Pas de jointure, cohérence à construire \\
+Kafka + RabbitMQ & Chacun pour son usage & Deux systèmes à exploiter \\
+Saga chorégraphiée & Couplage faible & Processus moins lisible, compensation à tester \\
+Keycloak & Sécurité éprouvée & Un composant critique de plus \\
+Kubernetes & Portabilité, élasticité & Courbe d'apprentissage, coût de plateforme \\
+\bottomrule
+\end{longtable}
+
+\section{Ce que nous ferions différemment}
+
+Avec plus de temps, l'équipe réduirait le nombre de services du MVP à six (fusionnant
+notification et reporting dans une première version) pour livrer plus vite, puis
+extrairait les services à mesure que les charges divergent. Ce choix de prudence est
+documenté comme une option de repli, pas comme un regret.
+
+% ------------------------------------------------------------------ 14
+\chapter{Risques et mitigations}
+
+\begin{longtable}{@{}L{4.2cm}C{1.4cm}C{1.4cm}L{6.4cm}@{}}
+\caption{Registre des risques.}\label{tab:risks}\\
+\toprule
+Risque & Prob. & Impact & Mitigation \\
+\midrule
+Complexité opérationnelle sous-estimée & Haute & Haut & MVP à six services, runbooks, formation \\
+Dérive de schéma d'événements & Moyenne & Haut & Schéma versionné, tests de contrat \\
+Saturation de l'ingestion & Moyenne & Haut & Partitionnement, backpressure, quotas \\
+Fuite entre tenants & Faible & Critique & Triple isolation, tests d'intrusion \\
+Indisponibilité de Keycloak & Faible & Haut & Réplicas, cache JWKS, mode dégradé documenté \\
+Coût cloud non maîtrisé & Moyenne & Moyen & Limites, budgets, autoscaling borné \\
+Équipe de trois personnes & Haute & Moyen & Périmètre MVP, réutilisation, priorisation \\
+Retard de livraison & Moyenne & Moyen & Sprints courts, démonstrations, jalons \\
+Model drift non détecté & Moyenne & Moyen & Surveillance PSI, alertes, feedback \\
+Dépendance à un fournisseur & Faible & Moyen & Conteneurs, pas de service propriétaire \\
+\bottomrule
+\end{longtable}
+
+% ------------------------------------------------------------------ 15
+\chapter{Plan de livraison}
+
+\section{Périmètre par version}
+
+\begin{longtable}{@{}L{2.6cm}L{6.0cm}L{6.6cm}@{}}
+\caption{Découpage en versions.}\label{tab:roadmap}\\
+\toprule
+Version & Services & Objectif \\
+\midrule
+MVP (sprints 3-4) & Identité, actifs, ingestion, inférence, alerte, notification & Démontrer la chaîne de bout en bout \\
+V1 (sprints 5-6) & + maintenance, registre de modèles & Boucle de feedback et MLOps \\
+V2 (après projet) & + reporting avancé, exports, multi-région & Pilotage et passage à l'échelle \\
+\bottomrule
+\end{longtable}
+
+\section{Planification sur six sprints}
+
+\begin{longtable}{@{}C{1.2cm}L{5.0cm}L{4.2cm}L{4.2cm}@{}}
+\caption{Plan de livraison pour trois étudiants.}\label{tab:plan}\\
+\toprule
+Sprint & Objectif & Étudiant 1 & Étudiants 2 et 3 \\
+\midrule
+1 & Architecture (ce document) & Tous & Tous \\
+2 & Conception détaillée (document suivant) & Tous & Tous \\
+3 & Socle : identité, actifs, passerelle & Sécurité, gateway & CRUD, base, tests \\
+4 & Chaîne : ingestion, features, inférence & Ingestion & Features, inférence \\
+5 & Exploitation : alertes, notifications, maintenance & Alertes & Maintenance, notifications \\
+6 & MLOps, reporting, durcissement & Registre & Reporting, charge, sécurité \\
+\bottomrule
+\end{longtable}
+
+\section{Definition of Done}
+
+Une tâche est terminée lorsque : le code est revu, testé (unitaire et intégration), le
+contrat OpenAPI est publié, la migration est versionnée, la métrique et le tableau de bord
+existent, le runbook est écrit, et la démonstration passe en environnement de recette.
+
+% ------------------------------------------------------------------ 16
+\chapter{Conclusion}
+
+Le sprint 1 livre une architecture complète, cohérente et défendable. Le découpage en dix
+services découle des capacités métier et des profils de charge, pas d'une mode
+technologique. Chaque service possède ses données, ses contrats et ses objectifs de niveau
+de service. Les choix structurants --- Kafka pour le domaine, RabbitMQ pour les
+notifications, Keycloak pour l'identité, PostgreSQL et TimescaleDB pour les données,
+Kubernetes pour l'exploitation --- sont justifiés par des ADR et éprouvés par des scénarios
+de qualité.
+
+Le dossier prépare directement le sprint 2 : les contextes, les acteurs, les événements et
+les services sont nommés et bornés, ce qui permet d'attaquer la modélisation détaillée
+(cas d'utilisation, classes, séquences, schémas, API) sans renégocier les frontières.
+
+% ------------------------------------------------------------------ annexes
+\appendix
+\chapter{Couverture des tâches du sprint 1}
+\input{generated/coverage_s1}
+
+\chapter{Glossaire technique}
+\begin{longtable}{@{}L{3.4cm}L{11.0cm}@{}}
+\toprule
+Terme & Définition \\
+\midrule
+Bounded context & Frontière explicite à l'intérieur de laquelle un modèle de domaine s'applique. \\
+Circuit breaker & Mécanisme qui coupe les appels vers une dépendance en échec pendant une durée déterminée. \\
+Eventual consistency & Cohérence atteinte après propagation des événements, sans transaction distribuée. \\
+Idempotence & Propriété d'une opération qui peut être répétée sans changer le résultat. \\
+Outbox & Table locale où l'événement est écrit dans la même transaction que l'état. \\
+Saga & Séquence d'actions locales compensables réparties sur plusieurs services. \\
+SLO & Objectif chiffré de niveau de service, associé à un budget d'erreur. \\
+\bottomrule
+\end{longtable}
+
+\chapter{Références}
+\begin{thebibliography}{99}
+\bibitem{evans} E. Evans, \emph{Domain-Driven Design: Tackling Complexity in the Heart of Software}, Addison-Wesley, 2003.
+\bibitem{fowler} M. Fowler, \emph{Microservices Patterns} (articles), martinfowler.com, 2014--2024.
+\bibitem{richards} C. Richardson, \emph{Microservices Patterns}, Manning, 2018.
+\bibitem{nygard} M. Nygard, \emph{Release It!}, 2e éd., Pragmatic Bookshelf, 2018.
+\bibitem{kleppmann} M. Kleppmann, \emph{Designing Data-Intensive Applications}, O'Reilly, 2017.
+\bibitem{springboot} Spring, \emph{Spring Boot Reference Documentation}, 2026.
+\bibitem{springcloud} Spring, \emph{Spring Cloud 2026.0 Release Notes}, 2026.
+\bibitem{kafka} Apache Software Foundation, \emph{Apache Kafka Documentation 4.1}, 2026.
+\bibitem{keycloak} Red Hat, \emph{Keycloak 26.8 Documentation}, 2026.
+\bibitem{owasp} OWASP, \emph{Application Security Verification Standard 5.0}, 2025.
+\bibitem{bpmn} Object Management Group, \emph{BPMN 2.0 Specification}, 2011.
+\bibitem{uml} Object Management Group, \emph{UML 2.5.1 Specification}, 2017.
+\bibitem{iso25010} ISO/IEC 25010, \emph{Systems and software Quality Requirements and Evaluation}, 2023.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,94 @@
+\subsection{Mesure -> prediction -> alerte}
+\label{sec:S1}
+Scenario nominal: de la fenetre brute a la notification, en passant par les evenements.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{diagrams/seq_S1.png}
+\caption{Scenario nominal: de la fenetre brute a la notification, en passant par les evenements.}
+\label{fig:S1}
+\end{figure}
+
+
+\subsection{Alerte -> ordre de travail (saga)}
+\label{sec:S2}
+Saga par choreographie avec compensation si l'alerte est annulee.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{diagrams/seq_S2.png}
+\caption{Saga par choreographie avec compensation si l'alerte est annulee.}
+\label{fig:S2}
+\end{figure}
+
+
+\subsection{Feedback terrain -> registre de modeles}
+\label{sec:S3}
+Le diagnostic du technicien devient une donnee d'entrainement et une mesure de qualite.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{diagrams/seq_S3.png}
+\caption{Le diagnostic du technicien devient une donnee d'entrainement et une mesure de qualite.}
+\label{fig:S3}
+\end{figure}
+
+
+\subsection{Promotion d'un modele et rechargement a chaud}
+\label{sec:S4}
+Le registre publie l'evenement; l'inference bascule d'artefact sans coupure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{diagrams/seq_S4.png}
+\caption{Le registre publie l'evenement; l'inference bascule d'artefact sans coupure.}
+\label{fig:S4}
+\end{figure}
+
+
+\subsection{Onboarding d'un actif}
+\label{sec:S5}
+Creation de la hierarchie, des capteurs et validation de la chaine d'acquisition.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{diagrams/seq_S5.png}
+\caption{Creation de la hierarchie, des capteurs et validation de la chaine d'acquisition.}
+\label{fig:S5}
+\end{figure}
+
+
+\subsection{Tableau de bord et rapport}
+\label{sec:S6}
+Lecture sur le modele de reporting, sans requete sur les bases transactionnelles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{diagrams/seq_S6.png}
+\caption{Lecture sur le modele de reporting, sans requete sur les bases transactionnelles.}
+\label{fig:S6}
+\end{figure}
+
+
+\subsection{Authentification et rafraichissement}
+\label{sec:S7}
+Authorization Code + PKCE pour l'UI, client credentials pour les services.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{diagrams/seq_S7.png}
+\caption{Authorization Code + PKCE pour l'UI, client credentials pour les services.}
+\label{fig:S7}
+\end{figure}
+
+
+\subsection{Panne de l'inference et degradation gracieuse}
+\label{sec:S8}
+Circuit breaker et reprise: l'ingestion continue meme si l'inference est indisponible.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{diagrams/seq_S8.png}
+\caption{Circuit breaker et reprise: l'ingestion continue meme si l'inference est indisponible.}
+\label{fig:S8}
+\end{figure}

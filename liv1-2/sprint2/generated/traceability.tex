@@ -1,0 +1,24 @@
+{\footnotesize
+\begin{longtable}{@{}L{3.1cm}L{1.9cm}L{4.1cm}L{3.5cm}L{3.3cm}@{}}
+\caption{Matrice de tracabilite: exigences, cas d'utilisation, evenements et entites.}
+\label{tab:trace}\\
+\toprule
+Service & Exigences & Cas d'utilisation & Evenements publies & Entites \\
+\midrule
+\endfirsthead
+\toprule
+Service & Exigences & Cas d'utilisation & Evenements publies & Entites \\
+\midrule
+\endhead
+\texttt{identity-service} & RF-01, RF-18 & UC-ID-01, UC-ID-02, UC-ID-03, UC-ID-04, UC-ID-05 & identity.user.created, identity.user.deactivated & Tenant, UserProfile, Role, ApiClient \\
+\texttt{asset-service} & RF-02 & UC-AS-01, UC-AS-02, UC-AS-03, UC-AS-04, UC-AS-05 & asset.created, asset.updated, sensor.registered & Site, ProductionLine, Asset, Component, Sensor, SensorBinding \\
+\texttt{ingestion-service} & RF-03, RF-04 & UC-IN-01, UC-IN-02, UC-IN-03, UC-IN-04, UC-IN-05 & telemetry.measurement.received & DataSource, MeasurementBatch, Measurement, IngestionAudit \\
+\texttt{feature-service} & RF-05 & UC-FE-01, UC-FE-02, UC-FE-03, UC-FE-04 & analytics.features.ready & FeatureDefinition, FeatureSet, FeatureWindow, FeatureVector \\
+\texttt{inference-service} & RF-06 & UC-IF-01, UC-IF-02, UC-IF-03, UC-IF-04 & inference.prediction.created, inference.drift.signal & ModelDeployment, Prediction, PredictionScore, InferenceAudit \\
+\texttt{alert-service} & RF-07, RF-08 & UC-AL-01, UC-AL-02, UC-AL-03, UC-AL-04, UC-AL-05 & alert.raised, alert.acknowledged, alert.closed & AlertRule, Alert, AlertEvent, AlertSubscription \\
+\texttt{maintenance-service} & RF-09, RF-10 & UC-MA-01, UC-MA-02, UC-MA-03, UC-MA-04, UC-MA-05 & maintenance.order.created, maintenance.order.completed, maintenance.feedback.recorded & WorkOrder, Intervention, SparePart, Feedback \\
+\texttt{notification-service} & RF-11 & UC-NO-01, UC-NO-02, UC-NO-03, UC-NO-04 & notification.delivered, notification.failed & NotificationTemplate, Notification, DeliveryAttempt \\
+\texttt{reporting-service} & RF-12, RF-13 & UC-RE-01, UC-RE-02, UC-RE-03, UC-RE-04 & report.generated & ReportDefinition, ReportRun, KpiSnapshot \\
+\texttt{model-registry-service} & RF-14, RF-15, RF-16 & UC-MR-01, UC-MR-02, UC-MR-03, UC-MR-04, UC-MR-05 & model.promoted, model.drift.detected, model.retraining.requested & MlModel, ModelVersion, ModelMetric, Promotion, DriftReport \\
+\bottomrule
+\end{longtable}}

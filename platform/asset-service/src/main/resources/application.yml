@@ -1,0 +1,27 @@
+server:
+  port: ${ASSET_PORT:9082}
+
+spring:
+  application:
+    name: asset-service
+  datasource:
+    url: ${ASSET_DB_URL:jdbc:postgresql://localhost:5433/assetdb}
+    username: ${POSTGRES_USER:industryguard}
+    password: ${POSTGRES_PASSWORD:industryguard}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+industryguard:
+  security:
+    secret: ${INDUSTRYGUARD_JWT_SECRET:dev-only-secret-0123456789abcdef0123456789abcdef}
+    access-ttl: 15m

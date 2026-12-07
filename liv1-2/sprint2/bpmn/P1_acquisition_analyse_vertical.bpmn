@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_P1" targetNamespace="http://industryguard.emsi/bpmn">
+  <bpmn:process id="P1" name="Acquisition et analyse d&#39;une mesure" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Mesure recue">
+      <bpmn:outgoing>f01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Post" name="POST /measurements">
+      <bpmn:incoming>f01</bpmn:incoming>
+      <bpmn:outgoing>f02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Validate" name="Valider capteur et fenetre">
+      <bpmn:incoming>f02</bpmn:incoming>
+      <bpmn:outgoing>f03</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GwValid" name="Mesure valide ?">
+      <bpmn:incoming>f03</bpmn:incoming>
+      <bpmn:outgoing>f04</bpmn:outgoing>
+      <bpmn:outgoing>f06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Reject" name="Rejeter et auditer">
+      <bpmn:incoming>f04</bpmn:incoming>
+      <bpmn:outgoing>f05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndReject" name="Mesure rejetee">
+      <bpmn:incoming>f05</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Store" name="Stocker signal et mesure">
+      <bpmn:incoming>f06</bpmn:incoming>
+      <bpmn:outgoing>f07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PubMeasure" name="Publier l&#39;evenement de mesure">
+      <bpmn:incoming>f07</bpmn:incoming>
+      <bpmn:outgoing>f08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Features" name="Extraire features v3">
+      <bpmn:incoming>f08</bpmn:incoming>
+      <bpmn:outgoing>f09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PubFeatures" name="Publier les features">
+      <bpmn:incoming>f09</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Predict" name="Predire">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PubPred" name="Publier la prediction">
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Rule" name="Evaluer la regle et dedupliquer">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GwAnom" name="Anomalie confirmee ?">
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+      <bpmn:outgoing>f17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="CreateAlert" name="Creer alerte">
+      <bpmn:incoming>f14</bpmn:incoming>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PubAlert" name="Publier alert.raised">
+      <bpmn:incoming>f15</bpmn:incoming>
+      <bpmn:outgoing>f16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndAlert" name="Alerte creee">
+      <bpmn:incoming>f16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Archive" name="Archiver prediction">
+      <bpmn:incoming>f17</bpmn:incoming>
+      <bpmn:outgoing>f18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndOk" name="Sans alerte">
+      <bpmn:incoming>f18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f01" sourceRef="Start" targetRef="Post" />
+    <bpmn:sequenceFlow id="f02" sourceRef="Post" targetRef="Validate" />
+    <bpmn:sequenceFlow id="f03" sourceRef="Validate" targetRef="GwValid" />
+    <bpmn:sequenceFlow id="f04" name="Non" sourceRef="GwValid" targetRef="Reject" />
+    <bpmn:sequenceFlow id="f05" sourceRef="Reject" targetRef="EndReject" />
+    <bpmn:sequenceFlow id="f06" name="Oui" sourceRef="GwValid" targetRef="Store" />
+    <bpmn:sequenceFlow id="f07" sourceRef="Store" targetRef="PubMeasure" />
+    <bpmn:sequenceFlow id="f08" sourceRef="PubMeasure" targetRef="Features" />
+    <bpmn:sequenceFlow id="f09" sourceRef="Features" targetRef="PubFeatures" />
+    <bpmn:sequenceFlow id="f10" sourceRef="PubFeatures" targetRef="Predict" />
+    <bpmn:sequenceFlow id="f11" sourceRef="Predict" targetRef="PubPred" />
+    <bpmn:sequenceFlow id="f12" sourceRef="PubPred" targetRef="Rule" />
+    <bpmn:sequenceFlow id="f13" sourceRef="Rule" targetRef="GwAnom" />
+    <bpmn:sequenceFlow id="f14" name="Oui" sourceRef="GwAnom" targetRef="CreateAlert" />
+    <bpmn:sequenceFlow id="f15" sourceRef="CreateAlert" targetRef="PubAlert" />
+    <bpmn:sequenceFlow id="f16" sourceRef="PubAlert" targetRef="EndAlert" />
+    <bpmn:sequenceFlow id="f17" name="Non" sourceRef="GwAnom" targetRef="Archive" />
+    <bpmn:sequenceFlow id="f18" sourceRef="Archive" targetRef="EndOk" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P1">
+    <bpmndi:BPMNPlane id="BPMNPlane_P1" bpmnElement="P1">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="52" y="57" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Post_di" bpmnElement="Post">
+        <dc:Bounds x="30" y="175" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Validate_di" bpmnElement="Validate">
+        <dc:Bounds x="30" y="325" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwValid_di" bpmnElement="GwValid" isMarkerVisible="true">
+        <dc:Bounds x="45" y="500" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reject_di" bpmnElement="Reject">
+        <dc:Bounds x="30" y="625" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndReject_di" bpmnElement="EndReject">
+        <dc:Bounds x="52" y="807" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Store_di" bpmnElement="Store">
+        <dc:Bounds x="170" y="625" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PubMeasure_di" bpmnElement="PubMeasure">
+        <dc:Bounds x="170" y="775" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Features_di" bpmnElement="Features">
+        <dc:Bounds x="170" y="925" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PubFeatures_di" bpmnElement="PubFeatures">
+        <dc:Bounds x="170" y="1075" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Predict_di" bpmnElement="Predict">
+        <dc:Bounds x="170" y="1225" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PubPred_di" bpmnElement="PubPred">
+        <dc:Bounds x="170" y="1375" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rule_di" bpmnElement="Rule">
+        <dc:Bounds x="170" y="1525" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwAnom_di" bpmnElement="GwAnom" isMarkerVisible="true">
+        <dc:Bounds x="185" y="1700" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CreateAlert_di" bpmnElement="CreateAlert">
+        <dc:Bounds x="170" y="1825" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PubAlert_di" bpmnElement="PubAlert">
+        <dc:Bounds x="170" y="1975" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndAlert_di" bpmnElement="EndAlert">
+        <dc:Bounds x="192" y="2157" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Archive_di" bpmnElement="Archive">
+        <dc:Bounds x="310" y="1825" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndOk_di" bpmnElement="EndOk">
+        <dc:Bounds x="332" y="2007" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f01_di" bpmnElement="f01">
+        <di:waypoint x="70" y="93" />
+        <di:waypoint x="70" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f02_di" bpmnElement="f02">
+        <di:waypoint x="70" y="275" />
+        <di:waypoint x="70" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_di" bpmnElement="f03">
+        <di:waypoint x="70" y="425" />
+        <di:waypoint x="70" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_di" bpmnElement="f04">
+        <di:waypoint x="70" y="550" />
+        <di:waypoint x="70" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_di" bpmnElement="f06">
+        <di:waypoint x="95" y="525" />
+        <di:waypoint x="210" y="525" />
+        <di:waypoint x="210" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f05_di" bpmnElement="f05">
+        <di:waypoint x="70" y="725" />
+        <di:waypoint x="70" y="807" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f07_di" bpmnElement="f07">
+        <di:waypoint x="210" y="725" />
+        <di:waypoint x="210" y="775" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f08_di" bpmnElement="f08">
+        <di:waypoint x="210" y="875" />
+        <di:waypoint x="210" y="925" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f09_di" bpmnElement="f09">
+        <di:waypoint x="210" y="1025" />
+        <di:waypoint x="210" y="1075" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="210" y="1175" />
+        <di:waypoint x="210" y="1225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="210" y="1325" />
+        <di:waypoint x="210" y="1375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="210" y="1475" />
+        <di:waypoint x="210" y="1525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="210" y="1625" />
+        <di:waypoint x="210" y="1700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="210" y="1750" />
+        <di:waypoint x="210" y="1825" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17">
+        <di:waypoint x="235" y="1725" />
+        <di:waypoint x="350" y="1725" />
+        <di:waypoint x="350" y="1825" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15">
+        <di:waypoint x="210" y="1925" />
+        <di:waypoint x="210" y="1975" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16">
+        <di:waypoint x="210" y="2075" />
+        <di:waypoint x="210" y="2157" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18">
+        <di:waypoint x="350" y="1925" />
+        <di:waypoint x="350" y="2007" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

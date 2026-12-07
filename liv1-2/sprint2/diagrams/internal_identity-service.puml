@@ -1,0 +1,41 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+left to right direction
+package "identity-service" {
+  component "REST Controller" as C
+  component "Application\nService" as S
+  component "Domain\nModel" as D
+  component "Repository" as R
+  component "DTO /\nMapper" as M
+  component "Outbox\nPublisher" as O
+}
+database "identitydb" as DB
+C --> S : commandes
+C --> M : conversion
+S --> D : regles
+S --> R : persistance
+R --> DB : SQL
+S --> O : evenements
+O --> DB : outbox
+note right of M : MapStruct + Bean Validation
+@enduml

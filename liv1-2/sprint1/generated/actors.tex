@@ -1,0 +1,21 @@
+\begin{longtable}{@{}p{4.0cm}p{3.3cm}p{7.0cm}@{}}
+\caption{Acteurs du systeme.}\label{tab:acteurs}\\
+\toprule
+Acteur & Code & Role \\
+\midrule
+\endfirsthead
+\toprule
+Acteur & Code & Role \\
+\midrule
+\endhead
+Administrateur plateforme & \texttt{PLATFORM\_ADMIN} & Gere les tenants, les quotas, les clients API et la configuration globale. \\
+Administrateur de tenant & \texttt{TENANT\_ADMIN} & Gere les utilisateurs, roles et parametres de son organisation. \\
+Ingenieur fiabilite & \texttt{RELIABILITY\_ENGINEER} & Configure les actifs, les regles d'alerte et analyse les tendances. \\
+Technicien de maintenance & \texttt{MAINTENANCE\_TECH} & Traite les demandes d'intervention et saisit le diagnostic et le feedback. \\
+Operateur & \texttt{OPERATOR} & Surveille la ligne de production, acquitte les alertes. \\
+Data scientist & \texttt{DATA\_SCIENTIST} & Gere les modeles, evalue les versions et demande leur promotion. \\
+Superviseur & \texttt{VIEWER} & Consulte les tableaux de bord et les rapports sans modifier le systeme. \\
+Passerelle capteurs & \texttt{SYSTEM\_GATEWAY} & Systeme externe (SCADA, IoT gateway) qui pousse les mesures. \\
+Planificateur & \texttt{SYSTEM\_SCHEDULER} & Declenche les rapports periodiques et les taches de maintenance des modeles. \\
+\bottomrule
+\end{longtable}

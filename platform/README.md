@@ -1,0 +1,116 @@
+# IndustryGuard platform (Java microservices)
+
+This folder is the Java 21 / Spring Boot side of IndustryGuard. It implements the
+microservice architecture described in [`../liv1-2`](../liv1-2) for the parts that are
+needed first, and it bridges to the existing Python model in `../ig4`.
+
+## Modules
+
+| Module | Port | Responsibility |
+|---|---|---|
+| `gateway` | 9080 | Spring Cloud Gateway, single public entry point, CORS |
+| `identity-service` | 9081 | Tenants, users, login, JWT issuance (BCrypt) |
+| `asset-service` | 9082 | Sites, machines and sensors |
+| `inference-service` | 9084 | Calls the Python model, stores predictions |
+| `common` | — | Shared JWT filter, tenant context, error body |
+
+The remaining services from `liv1-2` (ingestion, feature, alert, maintenance, notification,
+reporting, model registry) and Kafka are later milestones; see `tasks.json`.
+
+## Prerequisites
+
+- Java 21 and the bundled Maven wrapper (`./mvnw`).
+- Docker Desktop for PostgreSQL and Testcontainers.
+- The Python environment at the repository root (`.venv`) with FastAPI and the model.
+
+## 1. Start PostgreSQL
+
+```bash
+docker compose -f ../docker/platform/docker-compose.yml up -d
+```
+
+The init script creates `identitydb`, `assetdb` and `inferencedb` on first start. The
+compose file publishes PostgreSQL on **5433** by default so it does not collide with other
+local stacks; override with `INDUSTRYGUARD_PG_PORT` if needed.
+
+## 2. Start the Python model (optional for identity/asset)
+
+```bash
+cd ..
+.venv/Scripts/python -m uvicorn ig4.service:app --port 8123
+```
+
+The inference service expects `POST /predict {"window":[...]}` to return
+`{"class":<int>,"scores":[...]}`. When the model is unavailable the API answers 503; the
+rest of the platform keeps working.
+
+## 3. Start the services
+
+```bash
+./mvnw -pl identity-service spring-boot:run
+./mvnw -pl asset-service spring-boot:run
+./mvnw -pl inference-service spring-boot:run
+./mvnw -pl gateway spring-boot:run
+```
+
+Or build once and run the jars:
+
+```bash
+./mvnw -DskipTests package
+java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
+```
+
+## Environment variables
+
+| Variable | Default | Used by |
+|---|---|---|
+| `INDUSTRYGUARD_JWT_SECRET` | dev secret in `application.yml` | all services |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | `industryguard` | all services |
+| `IDENTITY_DB_URL` | `jdbc:postgresql://localhost:5433/identitydb` | identity |
+| `ASSET_DB_URL` | `jdbc:postgresql://localhost:5433/assetdb` | asset |
+| `INFERENCE_DB_URL` | `jdbc:postgresql://localhost:5433/inferencedb` | inference |
+| `INDUSTRYGUARD_ML_URL` | `http://localhost:8123` | inference |
+| `INDUSTRYGUARD_SEED_PASSWORD` | `Password123!` | identity seeder |
+
+## Demo accounts
+
+Seeded on an empty identity database (tenant `demo`):
+
+| Email | Role |
+|---|---|
+| `admin@industryguard.ma` | `ADMIN` |
+| `engineer@industryguard.ma` | `ENGINEER` |
+
+## API examples
+
+```bash
+# login
+curl -s -X POST http://localhost:9080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@industryguard.ma","password":"Password123!"}'
+
+# create a site (replace TOKEN)
+curl -s -X POST http://localhost:9080/api/v1/sites \
+  -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
+  -d '{"name":"Casablanca plant","country":"MA"}'
+
+# predict from a window (replace ASSET_ID and TOKEN)
+curl -s -X POST http://localhost:9080/api/v1/predictions \
+  -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
+  -d '{"assetId":"ASSET_ID","window":[0.1,0.2,0.3,0.4]}'
+```
+
+## Tests
+
+```bash
+./mvnw verify
+```
+
+Unit tests cover the JWT; integration tests use PostgreSQL 16 Testcontainers and, for the
+inference bridge, WireMock.
+
+## Rules and conventions
+
+See [`../`](../). In short: controller → service → repository, DTOs are
+records, every entity is tenant-scoped, every schema change is a Flyway migration, and a
+task is done only when `./mvnw verify` is green.

@@ -1,0 +1,49 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+top to bottom direction
+node "Cluster Kubernetes (prod)" {
+  node "ns-industryguard" {
+    component "gateway (2)" as GW
+    component "services metier (2-10 chacun)" as SVC
+    component "keycloak (2)" as KC
+  }
+  node "ns-data" {
+    database "PostgreSQL / TimescaleDB" as PG
+    database "Redis" as R
+    collections "MinIO" as S3
+  }
+  node "ns-messaging" {
+    queue "Kafka (KRaft, 3)" as K
+    queue "RabbitMQ (3)" as RMQ
+  }
+  node "ns-observability" {
+    component "Prometheus / Grafana / Loki / Tempo" as OBS
+  }
+}
+GW --> SVC : HTTP
+SVC --> PG : JDBC
+SVC --> K : evenements
+SVC --> R : cache
+SVC --> S3 : objets
+SVC --> OBS : OTLP
+@enduml

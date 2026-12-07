@@ -1,0 +1,52 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam classAttributeIconSize 0
+package "reporting-service" {
+class ReportDefinition {
+  - id : UUID <<PK>>
+  - code : String {unique}
+  - parameters : jsonb
+  - schedule : String
+  - format : ReportFormat
+}
+class ReportRun {
+  - id : UUID <<PK>>
+  - definitionId : UUID <<FK>>
+  - startedAt : Instant
+  - status : RunStatus
+  - artifactUri : String
+}
+class KpiSnapshot {
+  - id : UUID <<PK>>
+  - assetId : UUID
+  - period : String
+  - mtbfHours : double
+  - mttrHours : double
+  - availability : double
+  - falsePositiveRate : double
+}
+ReportDefinition "1" --> "0..*" ReportRun : execute
+KpiSnapshot "1" --> "0..*" ReportRun : alimente
+}
+@enduml

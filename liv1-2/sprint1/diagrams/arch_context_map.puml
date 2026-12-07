@@ -1,0 +1,67 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+left to right direction
+skinparam packageStyle rectangle
+package "Identite" {
+  [Identite et acces] as IDN
+}
+package "Actifs" {
+  [Actifs et capteurs] as AST
+}
+package "Acquisition" {
+  [Ingestion] as ING
+}
+package "Analytique" {
+  [Features] as FEAT
+  [Inference] as INF
+}
+package "Surveillance" {
+  [Alertes] as AL
+}
+package "Maintenance" {
+  [Ordres de travail] as MA
+}
+package "Diffusion" {
+  [Notifications] as NO
+}
+package "Pilotage" {
+  [Reporting] as REP
+}
+package "MLOps" {
+  [Registre de modeles] as MR
+}
+IDN --> AST : client / fournisseur
+AST --> ING : conformiste
+ING --> FEAT : langage publie
+FEAT --> INF : langage publie
+INF --> AL : langage publie
+AL --> MA : client / fournisseur
+AL --> NO : langage publie
+MA --> NO : langage publie
+MA --> MR : anti-corruption
+AL --> REP : langage publie
+MA --> REP : langage publie
+INF --> REP : langage publie
+MR --> INF : client / fournisseur
+REP ..> AST : lecture
+@enduml

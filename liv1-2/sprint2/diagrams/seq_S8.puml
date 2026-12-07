@@ -1,0 +1,22 @@
+@startuml
+autonumber
+participant "ingestion-service" as ING
+participant "feature-service" as FEAT
+participant "inference-service" as INF
+participant "alert-service" as AL
+
+ING ->> FEAT : measurement.received
+FEAT ->> INF : features.ready
+INF -> INF : appel du modele
+INF --> INF : timeout / 503
+
+note over INF : Resilience4j\n50 % d'echecs sur 10 appels\n-> circuit OPEN 30 s
+INF ->> AL : inference.failed (DLQ)
+
+AL -> AL : marquer l'actif "analyse en attente"
+note over ING : les mesures continuent d'etre acceptees\net stockees
+
+INF -> INF : half-open apres 30 s
+INF -> INF : reprise progressive
+AL -> AL : rattrapage des predictions en attente
+@enduml

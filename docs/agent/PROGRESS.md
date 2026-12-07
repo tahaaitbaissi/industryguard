@@ -1,0 +1,73 @@
+# Handoff Log — IndustryGuard platform
+
+> Newest entry first. One entry per work session: what changed, what was verified, what is
+> next, and any decision that affects the next agent. The backlog lives in
+> `tasks.json`.
+
+---
+
+## 2026-12-07 — Platform foundation green
+
+### Done
+
+- Adopted the ReguFlow working conventions for this repository in ``; the Java
+  code lives in `platform/`, infrastructure in `docker/platform/`.
+- Built the Maven reactor: `common`, `gateway`, `identity-service`, `asset-service`,
+  `inference-service`.
+- **common**: JJWT 0.12.6 issue/verify, `JwtAuthenticationFilter`, `TenantContext`,
+  shared `ApiError` + `GlobalExceptionHandler`.
+- **identity-service**: tenants, users, BCrypt login, `/api/v1/auth/me`, ADMIN-only user
+  administration, Flyway V1, seeded demo tenant and accounts.
+- **asset-service**: sites, assets and sensors, every query tenant-scoped, Flyway V1.
+- **inference-service**: `POST /api/v1/predictions` calls the Python FastAPI model over
+  HTTP, stores the result, returns 503 when the model is unavailable.
+- **gateway**: routes auth/users, sites/assets/sensors and predictions; CORS.
+- PostgreSQL 16 compose file with one database per service.
+- Repeatable end-to-end script: `platform/scripts/smoke.ps1`.
+- ADR-0001 records the bootstrap decisions (Boot 3.3.13/JJWT instead of the dossier's
+  4.2/Keycloak for this milestone).
+
+### Verified
+
+- `./mvnw -f platform/pom.xml verify` — **BUILD SUCCESS**, 16 tests, 0 failures:
+  common 3, identity 6, asset 4, inference 3; gateway builds.
+- `docker compose -f docker/platform/docker-compose.yml config --quiet` — OK; the init
+  script created `identitydb`, `assetdb`, `inferencedb`.
+- Smoke through the gateway (port 9080): login → `/me` → create site → asset → sensor →
+  list; prediction returns **503** without the Python model; anonymous request returns
+  **401**.
+- `SMOKE PASSED` on a clean second run.
+
+### Decisions
+
+- **Testcontainers 1.21.4** is pinned in the parent POM. Boot 3.3's managed 1.19.8 uses a
+  Docker API below Docker 29's minimum (1.40) and fails with an empty 400; 1.21.4 works.
+- The JWT filter is added **inside** each `SecurityFilterChain`; its servlet
+  auto-registration is disabled in `CommonConfiguration`, otherwise it runs after Spring
+  Security and every authenticated request is rejected.
+- The ML `RestClient` uses `SimpleClientHttpRequestFactory` (HTTP/1.1). The default JDK
+  HTTP client negotiates HTTP/2 and WireMock resets the stream (`RST_STREAM`).
+- Host ports are **9080/9081/9082/9084** and PostgreSQL is published on **5433**, because
+  the ReguFlow stack on this machine already owns 8080/8081/5432. All are env-overridable.
+- Local demo only: JJWT + BCrypt identity service instead of Keycloak, synchronous calls
+  instead of Kafka, Boot 3.3.13 instead of 4.2. See ADR-0001.
+
+### Next
+
+- TASK-P08: ingestion service (measurement intake, sensor validation, idempotency,
+  forward to inference).
+- TASK-P09: alert service (rules over predictions, dedup, OPEN/ACK/CLOSED lifecycle).
+- TASK-P10: extend the smoke script into the full demo; then Kafka/Keycloak and the
+  remaining dossier services.
+
+### Gotchas
+
+- The Python model artefact `outputs/service/cnn.pt` does not exist yet; the inference
+  bridge correctly returns 503 until it is trained and served with
+  `uvicorn ig4.service:app --port 8123`.
+- Docker Desktop must be running for Testcontainers; the integration tests need it.
+- The `UserDetailsServiceAutoConfiguration` generated-password warning in startup logs is
+  harmless: the JWT chain is authoritative.
+- The root has no git repository yet; the commit rule is suspended until one is created.
+- `platform/runlogs/`, `platform/*.log` and `target/` are ignored by
+  `platform/.gitignore`.

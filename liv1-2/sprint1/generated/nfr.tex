@@ -1,0 +1,26 @@
+\begin{longtable}{@{}p{1.5cm}p{3.4cm}p{7.0cm}p{2.7cm}@{}}
+\caption{Exigences non fonctionnelles et cibles mesurables.}\label{tab:rnf}\\
+\toprule
+ID & Qualite & Cible & Justification \\
+\midrule
+\endfirsthead
+\toprule
+ID & Qualite & Cible & Justification \\
+\midrule
+\endhead
+RNF-01 & Performance d'ingestion & p99 < 150 ms pour une mesure unitaire; 5 000 mesures/s en pointe. & Poste de mesure \\
+RNF-02 & Performance d'inference & p99 < 300 ms par fenetre, features comprises. & Bord de ligne \\
+RNF-03 & Latence d'alerte & p95 < 5 s entre la mesure et l'alerte creee. & Securite operationnelle \\
+RNF-04 & Disponibilite & 99,9 \% par mois pour les services critiques (ingestion, inference, alerte). & SLA \\
+RNF-05 & Durabilite & RPO 5 min, RTO 30 min; aucune mesure perdue apres acquittement. & Continuite \\
+RNF-06 & Scalabilite & Montsee en charge horizontale par service; ingestion partitionnee par capteur. & Croissance \\
+RNF-07 & Securite & TLS 1.3, OAuth2/OIDC, JWT courts, mTLS interne, secrets externalises. & Conformite \\
+RNF-08 & Isolation multi-tenant & Aucune requete ne peut franchir un tenant, meme en cas d'erreur applicative. & Confidentialite \\
+RNF-09 & Observabilite & Traces distribuees, metriques RED/USE, logs correles, SLO dashboard. & Exploitation \\
+RNF-10 & Resilience & Circuit breaker, retry borne, bulkhead, DLQ; degradation gracieuse. & Fiabilite \\
+RNF-11 & Maintenabilite & Couplage faible, contrats versionnes, tests de contrat, ADRs. & Ingenierie \\
+RNF-12 & Portabilite & Conteneurs OCI, Kubernetes, pas de dependance a un cloud unique. & Deploiement \\
+RNF-13 & Conformite & Minimisation des donnees personnelles, audit 12 mois, chiffrement au repos. & Legal \\
+RNF-14 & Cout & Cout d'exploitation maitrise: mise a l'echelle par service, pas de sur-provisionnement. & Budget \\
+\bottomrule
+\end{longtable}

@@ -1,0 +1,16 @@
+\begin{longtable}{@{}p{1.1cm}p{4.2cm}p{5.6cm}p{4.0cm}@{}}
+\caption{Processus metiers modelises en BPMN 2.0.}\label{tab:bpmn}\\
+\toprule
+ID & Processus & Acteurs / services & Declencheur \\
+\midrule
+\endfirsthead
+\toprule
+ID & Processus & Acteurs / services & Declencheur \\
+\midrule
+\endhead
+P1 & Acquisition et analyse d'une mesure & Passerelle capteurs, ingestion-service, feature-service, inference-service, alert-service, notification-service & La passerelle capteur depose une mesure (REST ou gRPC). \\
+P2 & Traitement d'une alerte jusqu'a sa cloture & alert-service, notification-service, maintenance-service, Technicien, reporting-service & Evenement alert.raised. \\
+P3 & Cycle de vie d'un modele ML & Data scientist, model-registry-service, inference-service, Monitoring & Un data scientist publie une nouvelle version. \\
+P4 & Onboarding d'un actif et de ses capteurs & Ingenieur fiabilite, asset-service, ingestion-service, Administrateur & Nouvel equipement installe sur un site. \\
+\bottomrule
+\end{longtable}

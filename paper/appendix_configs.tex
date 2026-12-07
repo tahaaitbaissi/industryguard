@@ -1,0 +1,30 @@
+\subsection*{FordA}
+\begin{table}[H]\centering\footnotesize
+\caption{FordA: best configuration per model, chosen on validation macro-F1 only.}
+\begin{tabular}{@{}llc@{}}\toprule
+Model & Selected hyper-parameters & Val. macro-F1 \\ \midrule
+CNN1D & n\_filters=64, n\_blocks=3, kernel\_size=11, dropout=0.3, lr=0.001 & 0.9403 \\
+LogReg\_v1 & C=10.0 & 0.7056 \\
+LogReg\_v3 & C=1.0 & 0.9236 \\
+MLP\_v1 & hidden\_layer\_sizes=[64], alpha=0.01 & 0.7557 \\
+MLP\_v3 & hidden\_layer\_sizes=[64, 32], alpha=0.0001 & 0.9222 \\
+RF\_v1 & n\_estimators=300, max\_depth=None, min\_samples\_leaf=2 & 0.7490 \\
+RF\_v3 & n\_estimators=300, max\_depth=None, min\_samples\_leaf=1 & 0.9292 \\
+ROCKET\_v1 & n\_kernels=300, C=0.1 & 0.6920 \\
+ROCKET\_v3 & n\_kernels=800, C=0.1 & 0.9181 \\
+SVM\_v1 & C=10.0, gamma=0.01 & 0.7600 \\
+SVM\_v3 & C=10.0, gamma=0.01 & 0.9209 \\
+XGBoost\_v1 & n\_estimators=400, max\_depth=5, learning\_rate=0.1 & 0.7542 \\
+XGBoost\_v3 & n\_estimators=200, max\_depth=5, learning\_rate=0.05 & 0.9402 \\
+\bottomrule\end{tabular}\end{table}
+\subsection*{CWRU}
+\begin{table}[H]\centering\footnotesize
+\caption{CWRU: best configuration per model, chosen on validation macro-F1 only.}
+\begin{tabular}{@{}llc@{}}\toprule
+Model & Selected hyper-parameters & Val. macro-F1 \\ \midrule
+CNN1D & n\_filters=64, n\_blocks=3, kernel\_size=7, dropout=0.0, lr=0.001 & 1.0000 \\
+LogReg\_v3 & C=1.0 & 1.0000 \\
+RF\_v3 & n\_estimators=300, max\_depth=None, min\_samples\_leaf=1 & 1.0000 \\
+ROCKET\_v3 & n\_kernels=800, C=1.0 & 0.9789 \\
+XGBoost\_v3 & n\_estimators=200, max\_depth=3, learning\_rate=0.05 & 0.9989 \\
+\bottomrule\end{tabular}\end{table}

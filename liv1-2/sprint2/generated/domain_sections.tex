@@ -1,0 +1,138 @@
+\subsection{\texttt{identity-service} --- Identite \& acces}
+\label{sec:domain-identity-service}
+Entités : \texttt{Tenant}, \texttt{UserProfile}, \texttt{Role}, \texttt{ApiClient}.
+
+L'agrégat racine est \texttt{Tenant}. Un profil utilisateur appartient à un seul tenant, porte un rôle unique et ne peut être rattaché qu'à un client API du même tenant. La désactivation est logique, jamais physique.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_identity-service.png}
+\caption{Diagramme de classes de \texttt{identity-service}.}
+\label{fig:class-identity-service}
+\end{figure}
+
+
+\subsection{\texttt{asset-service} --- Actifs \& capteurs}
+\label{sec:domain-asset-service}
+Entités : \texttt{Site}, \texttt{ProductionLine}, \texttt{Asset}, \texttt{Component}, \texttt{Sensor}, \texttt{SensorBinding}.
+
+La hiérarchie \texttt{Site} $\rightarrow$ \texttt{ProductionLine} $\rightarrow$ \texttt{Asset} $\rightarrow$ \texttt{Component} est un agrégat par branche. Un capteur est lié à un composant du même actif ; un capteur ne peut être actif que sur une seule liaison à la fois.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_asset-service.png}
+\caption{Diagramme de classes de \texttt{asset-service}.}
+\label{fig:class-asset-service}
+\end{figure}
+
+
+\subsection{\texttt{ingestion-service} --- Ingestion telemetrie}
+\label{sec:domain-ingestion-service}
+Entités : \texttt{DataSource}, \texttt{MeasurementBatch}, \texttt{Measurement}, \texttt{IngestionAudit}.
+
+\texttt{Measurement} est immuable. L'unicité porte sur (capteur, début de fenêtre, checksum) : un doublon renvoie l'identifiant existant. Un lot ne dépasse pas 1~000 mesures et un lot partiellement invalide est rejeté en bloc.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_ingestion-service.png}
+\caption{Diagramme de classes de \texttt{ingestion-service}.}
+\label{fig:class-ingestion-service}
+\end{figure}
+
+
+\subsection{\texttt{feature-service} --- Extraction de features}
+\label{sec:domain-feature-service}
+Entités : \texttt{FeatureDefinition}, \texttt{FeatureSet}, \texttt{FeatureWindow}, \texttt{FeatureVector}.
+
+Une définition de features est versionnée et immuable après publication. Un vecteur référence une fenêtre et un jeu ; sa dimension est fixée par le jeu. Rejouer un historique produit de nouveaux vecteurs, jamais une réécriture des anciens.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_feature-service.png}
+\caption{Diagramme de classes de \texttt{feature-service}.}
+\label{fig:class-feature-service}
+\end{figure}
+
+
+\subsection{\texttt{inference-service} --- Inference ML}
+\label{sec:domain-inference-service}
+Entités : \texttt{ModelDeployment}, \texttt{Prediction}, \texttt{PredictionScore}, \texttt{InferenceAudit}.
+
+\texttt{Prediction} est immuable et référence la version de modèle et la version de features utilisées. Les scores somment à 1. Une seule prédiction est conservée par (mesure, version de modèle).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_inference-service.png}
+\caption{Diagramme de classes de \texttt{inference-service}.}
+\label{fig:class-inference-service}
+\end{figure}
+
+
+\subsection{\texttt{alert-service} --- Moteur d'alertes}
+\label{sec:domain-alert-service}
+Entités : \texttt{AlertRule}, \texttt{Alert}, \texttt{AlertEvent}, \texttt{AlertSubscription}.
+
+\texttt{Alert} suit une machine à états stricte : \texttt{OPEN} $\rightarrow$ \texttt{ACKNOWLEDGED} $\rightarrow$ \texttt{CLOSED}. La clé de déduplication est unique ; une alerte ne peut être clôturée que si elle a été acquittée ou si l'ordre de travail a été annulé.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_alert-service.png}
+\caption{Diagramme de classes de \texttt{alert-service}.}
+\label{fig:class-alert-service}
+\end{figure}
+
+
+\subsection{\texttt{maintenance-service} --- Maintenance \& feedback}
+\label{sec:domain-maintenance-service}
+Entités : \texttt{WorkOrder}, \texttt{Intervention}, \texttt{SparePart}, \texttt{Feedback}.
+
+\texttt{WorkOrder} est l'agrégat racine ; il porte les interventions, les pièces consommées et un feedback unique. Un ordre ne peut être clôturé sans feedback ; une intervention ne peut chevaucher une autre intervention du même technicien.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_maintenance-service.png}
+\caption{Diagramme de classes de \texttt{maintenance-service}.}
+\label{fig:class-maintenance-service}
+\end{figure}
+
+
+\subsection{\texttt{notification-service} --- Notifications}
+\label{sec:domain-notification-service}
+Entités : \texttt{NotificationTemplate}, \texttt{Notification}, \texttt{DeliveryAttempt}.
+
+Un gabarit est unique par (code, canal, locale). Une notification est idempotente par (gabarit, destinataire, empreinte de charge utile). Chaque tentative de livraison est journalisée et n'est jamais supprimée.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_notification-service.png}
+\caption{Diagramme de classes de \texttt{notification-service}.}
+\label{fig:class-notification-service}
+\end{figure}
+
+
+\subsection{\texttt{reporting-service} --- Reporting \& KPIs}
+\label{sec:domain-reporting-service}
+Entités : \texttt{ReportDefinition}, \texttt{ReportRun}, \texttt{KpiSnapshot}.
+
+\texttt{KpiSnapshot} est unique par (actif, période). Un \texttt{ReportRun} est immuable et référence l'artefact produit ; un rapport planifié ne peut pas écraser un rapport déjà généré.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_reporting-service.png}
+\caption{Diagramme de classes de \texttt{reporting-service}.}
+\label{fig:class-reporting-service}
+\end{figure}
+
+
+\subsection{\texttt{model-registry-service} --- Registre de modeles (MLOps)}
+\label{sec:domain-model-registry-service}
+Entités : \texttt{MlModel}, \texttt{ModelVersion}, \texttt{ModelMetric}, \texttt{Promotion}, \texttt{DriftReport}.
+
+\texttt{ModelVersion} est unique par (modèle, version) et immuable après publication. Un seul version est en \texttt{PRODUCTION} par modèle ; toute promotion est tracée avec son approbateur et son horodatage.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,height=0.80\textheight,keepaspectratio]{diagrams/class_model-registry-service.png}
+\caption{Diagramme de classes de \texttt{model-registry-service}.}
+\label{fig:class-model-registry-service}
+\end{figure}

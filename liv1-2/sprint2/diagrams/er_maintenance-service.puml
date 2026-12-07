@@ -1,0 +1,78 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam linetype ortho
+entity "work_order" as work_order {
+  * id : uuid <<PK>>
+  --
+  alert_id : uuid <<FK>>
+  --
+  asset_id : uuid <<FK>>
+  --
+  assigned_to : uuid
+  --
+  priority : varchar(32)
+  --
+  status : varchar(32)
+  --
+  planned_at : timestamptz
+}
+entity "intervention" as intervention {
+  * id : uuid <<PK>>
+  --
+  work_order_id : uuid <<FK>>
+  --
+  technician_id : uuid
+  --
+  started_at : timestamptz
+  --
+  ended_at : timestamptz
+  --
+  notes : varchar(160)
+}
+entity "spare_part" as spare_part {
+  * id : uuid <<PK>>
+  --
+  intervention_id : uuid <<FK>>
+  --
+  sku : varchar(160)
+  --
+  quantity : integer
+}
+entity "feedback" as feedback {
+  * id : uuid <<PK>>
+  --
+  work_order_id : uuid <<FK>>
+  --
+  verdict : varchar(32)
+  --
+  root_cause : varchar(160)
+  --
+  confirmed_label : varchar(160)
+  --
+  created_at : timestamptz
+}
+work_order ||--o{ intervention : planifie
+intervention ||--o{ spare_part : consomme
+work_order ||--o{ feedback : cloture
+@enduml

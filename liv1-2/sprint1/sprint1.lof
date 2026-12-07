@@ -1,0 +1,26 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Context map. Les flèches indiquent la direction de dépendance ; les relations sont de type client/fournisseur, conformiste, langage publié ou anti-corruption.}}{12}{figure.caption.6}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Architecture microservices globale. La passerelle est l'unique point d'entrée ; les services publient et consomment des événements Kafka ; les notifications sortantes passent par RabbitMQ. Chaque service possède sa base (figure~\ref {fig:data}).}}{14}{figure.caption.7}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Carte des données. Chaque service est propriétaire de son schéma ; TimescaleDB porte la télémétrie et les features, MinIO les signaux bruts et les artefacts, Redis les caches et la déduplication.}}{26}{figure.caption.10}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {10.1}{\ignorespaces Vue de déploiement Kubernetes. Quatre namespaces isolent les services, les données, la messagerie et l'observabilité.}}{28}{figure.caption.11}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {11.1}{\ignorespaces Chaîne d'authentification et d'autorisation. L'UI utilise Authorization Code + PKCE ; les services utilisent client credentials ; la passerelle valide le JWT et propage les claims.}}{30}{figure.caption.12}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {12.1}{\ignorespaces Points de résilience. Circuit breaker sur l'appel au registre, bulkheads sur les consommateurs, retries bornés et files mortes.}}{32}{figure.caption.13}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

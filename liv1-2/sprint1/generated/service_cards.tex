@@ -1,0 +1,285 @@
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={identity-service --- Identite \& acces}]
+\textbf{Responsabilite.} Gerer les tenants, les profils utilisateurs, les roles et les clients API. L'authentification est deleguee a Keycloak; le service tient le referentiel metier et les autorisations fines.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Cycle de vie des tenants et de leurs quotas.
+\item Profils utilisateurs et rattachement aux roles.
+\item Clients API (client credentials) et scopes.
+\item Synchronisation des comptes avec Keycloak.
+\item Resolution des permissions pour les autres services.
+\end{itemize}
+\textbf{Entites du domaine.} Tenant, UserProfile, Role, ApiClient
+
+\textbf{Communications sortantes.} Keycloak Admin API (REST)
+
+\textbf{Evenements publies.} identity.user.created, identity.user.deactivated
+
+\textbf{Evenements consommes.} ---
+
+\textbf{Donnees.} PostgreSQL 18 - identitydb
+
+\textbf{Technologies.} Spring Boot 4.2, Spring Security, Spring Data JPA, Flyway, Keycloak Admin Client, MapStruct, springdoc-openapi
+
+\textbf{Mise a l'echelle.} 2 replicas, sans etat \quad \textbf{SLO.} p99 120 ms - 99,95 \%
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={asset-service --- Actifs \& capteurs}]
+\textbf{Responsabilite.} Tenir le referentiel des sites, lignes, actifs, composants et capteurs, avec leur criticite et leurs caracteristiques de mesure. C'est la source d'autorite pour toute metadonnee d'equipement.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Hierarchie industrielle multi-site.
+\item Fiche technique et criticite des actifs.
+\item Registre des capteurs et des liaisons capteur-actif.
+\item Validation de l'existence d'un capteur lors de l'ingestion.
+\item Cache de lecture pour les services a fort debit.
+\end{itemize}
+\textbf{Entites du domaine.} Site, ProductionLine, Asset, Component, Sensor, SensorBinding
+
+\textbf{Communications sortantes.} ---
+
+\textbf{Evenements publies.} asset.created, asset.updated, sensor.registered
+
+\textbf{Evenements consommes.} ---
+
+\textbf{Donnees.} PostgreSQL 18 - assetdb + Redis 7 (cache)
+
+\textbf{Technologies.} Spring Boot 4.2, Spring Data JPA, Flyway, Redis, Caffeine, MapStruct, springdoc-openapi
+
+\textbf{Mise a l'echelle.} 3 replicas, lecture cachee \quad \textbf{SLO.} p99 100 ms - 99,9 \%
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={ingestion-service --- Ingestion telemetrie}]
+\textbf{Responsabilite.} Point d'entree des mesures. Valide, deduplique, stocke la fenetre brute et publie un evenement. C'est le service le plus sollicite de la plateforme.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item API REST et gRPC d'ingestion unitaire et par lot.
+\item Validation du capteur, de l'horodatage et de la taille de fenetre.
+\item Idempotence par (capteur, debut de fenetre, checksum).
+\item Ecriture timeseries et stockage objet du signal brut.
+\item Publication de l'evenement de mesure.
+\end{itemize}
+\textbf{Entites du domaine.} DataSource, MeasurementBatch, Measurement, IngestionAudit
+
+\textbf{Communications sortantes.} asset-service (REST/Feign + cache)
+
+\textbf{Evenements publies.} telemetry.measurement.received
+
+\textbf{Evenements consommes.} ---
+
+\textbf{Donnees.} TimescaleDB (PostgreSQL 18) - telemetrydb + MinIO (signaux bruts)
+
+\textbf{Technologies.} Spring Boot 4.2, Spring WebFlux, gRPC, Kafka, TimescaleDB, MinIO SDK, Resilience4j, Bean Validation
+
+\textbf{Mise a l'echelle.} HPA 3-12, partition par capteur \quad \textbf{SLO.} p99 150 ms - 5 000 msg/s
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={feature-service --- Extraction de features}]
+\textbf{Responsabilite.} Transforme une fenetre brute en descripteurs versionnes (v1 generique, v3 appris sur le train uniquement) et les rend disponibles pour l'inference et l'analyse.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Registre des definitions de features (versionnees).
+\item Calcul des descripteurs temporels et spectraux.
+\item Stockage des vecteurs et des ventones normalisees.
+\item Reprocessing historique a version de features constante.
+\end{itemize}
+\textbf{Entites du domaine.} FeatureDefinition, FeatureSet, FeatureWindow, FeatureVector
+
+\textbf{Communications sortantes.} ingestion-service (REST (URL presignee))
+
+\textbf{Evenements publies.} analytics.features.ready
+
+\textbf{Evenements consommes.} telemetry.measurement.received
+
+\textbf{Donnees.} TimescaleDB - featured b + MinIO (Parquet)
+
+\textbf{Technologies.} Spring Boot 4.2, Kafka, TimescaleDB, NumPy-compatible DSP (commons-math), MinIO SDK, MapStruct
+
+\textbf{Mise a l'echelle.} HPA 2-8, consommateur Kafka par partition \quad \textbf{SLO.} p99 250 ms par fenetre
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={inference-service --- Inference ML}]
+\textbf{Responsabilite.} Charge le modele actif du registre, execute la prediction sur les features et publie le resultat avec ses probabilites et sa latence.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Chargement et cache du modele actif (ONNX/TorchScript).
+\item Prediction unitaire et par lot.
+\item Versionnement des predictions (modele, features, seuil).
+\item Signal de derive (confiance, distribution des classes).
+\item Rechargement a chaud sur evenement de promotion.
+\end{itemize}
+\textbf{Entites du domaine.} ModelDeployment, Prediction, PredictionScore, InferenceAudit
+
+\textbf{Communications sortantes.} model-registry-service (REST/Feign + cache)
+
+\textbf{Evenements publies.} inference.prediction.created, inference.drift.signal
+
+\textbf{Evenements consommes.} analytics.features.ready, model.promoted
+
+\textbf{Donnees.} PostgreSQL 18 - inferencedb + MinIO (artefacts) + Redis (cache modele)
+
+\textbf{Technologies.} Spring Boot 4.2, ONNX Runtime / TorchScript, Kafka, Redis, Resilience4j, Micrometer
+
+\textbf{Mise a l'echelle.} HPA 2-10, GPU optionnel \quad \textbf{SLO.} p99 300 ms - 99,9 \%
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={alert-service --- Moteur d'alertes}]
+\textbf{Responsabilite.} Applique les regles metier aux predictions, deduplique, qualifie la severite et pilote le cycle de vie de l'alerte jusqu'a sa cloture.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Evaluation des regles par actif et par capture.
+\item Fenetres de confirmation (N anomalies consecutives).
+\item Deduplication et anti-rebond.
+\item Acquittement, escalade et cloture.
+\item Statistiques de faux positifs.
+\end{itemize}
+\textbf{Entites du domaine.} AlertRule, Alert, AlertEvent, AlertSubscription
+
+\textbf{Communications sortantes.} asset-service (REST/Feign + cache)
+
+\textbf{Evenements publies.} alert.raised, alert.acknowledged, alert.closed
+
+\textbf{Evenements consommes.} inference.prediction.created, maintenance.feedback.recorded
+
+\textbf{Donnees.} PostgreSQL 18 - alertdb + Redis 7 (dedup)
+
+\textbf{Technologies.} Spring Boot 4.2, Kafka, Redis, Spring Statemachine, Resilience4j, MapStruct
+
+\textbf{Mise a l'echelle.} 2-6 replicas, consommateurs par cle d'actif \quad \textbf{SLO.} p95 < 5 s de bout en bout
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={maintenance-service --- Maintenance \& feedback}]
+\textbf{Responsabilite.} Transforme une alerte en ordre de travail, suit les interventions et recueille le feedback terrain qui alimente le registre de modeles.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Creation et affectation des ordres de travail.
+\item Planification et suivi des interventions.
+\item Consommation de pieces et durees.
+\item Saisie de la cause racine et du verdict (vrai/faux positif).
+\item Publication du feedback pour le reentrainement.
+\end{itemize}
+\textbf{Entites du domaine.} WorkOrder, Intervention, SparePart, Feedback
+
+\textbf{Communications sortantes.} asset-service (REST/Feign); identity-service (REST/Feign)
+
+\textbf{Evenements publies.} maintenance.order.created, maintenance.order.completed, maintenance.feedback.recorded
+
+\textbf{Evenements consommes.} alert.raised
+
+\textbf{Donnees.} PostgreSQL 18 - maintenancedb
+
+\textbf{Technologies.} Spring Boot 4.2, Spring Data JPA, Kafka, Flyway, MapStruct
+
+\textbf{Mise a l'echelle.} 2 replicas \quad \textbf{SLO.} p99 150 ms - 99,9 \%
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={notification-service --- Notifications}]
+\textbf{Responsabilite.} Diffuse les alertes et les evenements de maintenance vers les canaux externes avec gabarits, preferences, reprise et journal de livraison.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Gabarits multi-canal (e-mail, SMS, webhook).
+\item Preferences et abonnements par utilisateur.
+\item Retries, backoff et file d'attente morte.
+\item Journal de livraison et accuse de reception.
+\end{itemize}
+\textbf{Entites du domaine.} NotificationTemplate, Notification, DeliveryAttempt
+
+\textbf{Communications sortantes.} ---
+
+\textbf{Evenements publies.} notification.delivered, notification.failed
+
+\textbf{Evenements consommes.} alert.raised, maintenance.order.created
+
+\textbf{Donnees.} PostgreSQL 18 - notificationdb + RabbitMQ 4.x
+
+\textbf{Technologies.} Spring Boot 4.2, Spring AMQP, RabbitMQ, Thymeleaf, Resilience4j, Kafka
+
+\textbf{Mise a l'echelle.} 2-4 replicas, workers par canal \quad \textbf{SLO.} livraison p95 < 30 s
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={reporting-service --- Reporting \& KPIs}]
+\textbf{Responsabilite.} Construit des vues de lecture agregees (MTBF, MTTR, disponibilite, taux d'alertes) et genere les rapports planifies sans impacter les services transactionnels.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Modele en etoile alimente par evenements.
+\item KPIs par site, ligne, actif et periode.
+\item Rapports planifies et exports PDF/CSV.
+\item API de tableaux de bord.
+\end{itemize}
+\textbf{Entites du domaine.} ReportDefinition, ReportRun, KpiSnapshot
+
+\textbf{Communications sortantes.} asset-service (WebClient)
+
+\textbf{Evenements publies.} report.generated
+
+\textbf{Evenements consommes.} telemetry.measurement.received, inference.prediction.created, alert.raised, alert.closed, maintenance.order.completed, maintenance.feedback.recorded
+
+\textbf{Donnees.} PostgreSQL 18 - reportingdb (etoile) + MinIO (exports)
+
+\textbf{Technologies.} Spring Boot 4.2, Spring WebFlux, Kafka, PostgreSQL, JasperReports, MinIO SDK, MapStruct
+
+\textbf{Mise a l'echelle.} 2 replicas + workers de rapport \quad \textbf{SLO.} dashboard p99 400 ms
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue,
+  coltitle=white, fonttitle=\bfseries, title={model-registry-service --- Registre de modeles (MLOps)}]
+\textbf{Responsabilite.} Versionne les modeles, leurs metriques et leurs artefacts; gere la promotion et la derive. C'est le lien entre la recherche ML et le service d'inference.
+
+\smallskip
+\textbf{Responsabilites cles.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Modeles, versions, artefacts et checksums.
+\item Metriques hors ligne et en ligne par version.
+\item Workflow de promotion (staging -> production).
+\item Rapports de derive et demandes de reentrainement.
+\item Piste d'audit des decisions de deploiement.
+\end{itemize}
+\textbf{Entites du domaine.} MlModel, ModelVersion, ModelMetric, Promotion, DriftReport
+
+\textbf{Communications sortantes.} ---
+
+\textbf{Evenements publies.} model.promoted, model.drift.detected, model.retraining.requested
+
+\textbf{Evenements consommes.} maintenance.feedback.recorded, inference.drift.signal
+
+\textbf{Donnees.} PostgreSQL 18 - registrydb + MinIO (artefacts)
+
+\textbf{Technologies.} Spring Boot 4.2, Spring Data JPA, MinIO SDK, Kafka, Flyway, MapStruct, springdoc-openapi
+
+\textbf{Mise a l'echelle.} 2 replicas \quad \textbf{SLO.} p99 200 ms - 99,9 \%
+\end{tcolorbox}

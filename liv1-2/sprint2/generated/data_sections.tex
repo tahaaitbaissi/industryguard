@@ -1,0 +1,118 @@
+\subsection{\texttt{identity-service}}
+\label{sec:data-identity-service}
+Base : PostgreSQL 18 - identitydb.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_identity-service.png}
+\caption{Modèle physique de \texttt{identity-service} (notation patte d'oie).}
+\label{fig:er-identity-service}
+\end{figure}
+
+
+\subsection{\texttt{asset-service}}
+\label{sec:data-asset-service}
+Base : PostgreSQL 18 - assetdb + Redis 7 (cache).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_asset-service.png}
+\caption{Modèle physique de \texttt{asset-service} (notation patte d'oie).}
+\label{fig:er-asset-service}
+\end{figure}
+
+
+\subsection{\texttt{ingestion-service}}
+\label{sec:data-ingestion-service}
+Base : TimescaleDB (PostgreSQL 18) - telemetrydb + MinIO (signaux bruts).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_ingestion-service.png}
+\caption{Modèle physique de \texttt{ingestion-service} (notation patte d'oie).}
+\label{fig:er-ingestion-service}
+\end{figure}
+
+
+\subsection{\texttt{feature-service}}
+\label{sec:data-feature-service}
+Base : TimescaleDB - featured b + MinIO (Parquet).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_feature-service.png}
+\caption{Modèle physique de \texttt{feature-service} (notation patte d'oie).}
+\label{fig:er-feature-service}
+\end{figure}
+
+
+\subsection{\texttt{inference-service}}
+\label{sec:data-inference-service}
+Base : PostgreSQL 18 - inferencedb + MinIO (artefacts) + Redis (cache modele).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_inference-service.png}
+\caption{Modèle physique de \texttt{inference-service} (notation patte d'oie).}
+\label{fig:er-inference-service}
+\end{figure}
+
+
+\subsection{\texttt{alert-service}}
+\label{sec:data-alert-service}
+Base : PostgreSQL 18 - alertdb + Redis 7 (dedup).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_alert-service.png}
+\caption{Modèle physique de \texttt{alert-service} (notation patte d'oie).}
+\label{fig:er-alert-service}
+\end{figure}
+
+
+\subsection{\texttt{maintenance-service}}
+\label{sec:data-maintenance-service}
+Base : PostgreSQL 18 - maintenancedb.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_maintenance-service.png}
+\caption{Modèle physique de \texttt{maintenance-service} (notation patte d'oie).}
+\label{fig:er-maintenance-service}
+\end{figure}
+
+
+\subsection{\texttt{notification-service}}
+\label{sec:data-notification-service}
+Base : PostgreSQL 18 - notificationdb + RabbitMQ 4.x.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_notification-service.png}
+\caption{Modèle physique de \texttt{notification-service} (notation patte d'oie).}
+\label{fig:er-notification-service}
+\end{figure}
+
+
+\subsection{\texttt{reporting-service}}
+\label{sec:data-reporting-service}
+Base : PostgreSQL 18 - reportingdb (etoile) + MinIO (exports).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_reporting-service.png}
+\caption{Modèle physique de \texttt{reporting-service} (notation patte d'oie).}
+\label{fig:er-reporting-service}
+\end{figure}
+
+
+\subsection{\texttt{model-registry-service}}
+\label{sec:data-model-registry-service}
+Base : PostgreSQL 18 - registrydb + MinIO (artefacts).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{diagrams/er_model-registry-service.png}
+\caption{Modèle physique de \texttt{model-registry-service} (notation patte d'oie).}
+\label{fig:er-model-registry-service}
+\end{figure}

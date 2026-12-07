@@ -1,0 +1,99 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Résumé exécutif}{i}{chapter*.1}%
+\contentsline {chapter}{Notations}{viii}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}Périmètre et méthode}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Rappel du sprint 1}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objectifs du sprint 2}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Méthode et notations}{1}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Organisation du document}{1}{section.1.4}%
+\contentsline {chapter}{\numberline {2}Processus métiers}{2}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Vue d'ensemble}{2}{section.2.1}%
+\contentsline {section}{\numberline {2.2}P1 --- Acquisition et analyse d'une mesure}{2}{section.2.2}%
+\contentsline {section}{\numberline {2.3}P2 --- Traitement d'une alerte jusqu'a sa cloture}{4}{section.2.3}%
+\contentsline {section}{\numberline {2.4}P3 --- Cycle de vie d'un modele ML}{6}{section.2.4}%
+\contentsline {section}{\numberline {2.5}P4 --- Onboarding d'un actif et de ses capteurs}{8}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Interventions des microservices par processus}{10}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Indicateurs de processus}{10}{section.2.7}%
+\contentsline {chapter}{\numberline {3}Cas d'utilisation}{11}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Diagramme global}{11}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Cas d'utilisation par service}{12}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}\texttt {identity-service} --- Identite \& acces}{12}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}\texttt {asset-service} --- Actifs \& capteurs}{12}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}\texttt {ingestion-service} --- Ingestion telemetrie}{13}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}\texttt {feature-service} --- Extraction de features}{14}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}\texttt {inference-service} --- Inference ML}{15}{subsection.3.2.5}%
+\contentsline {subsection}{\numberline {3.2.6}\texttt {alert-service} --- Moteur d'alertes}{16}{subsection.3.2.6}%
+\contentsline {subsection}{\numberline {3.2.7}\texttt {maintenance-service} --- Maintenance \& feedback}{17}{subsection.3.2.7}%
+\contentsline {subsection}{\numberline {3.2.8}\texttt {notification-service} --- Notifications}{18}{subsection.3.2.8}%
+\contentsline {subsection}{\numberline {3.2.9}\texttt {reporting-service} --- Reporting \& KPIs}{19}{subsection.3.2.9}%
+\contentsline {subsection}{\numberline {3.2.10}\texttt {model-registry-service} --- Registre de modeles (MLOps)}{20}{subsection.3.2.10}%
+\contentsline {section}{\numberline {3.3}Descriptions textuelles des cas principaux}{21}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Synthèse}{23}{section.3.4}%
+\contentsline {chapter}{\numberline {4}Modèle du domaine}{25}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Principes}{25}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}\texttt {identity-service} --- Identite \& acces}{25}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}\texttt {asset-service} --- Actifs \& capteurs}{25}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}\texttt {ingestion-service} --- Ingestion telemetrie}{26}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}\texttt {feature-service} --- Extraction de features}{27}{subsection.4.1.4}%
+\contentsline {subsection}{\numberline {4.1.5}\texttt {inference-service} --- Inference ML}{28}{subsection.4.1.5}%
+\contentsline {subsection}{\numberline {4.1.6}\texttt {alert-service} --- Moteur d'alertes}{29}{subsection.4.1.6}%
+\contentsline {subsection}{\numberline {4.1.7}\texttt {maintenance-service} --- Maintenance \& feedback}{30}{subsection.4.1.7}%
+\contentsline {subsection}{\numberline {4.1.8}\texttt {notification-service} --- Notifications}{31}{subsection.4.1.8}%
+\contentsline {subsection}{\numberline {4.1.9}\texttt {reporting-service} --- Reporting \& KPIs}{32}{subsection.4.1.9}%
+\contentsline {subsection}{\numberline {4.1.10}\texttt {model-registry-service} --- Registre de modeles (MLOps)}{33}{subsection.4.1.10}%
+\contentsline {chapter}{\numberline {5}Modèle de données}{35}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Principes}{35}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}\texttt {identity-service}}{35}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}\texttt {asset-service}}{35}{subsection.5.1.2}%
+\contentsline {subsection}{\numberline {5.1.3}\texttt {ingestion-service}}{36}{subsection.5.1.3}%
+\contentsline {subsection}{\numberline {5.1.4}\texttt {feature-service}}{37}{subsection.5.1.4}%
+\contentsline {subsection}{\numberline {5.1.5}\texttt {inference-service}}{38}{subsection.5.1.5}%
+\contentsline {subsection}{\numberline {5.1.6}\texttt {alert-service}}{39}{subsection.5.1.6}%
+\contentsline {subsection}{\numberline {5.1.7}\texttt {maintenance-service}}{40}{subsection.5.1.7}%
+\contentsline {subsection}{\numberline {5.1.8}\texttt {notification-service}}{41}{subsection.5.1.8}%
+\contentsline {subsection}{\numberline {5.1.9}\texttt {reporting-service}}{42}{subsection.5.1.9}%
+\contentsline {subsection}{\numberline {5.1.10}\texttt {model-registry-service}}{43}{subsection.5.1.10}%
+\contentsline {section}{\numberline {5.2}Conventions transverses}{44}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Rétention et archivage}{45}{section.5.3}%
+\contentsline {chapter}{\numberline {6}Interactions}{46}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Principes}{46}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Mesure -> prediction -> alerte}{46}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Alerte -> ordre de travail (saga)}{46}{subsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.1.3}Feedback terrain -> registre de modeles}{47}{subsection.6.1.3}%
+\contentsline {subsection}{\numberline {6.1.4}Promotion d'un modele et rechargement a chaud}{48}{subsection.6.1.4}%
+\contentsline {subsection}{\numberline {6.1.5}Onboarding d'un actif}{48}{subsection.6.1.5}%
+\contentsline {subsection}{\numberline {6.1.6}Tableau de bord et rapport}{49}{subsection.6.1.6}%
+\contentsline {subsection}{\numberline {6.1.7}Authentification et rafraichissement}{50}{subsection.6.1.7}%
+\contentsline {subsection}{\numberline {6.1.8}Panne de l'inference et degradation gracieuse}{51}{subsection.6.1.8}%
+\contentsline {section}{\numberline {6.2}Saga de traitement d'alerte}{52}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Matrice des interactions}{52}{section.6.3}%
+\contentsline {chapter}{\numberline {7}Contrats d'API REST}{53}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Conventions}{53}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Modèle d'erreur}{53}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Exemples de contrats}{56}{section.7.3}%
+\contentsline {chapter}{\numberline {8}Événements métiers}{57}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Principes}{57}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Exemples de charges utiles}{57}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Évolution des schémas}{59}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Reprise et files mortes}{59}{section.8.4}%
+\contentsline {chapter}{\numberline {9}Architecture interne}{60}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Modèle en couches}{60}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Règles de conception}{60}{section.9.2}%
+\contentsline {subsection}{\numberline {9.2.1}\texttt {identity-service}}{60}{subsection.9.2.1}%
+\contentsline {subsection}{\numberline {9.2.2}\texttt {asset-service}}{60}{subsection.9.2.2}%
+\contentsline {subsection}{\numberline {9.2.3}\texttt {ingestion-service}}{61}{subsection.9.2.3}%
+\contentsline {subsection}{\numberline {9.2.4}\texttt {feature-service}}{61}{subsection.9.2.4}%
+\contentsline {subsection}{\numberline {9.2.5}\texttt {inference-service}}{62}{subsection.9.2.5}%
+\contentsline {subsection}{\numberline {9.2.6}\texttt {alert-service}}{62}{subsection.9.2.6}%
+\contentsline {subsection}{\numberline {9.2.7}\texttt {maintenance-service}}{62}{subsection.9.2.7}%
+\contentsline {subsection}{\numberline {9.2.8}\texttt {notification-service}}{63}{subsection.9.2.8}%
+\contentsline {subsection}{\numberline {9.2.9}\texttt {reporting-service}}{63}{subsection.9.2.9}%
+\contentsline {subsection}{\numberline {9.2.10}\texttt {model-registry-service}}{64}{subsection.9.2.10}%
+\contentsline {chapter}{\numberline {10}Cohérence et traçabilité}{65}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Contrôles de cohérence}{65}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Matrice de traçabilité}{65}{section.10.2}%
+\contentsline {section}{\numberline {10.3}Point de contrôle avant développement}{66}{section.10.3}%
+\contentsline {chapter}{\numberline {11}Conclusion}{67}{chapter.11}%
+\contentsline {chapter}{\numberline {A}Couverture des tâches du sprint 2}{68}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Glossaire}{69}{appendix.B}%
+\contentsline {chapter}{\numberline {C}Références}{70}{appendix.C}%

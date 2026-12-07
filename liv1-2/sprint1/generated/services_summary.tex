@@ -1,0 +1,22 @@
+\begin{longtable}{@{}p{4.3cm}p{3.2cm}c c p{4.2cm}@{}}
+\caption{Synthese des dix microservices.}\label{tab:services}\\
+\toprule
+Service & Domaine & API & Evts & Base de donnees \\
+\midrule
+\endfirsthead
+\toprule
+Service & Domaine & API & Evts & Base de donnees \\
+\midrule
+\endhead
+\texttt{identity-service} & Identite \& acces & 7 & 2 & PostgreSQL 18 \\
+\texttt{asset-service} & Actifs \& capteurs & 8 & 3 & PostgreSQL 18 \\
+\texttt{ingestion-service} & Ingestion telemetrie & 6 & 1 & TimescaleDB (PostgreSQL 18) \\
+\texttt{feature-service} & Extraction de features & 4 & 1 & TimescaleDB \\
+\texttt{inference-service} & Inference ML & 5 & 2 & PostgreSQL 18 \\
+\texttt{alert-service} & Moteur d'alertes & 6 & 3 & PostgreSQL 18 \\
+\texttt{maintenance-service} & Maintenance \& feedback & 6 & 3 & PostgreSQL 18 \\
+\texttt{notification-service} & Notifications & 4 & 2 & PostgreSQL 18 \\
+\texttt{reporting-service} & Reporting \& KPIs & 5 & 1 & PostgreSQL 18 \\
+\texttt{model-registry-service} & Registre de modeles (MLOps) & 6 & 3 & PostgreSQL 18 \\
+\bottomrule
+\end{longtable}

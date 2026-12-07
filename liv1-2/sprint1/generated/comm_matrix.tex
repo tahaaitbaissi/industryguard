@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\caption{Matrice des communications. S = appel synchrone (REST/Feign/gRPC), A = evenement asynchrone (Kafka). Lignes = emetteur, colonnes = destinataire.}
+\label{tab:comm}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l*{10}{c}@{}}
+\toprule
+ & \rotatebox{90}{\scriptsize identity} & \rotatebox{90}{\scriptsize asset} & \rotatebox{90}{\scriptsize ingestion} & \rotatebox{90}{\scriptsize feature} & \rotatebox{90}{\scriptsize inference} & \rotatebox{90}{\scriptsize alert} & \rotatebox{90}{\scriptsize maintenance} & \rotatebox{90}{\scriptsize notification} & \rotatebox{90}{\scriptsize reporting} & \rotatebox{90}{\scriptsize model-registry} \\
+\midrule
+\scriptsize identity & \cellcolor{gray!15} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\scriptsize asset & -- & \cellcolor{gray!15} & -- & -- & -- & -- & -- & -- & -- & -- \\
+\scriptsize ingestion & -- & S & \cellcolor{gray!15} & A & -- & -- & -- & -- & A & -- \\
+\scriptsize feature & -- & -- & S & \cellcolor{gray!15} & A & -- & -- & -- & -- & -- \\
+\scriptsize inference & -- & -- & -- & -- & \cellcolor{gray!15} & A & -- & -- & A & S/A \\
+\scriptsize alert & -- & S & -- & -- & -- & \cellcolor{gray!15} & A & A & A & -- \\
+\scriptsize maintenance & S & S & -- & -- & -- & A & \cellcolor{gray!15} & A & A & A \\
+\scriptsize notification & -- & -- & -- & -- & -- & -- & -- & \cellcolor{gray!15} & -- & -- \\
+\scriptsize reporting & -- & S & -- & -- & -- & -- & -- & -- & \cellcolor{gray!15} & -- \\
+\scriptsize model-registry & -- & -- & -- & -- & A & -- & -- & -- & -- & \cellcolor{gray!15} \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,84 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Résumé exécutif}{i}{chapter*.1}%
+\contentsline {chapter}{Acronymes}{vii}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}Contexte et objectifs}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Contexte industriel}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problématique architecturale}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Objectifs du sprint}{1}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Périmètre et hors-périmètre}{1}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Méthode}{2}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Hypothèses et contraintes}{2}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Besoins fonctionnels}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Recueil et personas}{3}{section.2.1}%
+\contentsline {section}{\numberline {2.2}User stories principales}{3}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Exigences fonctionnelles}{3}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Règles métier}{4}{section.2.4}%
+\contentsline {chapter}{\numberline {3}Besoins non fonctionnels}{6}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Performance et capacité}{6}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Disponibilité et continuité}{6}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Scalabilité}{6}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Sécurité et conformité}{6}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Observabilité et exploitabilité}{6}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Maintenabilité et évolutivité}{6}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Acteurs et rôles}{8}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Acteurs}{8}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Matrice RBAC}{8}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Isolement multi-tenant}{9}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Domaines métiers et contextes bornés}{10}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Event Storming}{10}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Contextes bornés}{10}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Context map}{10}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Langage omniprésent}{10}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Pourquoi neuf contextes et dix services}{11}{section.5.5}%
+\contentsline {chapter}{\numberline {6}Décomposition en microservices}{13}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Critères de découpage}{13}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Alternatives évaluées}{13}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Les dix services}{13}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Règles de couplage}{15}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Anti-patrons évités}{15}{section.6.5}%
+\contentsline {chapter}{\numberline {7}Fiches descriptives des services}{16}{chapter.7}%
+\contentsline {chapter}{\numberline {8}Communications interservices}{21}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Communication synchrone}{21}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Communication asynchrone}{21}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Matrice des communications}{22}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Patterns de fiabilité des échanges}{22}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Contrats et versionnement}{23}{section.8.5}%
+\contentsline {chapter}{\numberline {9}Technologies et bases de données}{24}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Principes de choix}{24}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Une base par service}{25}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Choix par type de données}{25}{section.9.3}%
+\contentsline {section}{\numberline {9.4}Politique de schéma}{25}{section.9.4}%
+\contentsline {section}{\numberline {9.5}Sauvegarde et rétention}{25}{section.9.5}%
+\contentsline {chapter}{\numberline {10}Services d'infrastructure}{27}{chapter.10}%
+\contentsline {section}{\numberline {10.1}API Gateway}{27}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Découverte et configuration}{27}{section.10.2}%
+\contentsline {section}{\numberline {10.3}Kafka}{27}{section.10.3}%
+\contentsline {section}{\numberline {10.4}RabbitMQ}{27}{section.10.4}%
+\contentsline {section}{\numberline {10.5}Déploiement}{27}{section.10.5}%
+\contentsline {section}{\numberline {10.6}CI/CD}{27}{section.10.6}%
+\contentsline {chapter}{\numberline {11}Sécurité}{29}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Modèle de menaces STRIDE}{29}{section.11.1}%
+\contentsline {section}{\numberline {11.2}OIDC et cycle de vie des jetons}{29}{section.11.2}%
+\contentsline {section}{\numberline {11.3}Rôles et scopes}{29}{section.11.3}%
+\contentsline {section}{\numberline {11.4}Isolement réseau et secrets}{29}{section.11.4}%
+\contentsline {section}{\numberline {11.5}Audit et conformité}{29}{section.11.5}%
+\contentsline {chapter}{\numberline {12}Résilience, monitoring et traçabilité}{31}{chapter.12}%
+\contentsline {section}{\numberline {12.1}Scénarios de défaillance}{31}{section.12.1}%
+\contentsline {section}{\numberline {12.2}Patterns de résilience}{31}{section.12.2}%
+\contentsline {section}{\numberline {12.3}SLO et budgets d'erreur}{31}{section.12.3}%
+\contentsline {section}{\numberline {12.4}Observabilité}{31}{section.12.4}%
+\contentsline {section}{\numberline {12.5}Runbooks}{33}{section.12.5}%
+\contentsline {chapter}{\numberline {13}Justification des choix architecturaux}{34}{chapter.13}%
+\contentsline {section}{\numberline {13.1}Méthode de revue}{34}{section.13.1}%
+\contentsline {section}{\numberline {13.2}ADR}{34}{section.13.2}%
+\contentsline {section}{\numberline {13.3}Synthèse des compromis}{35}{section.13.3}%
+\contentsline {section}{\numberline {13.4}Ce que nous ferions différemment}{36}{section.13.4}%
+\contentsline {chapter}{\numberline {14}Risques et mitigations}{37}{chapter.14}%
+\contentsline {chapter}{\numberline {15}Plan de livraison}{38}{chapter.15}%
+\contentsline {section}{\numberline {15.1}Périmètre par version}{38}{section.15.1}%
+\contentsline {section}{\numberline {15.2}Planification sur six sprints}{38}{section.15.2}%
+\contentsline {section}{\numberline {15.3}Definition of Done}{38}{section.15.3}%
+\contentsline {chapter}{\numberline {16}Conclusion}{39}{chapter.16}%
+\contentsline {chapter}{\numberline {A}Couverture des tâches du sprint 1}{40}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Glossaire technique}{41}{appendix.B}%
+\contentsline {chapter}{\numberline {C}Références}{42}{appendix.C}%

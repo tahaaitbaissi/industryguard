@@ -1,0 +1,59 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam classAttributeIconSize 0
+package "inference-service" {
+class ModelDeployment {
+  - id : UUID <<PK>>
+  - modelVersionId : UUID <<FK>>
+  - environment : Environment
+  - status : DeploymentStatus
+  - loadedAt : Instant
+}
+class Prediction {
+  - id : UUID <<PK>>
+  - measurementId : UUID <<FK>>
+  - featureVectorId : UUID <<FK>>
+  - modelVersionId : UUID <<FK>>
+  - predictedClass : String
+  - confidence : double
+  - scores : jsonb
+  - latencyMs : int
+}
+class PredictionScore {
+  - id : UUID <<PK>>
+  - predictionId : UUID <<FK>>
+  - label : String
+  - score : double
+}
+class InferenceAudit {
+  - id : UUID <<PK>>
+  - predictionId : UUID <<FK>>
+  - modelChecksum : String
+  - createdAt : Instant
+}
+ModelDeployment "1" --> "0..*" Prediction : sert
+Prediction "1" --> "0..*" PredictionScore : detaille
+Prediction "1" --> "0..*" InferenceAudit : trace
+}
+@enduml

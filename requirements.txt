@@ -1,0 +1,18 @@
+# IndustryGuard Smart - Etape 1 (CPU-only, Windows/Linux/macOS)
+# Python 3.10 - 3.12 recommended.
+#
+# PyTorch CPU build (smaller, no CUDA needed) - install it FIRST with:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#
+# Then everything else:
+#   pip install -r requirements.txt
+numpy
+pandas
+scipy
+scikit-learn>=1.3
+matplotlib
+seaborn
+joblib
+jupyter
+ipykernel
+nbconvert

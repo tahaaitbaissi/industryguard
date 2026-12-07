@@ -1,0 +1,40 @@
+# Python
+.venv/
+.venv312/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Datasets, models and generated experiment results
+data/
+outputs/
+models/
+FordA_TRAIN.tsv
+FordA_TEST.tsv
+*.pt
+*.pth
+*.onnx
+*.pkl
+*.joblib
+
+# Java build output and runtime logs
+platform/**/target/
+platform/runlogs/
+platform/*.log
+
+# Vendored documentation tooling (BPMN/UML renderers)
+liv1-2/tools/bpmn/node_modules/
+liv1-2/tools/*.jar
+*.bare
+
+# Logs, environment and editor files
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/

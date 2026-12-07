@@ -1,0 +1,24 @@
+@startuml
+autonumber
+participant "Data scientist" as DS
+participant "model-registry" as REG
+participant "Approbateur" as AP
+participant "inference-service" as INF
+participant "MinIO" as S3
+
+DS -> REG : POST /models/{id}/versions
+REG -> S3 : verifier l'artefact et le checksum
+REG --> DS : version en STAGING
+
+DS -> REG : POST /versions/{id}/promote
+REG -> AP : demande d'approbation
+AP --> REG : approuve
+REG -> REG : enregistrer la promotion
+REG ->> INF : model.promoted (Kafka)
+REG --> DS : 200 OK
+
+INF -> S3 : telecharger le nouvel artefact
+INF -> INF : charger en memoire (double buffer)
+INF -> INF : basculer le pointeur atomiquement
+INF -> INF : journaliser le rechargement
+@enduml

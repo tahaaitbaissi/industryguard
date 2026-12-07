@@ -1,0 +1,29 @@
+@startuml
+autonumber
+participant "alert-service" as AL
+participant "notification-service" as NOT
+participant "maintenance-service" as MA
+participant "asset-service" as AST
+participant "Technicien" as TECH
+
+AL ->> NOT : alert.raised (Kafka)
+AL ->> MA : alert.raised (Kafka)
+NOT -> NOT : notifier les abonnes
+
+MA -> AST : GET /assets/{id} (Feign)
+AST --> MA : criticite, site, ligne
+alt alerte critique ou SLA depasse
+  MA -> MA : creer WorkOrder (PENDING)
+  MA ->> NOT : maintenance.order.created
+  NOT -> TECH : notifier le technicien
+else alerte mineure
+  MA -> MA : creer WorkOrder (PLANNED)
+end
+
+opt annulation de l'alerte
+  AL ->> MA : alert.closed (CANCELLED)
+  MA -> MA : compenser: WorkOrder CANCELLED
+  MA ->> NOT : maintenance.order.cancelled
+  NOT -> NOT : notifier l'annulation
+end
+@enduml

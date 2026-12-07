@@ -1,0 +1,32 @@
+\begin{longtable}{@{}p{1.1cm}p{3.6cm}p{8.4cm}p{1.5cm}@{}}
+\caption{Exigences fonctionnelles.}\label{tab:rf}\\
+\toprule
+ID & Exigence & Description & Priorite \\
+\midrule
+\endfirsthead
+\toprule
+ID & Exigence & Description & Priorite \\
+\midrule
+\endhead
+RF-01 & Gestion multi-tenant & Isoler les donnees, utilisateurs et quotas par organisation. & Must \\
+RF-02 & Gestion des actifs & Gerer la hierarchie site > ligne > actif > composant et les capteurs associes. & Must \\
+RF-03 & Enregistrement des mesures & Recevoir des fenetres de mesure unitaires ou en lot, avec idempotence. & Must \\
+RF-04 & Validation des mesures & Verifier le capteur, l'horodatage, la longueur et la qualite du signal. & Must \\
+RF-05 & Extraction de features & Calculer les descripteurs v1/v3 a partir d'une fenetre brute. & Must \\
+RF-06 & Inference & Retourner la classe d'etat et les probabilites associees. & Must \\
+RF-07 & Gestion des regles d'alerte & Definir des seuils, fenetres de confirmation et severites par actif. & Must \\
+RF-08 & Cycle de vie des alertes & Creer, dedupliquer, acquitter, escalader et cloturer une alerte. & Must \\
+RF-09 & Demandes d'intervention & Transformer une alerte en ordre de travail affecte a un technicien. & Must \\
+RF-10 & Feedback de maintenance & Enregistrer la cause racine et confirmer ou infirmer la prediction. & Should \\
+RF-11 & Notifications & Notifier par e-mail, SMS ou webhook selon les abonnements. & Should \\
+RF-12 & Tableaux de bord & Agreger les KPIs de disponibilite, MTBF, MTTR et taux de faux positifs. & Should \\
+RF-13 & Rapports periodiques & Generer et exporter des rapports PDF/CSV planifies. & Could \\
+RF-14 & Registre de modeles & Versionner les modeles, leurs metriques et leur statut de deploiement. & Must \\
+RF-15 & Promotion de modele & Promouvoir une version apres validation et recharger le service d'inference. & Must \\
+RF-16 & Detection de derive & Signaler une derive de distribution ou de performance. & Should \\
+RF-17 & Audit & Tracer de facon immuable les actions sensibles et les acces. & Must \\
+RF-18 & Authentification et autorisation & OIDC, JWT, roles et scopes par service. & Must \\
+RF-19 & Recherche et filtrage & Rechercher actifs, alertes et interventions par criteres multiples. & Should \\
+RF-20 & Export et integration & Exposer des APIs documentees et des evenements pour les systemes tiers. & Could \\
+\bottomrule
+\end{longtable}

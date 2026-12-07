@@ -1,0 +1,590 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{rotating}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath}
+\usepackage{seqsplit}
+\usepackage{amssymb}
+\usepackage{float}
+
+\definecolor{igblue}{HTML}{2F5D8A}
+\definecolor{iglight}{HTML}{EDF2F9}
+\definecolor{iggreen}{HTML}{2E7D4F}
+\definecolor{igorange}{HTML}{B5651D}
+
+\hypersetup{colorlinks=true,linkcolor=igblue,urlcolor=igblue,citecolor=igblue,
+  pdftitle={IndustryGuard - Sprint 2 - Conception detaillee},
+  pdfauthor={Taha Ait Baissi, Mohamed Amine El Hezzam, Khalil Boucetta}}
+
+\titleformat{\chapter}[hang]{\bfseries\LARGE\color{igblue}}{\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\section}[hang]{\bfseries\Large\color{igblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}[hang]{\bfseries\large}{\thesubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{igblue}IndustryGuard}
+\fancyhead[R]{\small Sprint 2 --- Conception détaillée}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{iglight},
+  frame=single,rulecolor=\color{igblue!40},breaklines=true,
+  keywordstyle=\color{igblue}\bfseries,commentstyle=\color{iggreen},
+  showstringspaces=false}
+
+\lstdefinelanguage{json}{
+  morestring=[b]",
+  stringstyle=\color{iggreen},
+  literate=
+   *{0}{{{\color{igblue}0}}}{1}
+    {1}{{{\color{igblue}1}}}{1}
+    {2}{{{\color{igblue}2}}}{1}
+    {3}{{{\color{igblue}3}}}{1}
+    {4}{{{\color{igblue}4}}}{1}
+    {5}{{{\color{igblue}5}}}{1}
+    {6}{{{\color{igblue}6}}}{1}
+    {7}{{{\color{igblue}7}}}{1}
+    {8}{{{\color{igblue}8}}}{1}
+    {9}{{{\color{igblue}9}}}{1},
+  showstringspaces=false,
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ cover
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+{\large \textsc{École Marocaine des Sciences de l'Ingénieur} --- Marrakech}\\[0.2cm]
+{\large Département Informatique}\\[1.6cm]
+{\color{igblue}\rule{\textwidth}{1.2pt}}\\[0.8cm]
+{\Huge\bfseries IndustryGuard}\\[0.4cm]
+{\Large Plateforme de maintenance prédictive\\ pour équipements industriels}\\[1.2cm]
+{\LARGE\bfseries Sprint 2}\\[0.3cm]
+{\LARGE Conception détaillée des microservices}\\[0.5cm]
+{\large Modélisation fonctionnelle, comportementale et structurelle}\\[1.0cm]
+{\color{igblue}\rule{\textwidth}{1.2pt}}\\[1.8cm]
+
+\begin{tabular}{ll}
+\textbf{Réalisé par} & Taha Ait Baissi \\
+                     & Mohamed Amine El Hezzam \\
+                     & Khalil Boucetta \\[0.35cm]
+\textbf{Encadré par} & Pr.\ Mohamed Lachgar \\[0.35cm]
+\textbf{Version}     & 1.0 \\[0.35cm]
+\textbf{Date}        & Décembre 2026 \\
+\end{tabular}
+
+\vfill
+{\small Document de conception --- Sprint 2 (3 jours) : modélisation BPMN, UML, données, API et événements.}
+\end{titlepage}
+
+% ------------------------------------------------------------------ front matter
+\pagenumbering{roman}
+\chapter*{Résumé exécutif}
+\addcontentsline{toc}{chapter}{Résumé exécutif}
+
+Ce document est la conception détaillée de la plateforme IndustryGuard, dans la continuité
+directe du dossier d'architecture du sprint 1. Il répond à une question simple : comment
+les dix services identifiés coopèrent-ils concrètement pour traiter une mesure, lever une
+alerte, ouvrir un ordre de travail, nourrir le modèle et produire un rapport ?
+
+Quatre processus métier sont modélisés en BPMN 2.0 : l'acquisition et l'analyse d'une
+mesure, le traitement d'une alerte jusqu'à sa clôture, le cycle de vie d'un modèle et
+l'onboarding d'un actif. Chaque processus est fourni sous deux formes : un fichier
+\texttt{.bpmn} valide, ouvrable dans bpmn.io, et une vue rendue pour le rapport. Les acteurs,
+les couloirs et les points de décision sont alignés sur les services du sprint 1.
+
+La modélisation UML couvre l'ensemble du système : un diagramme global de cas
+d'utilisation, un diagramme par service, dix diagrammes de classes, dix modèles de données
+en notation patte d'oie, huit diagrammes de séquence et dix vues d'architecture interne.
+Chaque diagramme est accompagné de son texte explicatif et de ses invariants.
+
+Les contrats sont spécifiés jusqu'au niveau nécessaire pour développer : catalogue REST
+avec méthodes, chemins, DTO, codes de réponse et rôles ; catalogue d'événements avec
+topics, producteurs, consommateurs, charges utiles et sémantique de livraison ; conventions
+de pagination, d'erreur, d'idempotence et de versionnement. Une matrice de traçabilité
+relie chaque exigence aux cas d'utilisation, aux API, aux événements et aux entités, ce
+qui permet de vérifier la cohérence globale exigée par la tâche T2.15.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Notations}
+\addcontentsline{toc}{chapter}{Notations}
+\begin{longtable}{@{}L{3.0cm}L{11.4cm}@{}}
+\toprule
+Notation & Sens \\
+\midrule
+\texttt{Service} & Nom technique d'un microservice (image, dépôt, namespace). \\
+\texttt{entité} & Table ou agrégat du modèle de données. \\
+\texttt{domaine.entite.action} & Nom d'un événement de domaine au passé. \\
+S & Appel synchrone (REST, OpenFeign, WebClient, gRPC). \\
+A & Échange asynchrone (Kafka, RabbitMQ). \\
+PK / FK & Clé primaire / clé étrangère. \\
+$\rightarrow$ & Navigation ou dépendance. \\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\pagenumbering{arabic}
+
+% ------------------------------------------------------------------ 1
+\chapter{Périmètre et méthode}
+
+\section{Rappel du sprint 1}
+
+Le sprint 1 a fixé dix services : \texttt{identity}, \texttt{asset}, \texttt{ingestion},
+\texttt{feature}, \texttt{inference}, \texttt{alert}, \texttt{maintenance},
+\texttt{notification}, \texttt{reporting} et \texttt{model-registry}. Il a également fixé
+les frontières de données (une base par service), les modes de communication (REST/Feign/
+gRPC en synchrone, Kafka et RabbitMQ en asynchrone) et les objectifs de qualité.
+
+\section{Objectifs du sprint 2}
+
+Le présent sprint décline ces frontières en artefacts vérifiables : processus BPMN, cas
+d'utilisation, classes, données, séquences, API, événements et architecture interne. La
+cohérence entre ces vues est traitée comme un livrable à part entière (section 10), et non
+comme une conséquence implicite.
+
+\section{Méthode et notations}
+
+Les processus sont modélisés en BPMN 2.0 avec des couloirs, des passerelles exclusives et
+des événements de début et de fin. Les fichiers sources sont fournis ; les figures du
+rapport en sont le rendu. Les diagrammes UML suivent UML 2.5.1 : cas d'utilisation, classes,
+séquences. Les modèles de données utilisent la notation patte d'oie (IE). Chaque élément
+porte le même nom dans toutes les vues : un service, une entité ou un événement ne change
+jamais de libellé d'un diagramme à l'autre.
+
+\section{Organisation du document}
+
+La section 2 couvre les processus ; la section 3 les cas d'utilisation ; la section 4 le
+modèle du domaine ; la section 5 les données ; la section 6 les interactions ; la section 7
+les API ; la section 8 les événements ; la section 9 l'architecture interne ; la section 10
+la cohérence et la traçabilité.
+
+% ------------------------------------------------------------------ 2
+\chapter{Processus métiers}
+
+\section{Vue d'ensemble}
+
+Quatre processus structurent l'exploitation. Le premier va de la mesure à l'alerte ; le
+deuxième de l'alerte à la clôture de l'intervention ; le troisième du modèle en staging à
+la surveillance en production ; le quatrième de l'installation d'un équipement à sa mise
+en service. Ils couvrent le cycle de vie complet de la valeur : acquérir, décider, agir,
+apprendre.
+
+\input{generated/bpmn_table}
+
+\input{generated/bpmn_sections}
+
+\section{Interventions des microservices par processus}
+
+\begin{longtable}{@{}L{3.6cm}C{2.2cm}C{2.2cm}C{2.2cm}C{2.4cm}@{}}
+\caption{Contribution des services aux quatre processus (P = pilote, C = contributeur).}\label{tab:process-services}\\
+\toprule
+Service & P1 & P2 & P3 & P4 \\
+\midrule
+identity-service & -- & -- & -- & C \\
+asset-service & C & C & -- & P \\
+ingestion-service & P & -- & -- & C \\
+feature-service & C & -- & -- & -- \\
+inference-service & C & -- & C & -- \\
+alert-service & C & P & C & -- \\
+maintenance-service & -- & P & C & -- \\
+notification-service & C & C & -- & -- \\
+reporting-service & C & C & -- & -- \\
+model-registry-service & -- & -- & P & -- \\
+\bottomrule
+\end{longtable}
+
+\section{Indicateurs de processus}
+
+Chaque processus est instrumenté : latence de bout en bout et taux de rejet pour P1,
+temps d'acquittement et MTTR pour P2, temps de promotion et taux de dérive pour P3, durée
+d'onboarding et taux d'échec de la mesure de test pour P4. Ces indicateurs alimentent le
+tableau de bord de la plateforme et le rapport périodique.
+
+% ------------------------------------------------------------------ 3
+\chapter{Cas d'utilisation}
+
+\section{Diagramme global}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.84\textheight,keepaspectratio]{diagrams/uc_global.png}
+\caption{Diagramme global des cas d'utilisation, regroupés par domaine.}
+\label{fig:uc-global}
+\end{figure}
+
+Le diagramme global présente les objectifs des acteurs, indépendamment de leur mise en
+œuvre. Les cas d'utilisation détaillés par service figurent ensuite.
+
+\section{Cas d'utilisation par service}
+
+\input{generated/uc_sections}
+
+\section{Descriptions textuelles des cas principaux}
+
+\input{generated/detailed_uc}
+
+\section{Synthèse}
+
+\input{generated/uc_table}
+
+% ------------------------------------------------------------------ 4
+\chapter{Modèle du domaine}
+
+\section{Principes}
+
+Chaque service possède son modèle de domaine, sans entité partagée. Les agrégats sont
+conçus autour d'invariants locaux : une alerte est la racine de son historique, un ordre de
+travail la racine de ses interventions, une version de modèle la racine de ses métriques.
+Les identifiants sont des UUID générés côté service ; les références croisées ne sont que
+des identifiants, jamais des objets chargés. Les dates sont en UTC, les montants et les
+scores en types décimaux ou flottants explicitement documentés.
+
+\input{generated/domain_sections}
+
+% ------------------------------------------------------------------ 5
+\chapter{Modèle de données}
+
+\section{Principes}
+
+Chaque service possède sa base et son schéma, migré par Flyway. Les tables suivent une
+convention unique : nom au singulier, clé primaire \texttt{id} en UUID, colonnes en
+\texttt{snake\_case}, horodatage \texttt{created\_at} et \texttt{updated\_at}, suppression
+logique par \texttt{deleted\_at} lorsqu'elle est nécessaire. Les clés étrangères ne
+traversent jamais une frontière de service ; un identifiant externe est stocké comme une
+simple colonne indexée, sans contrainte référentielle inter-base.
+
+\input{generated/data_sections}
+
+\section{Conventions transverses}
+
+\begin{longtable}{@{}L{4.0cm}L{10.4cm}@{}}
+\caption{Conventions de modélisation des données.}\label{tab:db-conventions}\\
+\toprule
+Sujet & Convention \\
+\midrule
+Identifiants & UUID v7, générés par le service, jamais par la base. \\
+Horodatage & \texttt{timestamptz} en UTC ; \texttt{created\_at} non modifiable. \\
+Suppression & Logique (\texttt{deleted\_at}) pour les données métier ; physique pour les jetons et caches. \\
+Index & Clé primaire, clé naturelle, clé étrangère logique, colonne de tenant. \\
+Contraintes & Unicité métier explicite ; \texttt{CHECK} pour les états ; pas de trigger caché. \\
+Migrations & Flyway, versionnées, \emph{expand/contract}, jamais destructives en une étape. \\
+Audit & Table d'audit par service pour les actions sensibles. \\
+Tenant & \texttt{tenant\_id} sur toute table métier, indexé et filtré par Hibernate. \\
+\bottomrule
+\end{longtable}
+
+\section{Rétention et archivage}
+
+Les mesures brutes sont conservées 30 jours dans MinIO et agrégées dans TimescaleDB. Les
+prédictions et alertes sont conservées 24 mois, les ordres de travail et feedbacks 5 ans,
+les versions de modèles et leurs métriques sans limite avec archivage froid après deux ans.
+Les journaux d'audit sont conservés 12 mois.
+
+% ------------------------------------------------------------------ 6
+\chapter{Interactions}
+
+\section{Principes}
+
+Les interactions synchrones sont réservées aux lectures nécessaires à une décision
+immédiate (référentiel, règle) et aux commandes idempotentes. Tout ce qui peut être différé
+passe par un événement. Une chaîne synchrone ne dépasse jamais deux sauts ; au-delà, un
+événement et une réponse asynchrone sont utilisés.
+
+\input{generated/seq_sections}
+
+\section{Saga de traitement d'alerte}
+
+\begin{longtable}{@{}L{1.2cm}L{4.0cm}L{4.0cm}L{4.0cm}@{}}
+\caption{Étapes de la saga et compensations.}\label{tab:saga}\\
+\toprule
+\# & Action & Service & Compensation \\
+\midrule
+1 & Alerte levée & alert-service & Clôture avec motif \\
+2 & Ordre créé & maintenance-service & Ordre annulé \\
+3 & Technicien notifié & notification-service & Notification d'annulation \\
+4 & Intervention saisie & maintenance-service & Annulation de l'intervention \\
+5 & Feedback enregistré & maintenance-service & Feedback invalidé (nouvel événement) \\
+6 & Alerte clôturée & alert-service & Réouverture \\
+\bottomrule
+\end{longtable}
+
+La chorégraphie est préférée à l'orchestration : aucun service ne connaît le processus
+complet, chaque service réagit à un événement et publie le sien. Le prix est une lecture
+moins directe, compensée par la vue BPMN et les traces distribuées.
+
+\section{Matrice des interactions}
+
+La matrice complète figure dans le dossier du sprint 1 (table des communications). Les
+séquences ci-dessus en détaillent les cas nominaux et les cas de panne.
+
+% ------------------------------------------------------------------ 7
+\chapter{Contrats d'API REST}
+
+\section{Conventions}
+
+\begin{longtable}{@{}L{3.6cm}L{10.8cm}@{}}
+\caption{Conventions des API REST.}\label{tab:api-conventions}\\
+\toprule
+Sujet & Règle \\
+\midrule
+Versionnement & Préfixe \texttt{/api/v1} ; rupture = nouvelle version majeure. \\
+Ressources & Nom au pluriel, identifiant dans le chemin. \\
+Pagination & \texttt{page}, \texttt{size} (max 100), \texttt{sort} ; réponse avec \texttt{content}, \texttt{totalElements}. \\
+Filtrage & Paramètres explicites, jamais de langage de requête libre. \\
+Erreurs & RFC 7807 (\texttt{application/problem+json}) avec \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail}, \texttt{instance}. \\
+Idempotence & En-tête \texttt{Idempotency-Key} sur les POST critiques ; conservation 24 h. \\
+Authentification & Bearer JWT ; scope vérifié au service, pas seulement à la passerelle. \\
+Limites & 100 requêtes/s par client, 10 requêtes/s par utilisateur ; en-têtes de quota. \\
+Documentation & OpenAPI 3.1 généré, publié et versionné avec le service. \\
+\bottomrule
+\end{longtable}
+
+\section{Modèle d'erreur}
+
+\begin{longtable}{@{}C{1.2cm}L{3.4cm}L{9.6cm}@{}}
+\caption{Codes d'erreur et signification.}\label{tab:errors}\\
+\toprule
+Code & Type & Usage \\
+\midrule
+400 & \texttt{validation-error} & Charge utile invalide, champ manquant. \\
+401 & \texttt{unauthorized} & Jeton absent ou invalide. \\
+403 & \texttt{forbidden} & Scope ou rôle insuffisant, tenant interdit. \\
+404 & \texttt{not-found} & Ressource inexistante dans le tenant. \\
+409 & \texttt{conflict} & Doublon, transition d'état interdite. \\
+422 & \texttt{unprocessable} & Règle métier violée (ex. clôture sans feedback). \\
+429 & \texttt{rate-limited} & Quota dépassé, en-tête \texttt{Retry-After}. \\
+503 & \texttt{dependency-down} & Dépendance en circuit ouvert. \\
+\bottomrule
+\end{longtable}
+
+\input{generated/api_catalog}
+
+\section{Exemples de contrats}
+
+\begin{lstlisting}[language=bash,caption={Creation d'une mesure (extrait).},label={lst:api1}]
+POST /api/v1/measurements
+Authorization: Bearer <jwt>
+Idempotency-Key: 6f1c2a9e-...
+Content-Type: application/json
+
+{
+  "sensorId": "0d6f...",
+  "capturedAt": "2026-12-06T10:15:00Z",
+  "samplingRateHz": 12000,
+  "samples": [0.012, -0.004, ...],
+  "checksum": "sha256:9f2c..."
+}
+
+202 Accepted
+{ "measurementId": "b1e0...", "status": "ACCEPTED" }
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash,caption={R\'eponse d'erreur normalis\'ee.},label={lst:api2}]
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/problem+json
+
+{
+  "type": "https://api.industryguard.ma/errors/alert-close-without-ack",
+  "title": "Alert cannot be closed",
+  "status": 422,
+  "detail": "Alert 7f3a... must be acknowledged before closing",
+  "instance": "/api/v1/alerts/7f3a.../close"
+}
+\end{lstlisting}
+
+% ------------------------------------------------------------------ 8
+\chapter{Événements métiers}
+
+\section{Principes}
+
+Un événement est un fait passé, immuable, nommé au passé. Son enveloppe est commune :
+\texttt{eventId}, \texttt{type}, \texttt{version}, \texttt{occurredAt}, \texttt{tenantId},
+\texttt{correlationId}, \texttt{producer}, \texttt{payload}. La clé de partition est
+l'identifiant d'agrégat ; elle garantit l'ordre par agrégat sans imposer un ordre global.
+Les consommateurs sont idempotents : ils conservent l'\texttt{eventId} traité et ignorent
+un doublon.
+
+\input{generated/events_catalog}
+
+\input{generated/topics}
+
+\section{Exemples de charges utiles}
+
+\begin{lstlisting}[language=json,caption={Enveloppe commune.},label={lst:env}]
+{
+  "eventId": "c1a7...",
+  "type": "inference.prediction.created",
+  "version": 1,
+  "occurredAt": "2026-12-06T10:15:02.184Z",
+  "tenantId": "8f2d...",
+  "correlationId": "b1e0...",
+  "producer": "inference-service",
+  "payload": { }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=json,caption={Charge utile d'une pr\'ediction.},label={lst:pred}]
+{
+  "predictionId": "9a1c...",
+  "measurementId": "b1e0...",
+  "assetId": "77de...",
+  "modelVersionId": "m-12",
+  "label": "OUTER_RACE",
+  "confidence": 0.93,
+  "scores": { "HEALTHY": 0.02, "INNER_RACE": 0.05, "OUTER_RACE": 0.93 }
+}
+\end{lstlisting}
+
+\section{Évolution des schémas}
+
+Les événements suivent une compatibilité ascendante : ajout de champs optionnels autorisé,
+suppression ou changement de type interdit sans nouvelle version majeure du topic. Un
+registre de schémas (JSON Schema) est versionné avec le code ; les producteurs valident
+avant publication, les consommateurs tolèrent les champs inconnus.
+
+\section{Reprise et files mortes}
+
+Un consommateur qui échoue trois fois consécutives route le message vers une file morte
+avec l'erreur et la trace. Une tâche de reprise permet de rejouer la file après correction.
+Les alertes de lag et de DLQ sont surveillées ; un lag supérieur à cinq minutes déclenche
+une alerte opérateur.
+
+% ------------------------------------------------------------------ 9
+\chapter{Architecture interne}
+
+\section{Modèle en couches}
+
+Chaque service suit la même structure : un contrôleur expose le contrat HTTP/gRPC et
+valide la requête ; un service applicatif orchestre le cas d'utilisation et fixe la
+frontière transactionnelle ; le domaine porte les règles et les invariants ; le référentiel
+persiste ; un mapper convertit entités et DTO ; un publieur outbox écrit l'événement dans
+la même transaction que l'état. Aucune entité JPA ne sort du service : les réponses sont
+des DTO explicites.
+
+\section{Règles de conception}
+
+\begin{enumerate}[leftmargin=*]
+  \item Le contrôleur ne contient aucune règle métier ; il traduit et délègue.
+  \item Une transaction couvre un agrégat, jamais deux services.
+  \item Les événements sont écrits dans l'outbox avant publication.
+  \item Les exceptions métier sont typées et traduites en problème RFC 7807.
+  \item Les dépendances externes sont derrière une interface (port) pour être testables.
+  \item Chaque service expose ses métriques, sa santé et sa version.
+\end{enumerate}
+
+\input{generated/internal_sections}
+
+% ------------------------------------------------------------------ 10
+\chapter{Cohérence et traçabilité}
+
+\section{Contrôles de cohérence}
+
+La tâche T2.15 impose de vérifier la cohérence entre les diagrammes et l'architecture. Huit
+contrôles ont été exécutés :
+
+\begin{longtable}{@{}C{1.0cm}L{6.0cm}L{6.4cm}@{}}
+\caption{Contrôles de cohérence et résultat.}\label{tab:consistency}\\
+\toprule
+\# & Contrôle & Résultat \\
+\midrule
+C1 & Chaque service du sprint 1 possède un cas d'utilisation, un diagramme de classes, un modèle de données et une architecture interne & 10/10 \\
+C2 & Chaque entité d'un diagramme de classes apparaît dans le modèle de données du même service & 10/10 \\
+C3 & Chaque événement du catalogue a un producteur et au moins un consommateur identifiés & 13/13 \\
+C4 & Chaque endpoint du catalogue appartient à un service et à un rôle existants & 100\,\% \\
+C5 & Chaque processus BPMN ne référence que des services et des acteurs du sprint 1 & 4/4 \\
+C6 & Les noms de services, topics, entités et bases sont identiques dans toutes les vues & vérifié par génération \\
+C7 & Chaque exigence fonctionnelle est couverte par au moins un cas d'utilisation & 20/20 \\
+C8 & Chaque flux asynchrone a une clé de partition et une sémantique de livraison & 13/13 \\
+\bottomrule
+\end{longtable}
+
+\section{Matrice de traçabilité}
+
+\input{generated/traceability}
+
+\section{Point de contrôle avant développement}
+
+Avant d'écrire la première ligne de code, l'équipe vérifie que : chaque service peut être
+lancé seul avec sa base et ses topics ; chaque endpoint a un contrat OpenAPI ; chaque
+événement a un schéma ; chaque diagramme est versionné avec le code. Ces quatre conditions
+sont la definition of ready du sprint 3.
+
+% ------------------------------------------------------------------ 11
+\chapter{Conclusion}
+
+La conception détaillée transforme l'architecture en un plan exécutable. Les quatre
+processus BPMN décrivent la valeur de bout en bout ; les cas d'utilisation par service
+fixent les responsabilités ; les diagrammes de classes et les modèles de données
+établissent la propriété des données ; les séquences montrent les interactions nominales
+et dégradées ; les catalogues d'API et d'événements fournissent les contrats ; les vues
+internes imposent une structure homogène.
+
+La cohérence n'est pas déclarée, elle est vérifiée : chaque artefact est généré à partir du
+même modèle, les noms sont identiques d'une vue à l'autre, et la matrice de traçabilité
+relie exigences, cas d'utilisation, API, événements et tables. L'équipe peut donc aborder
+le sprint 3 avec un périmètre stable et des frontières non négociables.
+
+% ------------------------------------------------------------------ annexes
+\appendix
+\chapter{Couverture des tâches du sprint 2}
+\input{generated/coverage_s2}
+
+\chapter{Glossaire}
+\begin{longtable}{@{}L{3.4cm}L{11.0cm}@{}}
+\toprule
+Terme & Définition \\
+\midrule
+Agrégat & Groupe d'entités traité comme une unité de cohérence, avec une racine. \\
+Couloir (lane) & Sous-partition d'un processus BPMN représentant un acteur ou un service. \\
+DTO & Objet de transfert exposé par l'API, distinct de l'entité persistée. \\
+Enveloppe & Métadonnées communes à tous les événements. \\
+Invariant & Propriété toujours vraie dans un agrégat. \\
+Patte d'oie & Notation de cardinalité en modèle relationnel. \\
+Saga & Suite d'actions locales compensables. \\
+Topic & Canal logique Kafka partitionné. \\
+\bottomrule
+\end{longtable}
+
+\chapter{Références}
+\begin{thebibliography}{99}
+\bibitem{uml} Object Management Group, \emph{UML 2.5.1 Specification}, 2017.
+\bibitem{bpmn} Object Management Group, \emph{BPMN 2.0 Specification}, 2011.
+\bibitem{evans} E. Evans, \emph{Domain-Driven Design}, Addison-Wesley, 2003.
+\bibitem{richards} C. Richardson, \emph{Microservices Patterns}, Manning, 2018.
+\bibitem{openapi} OpenAPI Initiative, \emph{OpenAPI Specification 3.1}, 2021.
+\bibitem{problem} M. Nottingham, E. Wilde, \emph{Problem Details for HTTP APIs}, RFC 9457, 2023.
+\bibitem{kafka} Apache Software Foundation, \emph{Kafka 4.1 Documentation}, 2026.
+\bibitem{spring} Spring, \emph{Spring Boot 4.2 Reference}, 2026.
+\bibitem{iso25010} ISO/IEC 25010, \emph{Quality models}, 2023.
+\end{thebibliography}
+
+\end{document}

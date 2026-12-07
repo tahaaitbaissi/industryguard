@@ -1,0 +1,32 @@
+\begin{longtable}{@{}p{4.2cm}p{6.2cm}p{4.3cm}@{}}
+\caption{Matrice technologique (versions a date de decembre 2026).}\label{tab:tech}\\
+\toprule
+Couche & Technologie & Justification \\
+\midrule
+\endfirsthead
+\toprule
+Couche & Technologie & Justification \\
+\midrule
+\endhead
+Langage / runtime & Java 21 LTS (Temurin 21.0.13) & LTS, virtual threads, support Spring Boot 4 \\
+Framework & Spring Boot 4.2.0 & Derniere ligne supportee a date (nov. 2026) \\
+Cloud / microservices & Spring Cloud 2026.0.0 (Paddington) & Compatible Boot 4.2 \\
+Passerelle & Spring Cloud Gateway & Filtrage, rate limiting, validation JWT \\
+Decouverte & Eureka (Spring Cloud Netflix) & Enregistrement et load balancing cote client \\
+Configuration & Spring Cloud Config Server + Vault & Config externalisee, secrets \\
+Securite & Keycloak 26.8.x + Spring Security & OIDC, JWT, RBAC, MFA \\
+Persistance & PostgreSQL 18 & Relationnel par service \\
+Timeseries & TimescaleDB 2.x sur PostgreSQL 18 & Hypertables, compression, retention \\
+Cache & Redis 7.x & Caches lecture, dedup, rate limiting \\
+Objets & MinIO (S3 compatible) & Signaux bruts, artefacts de modeles, exports \\
+Messagerie evenementielle & Apache Kafka 4.1.x (KRaft) & Journal partitionne, rejouable \\
+Files de taches & RabbitMQ 4.x & Retries, DLQ, routage par canal \\
+Appels synchrones & OpenFeign, WebClient, gRPC & Selon le profil de charge \\
+Resilience & Resilience4j 2.x & Circuit breaker, retry, bulkhead, time limiter \\
+Observabilite & Micrometer + OpenTelemetry 1.6x, Prometheus, Grafana, Loki, Tempo & Traces, metriques, logs \\
+Documentation API & springdoc-openapi (OpenAPI 3.1) & Contrats generes et verifies \\
+Tests & JUnit 5, Testcontainers, WireMock, Pact & Unitaire, integration, contrat \\
+Conteneurs & Docker / Buildpacks, Kubernetes 1.34+ & Images OCI, HPA, PDB, NetworkPolicy \\
+GitOps / CI & ArgoCD, GitHub Actions, Trivy, Cosign & Deploiement declaratif, chaine d'approvisionnement \\
+\bottomrule
+\end{longtable}

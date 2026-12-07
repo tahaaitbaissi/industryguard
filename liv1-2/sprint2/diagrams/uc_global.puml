@@ -1,0 +1,81 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam nodesep 12
+skinparam ranksep 40
+actor "Administrateur plateforme" as ADM
+actor "Administrateur de tenant" as TADM
+actor "Ingenieur fiabilite" as RE
+actor "Technicien de maintenance" as TECH
+actor "Operateur" as OP
+actor "Data scientist" as DS
+actor "Superviseur" as SUP
+actor "Passerelle capteurs" as GW
+actor "Systeme" as SYS
+actor "Tous les acteurs" as ALL
+rectangle "Acces" {
+  usecase "S'authentifier" as UC1
+  ALL --> UC1
+}
+rectangle "Administration" {
+  usecase "Gerer les tenants" as UC2
+  ADM --> UC2
+  usecase "Gerer utilisateurs et roles" as UC3
+  TADM --> UC3
+}
+rectangle "Referentiel" {
+  usecase "Gerer les actifs et capteurs" as UC4
+  RE --> UC4
+}
+rectangle "Acquisition" {
+  usecase "Enregistrer une mesure" as UC5
+  GW --> UC5
+  usecase "Analyser une mesure" as UC6
+  SYS --> UC6
+}
+rectangle "Surveillance" {
+  usecase "Definir les regles d'alerte" as UC7
+  RE --> UC7
+  usecase "Traiter une alerte" as UC8
+  OP --> UC8
+}
+rectangle "Maintenance" {
+  usecase "Planifier une intervention" as UC9
+  RE --> UC9
+  usecase "Saisir un feedback" as UC10
+  TECH --> UC10
+}
+rectangle "Pilotage" {
+  usecase "Consulter les KPIs" as UC11
+  SUP --> UC11
+  usecase "Generer un rapport" as UC12
+  RE --> UC12
+}
+rectangle "MLOps" {
+  usecase "Gerer les modeles" as UC13
+  DS --> UC13
+  usecase "Promouvoir un modele" as UC14
+  ADM --> UC14
+}
+@enduml

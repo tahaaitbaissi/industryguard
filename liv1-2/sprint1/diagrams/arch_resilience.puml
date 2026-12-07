@@ -1,0 +1,41 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+left to right direction
+component "ingestion-service" as ING
+component "feature-service" as FEAT
+component "inference-service" as INF
+component "model-registry" as REG
+component "notification-service" as NO
+queue "Kafka" as K
+component "Resilience4j" as R4J
+ING --> K : outbox + idempotence
+K --> FEAT : bulkhead 4
+FEAT --> K : retry borne
+K --> INF : bulkhead 8
+INF --> REG : circuit breaker\n+ cache 5 min
+INF --> K : DLQ si echec
+K --> NO : retry exponentiel\n+ DLQ RabbitMQ
+R4J ..> INF : timeouts / CB
+R4J ..> REG : CB / bulkhead
+note bottom of R4J : 50 % d'echecs sur 10 appels\nouverture 30 s, half-open
+@enduml

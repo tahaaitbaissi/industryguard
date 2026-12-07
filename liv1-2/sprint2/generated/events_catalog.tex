@@ -1,0 +1,30 @@
+\begin{sidewaystable*}[p]
+\centering
+\caption{Catalogue des evenements de domaine. La cle de partition garantit l'ordre par agregat.}
+\label{tab:events}
+\scriptsize
+\begin{longtable}{@{}p{4.3cm}p{2.6cm}p{3.0cm}p{4.4cm}p{4.0cm}p{3.0cm}@{}}
+\toprule
+Topic & Evenement & Producteur & Consommateurs & Charge utile & Semantique \\
+\midrule
+\endfirsthead
+\toprule
+Topic & Evenement & Producteur & Consommateurs & Charge utile & Semantique \\
+\midrule
+\endhead
+\texttt{telemetry.measurement.received} & MeasurementReceived & \texttt{ingestion-service} & feature-service, reporting-service & measurementId, sensorId, assetId, tenantId, capturedAt, storageUri, checksum & at-least-once, cle = measurementId \\
+\texttt{analytics.features.ready} & FeaturesReady & \texttt{feature-service} & inference-service & measurementId, featureVectorId, featureSetVersion, dimension & at-least-once, idempotent par featureVectorId \\
+\texttt{inference.prediction.created} & PredictionCreated & \texttt{inference-service} & alert-service, reporting-service & predictionId, measurementId, assetId, modelVersionId, label, confidence & at-least-once \\
+\texttt{alert.raised} & AlertRaised & \texttt{alert-service} & notification-service, maintenance-service, reporting-service & alertId, assetId, severity, ruleId, openedAt & at-least-once, dedup par alertId \\
+\texttt{alert.acknowledged} & AlertAcknowledged & \texttt{alert-service} & reporting-service & alertId, actor, occurredAt & at-least-once \\
+\texttt{alert.closed} & AlertClosed & \texttt{alert-service} & reporting-service & alertId, resolution, closedAt & at-least-once \\
+\texttt{maintenance.order.created} & WorkOrderCreated & \texttt{maintenance-service} & notification-service, reporting-service & workOrderId, alertId, assetId, priority & at-least-once \\
+\texttt{maintenance.order.completed} & WorkOrderCompleted & \texttt{maintenance-service} & reporting-service, model-registry-service & workOrderId, assetId, durationMinutes, completedAt & at-least-once \\
+\texttt{maintenance.feedback.recorded} & FeedbackRecorded & \texttt{maintenance-service} & alert-service, model-registry-service, reporting-service & feedbackId, workOrderId, verdict, confirmedLabel, rootCause & at-least-once \\
+\texttt{model.promoted} & ModelPromoted & \texttt{model-registry-service} & inference-service & modelName, version, artifactUri, checksum & at-least-once, ordre par version \\
+\texttt{model.drift.detected} & DriftDetected & \texttt{model-registry-service} & reporting-service & modelName, version, metric, score & at-least-once \\
+\texttt{notification.delivered} & NotificationDelivered & \texttt{notification-service} & reporting-service & notificationId, channel, attempt & at-least-once \\
+\texttt{identity.user.created} & UserCreated & \texttt{identity-service} & reporting-service & userId, tenantId, role & at-least-once \\
+\bottomrule
+\end{longtable}
+\end{sidewaystable*}

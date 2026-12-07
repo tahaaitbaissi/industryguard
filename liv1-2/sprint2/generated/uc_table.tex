@@ -1,0 +1,32 @@
+\begin{longtable}{@{}p{2.2cm}p{5.2cm}p{3.4cm}p{3.2cm}@{}}
+\caption{Cas d'utilisation par service (vue synthetique).}\label{tab:ucs}\\
+\toprule
+ID & Cas d'utilisation & Acteur & Service \\
+\midrule
+\endfirsthead
+\toprule
+ID & Cas d'utilisation & Acteur & Service \\
+\midrule
+\endhead
+UC-AS-01 & Creer un site et une ligne & Ingenieur fiabilite & \texttt{asset-service} \\
+UC-AS-02 & Creer un actif & Ingenieur fiabilite & \texttt{asset-service} \\
+UC-AS-03 & Enregistrer un capteur & Ingenieur fiabilite & \texttt{asset-service} \\
+UC-AS-04 & Consulter la hierarchie & Tous & \texttt{asset-service} \\
+UC-IN-01 & Envoyer une mesure & Passerelle & \texttt{ingestion-service} \\
+UC-IN-02 & Envoyer un lot & Passerelle & \texttt{ingestion-service} \\
+UC-IN-03 & Consulter une mesure & Ingenieur fiabilite & \texttt{ingestion-service} \\
+UC-FE-01 & Declarer un jeu de features & Data scientist & \texttt{feature-service} \\
+UC-FE-02 & Extraire les features & Systeme & \texttt{feature-service} \\
+UC-IF-01 & Obtenir une prediction & Systeme & \texttt{inference-service} \\
+UC-IF-03 & Recharger le modele & Administrateur & \texttt{inference-service} \\
+UC-AL-01 & Definir une regle & Ingenieur fiabilite & \texttt{alert-service} \\
+UC-AL-02 & Consulter les alertes & Operateur & \texttt{alert-service} \\
+UC-AL-03 & Acquitter une alerte & Operateur & \texttt{alert-service} \\
+UC-MA-01 & Creer un ordre de travail & Ingenieur fiabilite & \texttt{maintenance-service} \\
+UC-MA-03 & Saisir une intervention & Technicien & \texttt{maintenance-service} \\
+UC-NO-01 & Envoyer une notification & Systeme & \texttt{notification-service} \\
+UC-RE-01 & Consulter les KPIs & Superviseur & \texttt{reporting-service} \\
+UC-MR-03 & Promouvoir une version & Administrateur & \texttt{model-registry-service} \\
+UC-ID-02 & Gerer les utilisateurs & Administrateur tenant & \texttt{identity-service} \\
+\bottomrule
+\end{longtable}

@@ -1,0 +1,60 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam classAttributeIconSize 0
+package "identity-service" {
+class Tenant {
+  - id : UUID <<PK>>
+  - name : String
+  - plan : TenantPlan
+  - status : TenantStatus
+  - createdAt : Instant
+}
+class UserProfile {
+  - id : UUID <<PK>>
+  - keycloakId : String {unique}
+  - tenantId : UUID <<FK>>
+  - email : String
+  - fullName : String
+  - role : RoleCode
+  - active : boolean
+}
+class Role {
+  - id : UUID <<PK>>
+  - code : RoleCode {unique}
+  - label : String
+  - permissions : Set~Permission~
+}
+class ApiClient {
+  - id : UUID <<PK>>
+  - tenantId : UUID <<FK>>
+  - clientId : String {unique}
+  - secretHash : String
+  - scopes : Set~String~
+  - active : boolean
+}
+Tenant "1" --> "0..*" UserProfile : emplois
+Tenant "1" --> "0..*" ApiClient : possede
+Role "1" --> "0..*" UserProfile : attribue
+}
+@enduml

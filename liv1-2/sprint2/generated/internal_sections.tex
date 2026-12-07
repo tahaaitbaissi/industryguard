@@ -1,0 +1,128 @@
+\subsection{\texttt{identity-service}}
+\label{sec:internal-identity-service}
+Contrôleurs : \texttt{TenantController}, \texttt{UserController}, \texttt{ApiClientController}. Services applicatifs : \texttt{TenantService}, \texttt{UserService}, \texttt{RoleService}, \texttt{KeycloakSyncService}. Référentiels : \texttt{TenantRepository}, \texttt{UserProfileRepository}, \texttt{RoleRepository}, \texttt{ApiClientRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_identity-service.png}
+\caption{Architecture interne de \texttt{identity-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-identity-service}
+\end{figure}
+
+
+\subsection{\texttt{asset-service}}
+\label{sec:internal-asset-service}
+Contrôleurs : \texttt{SiteController}, \texttt{AssetController}, \texttt{SensorController}, \texttt{InternalSensorController}. Services applicatifs : \texttt{AssetService}, \texttt{SensorService}, \texttt{HierarchyService}. Référentiels : \texttt{SiteRepository}, \texttt{AssetRepository}, \texttt{ComponentRepository}, \texttt{SensorRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_asset-service.png}
+\caption{Architecture interne de \texttt{asset-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-asset-service}
+\end{figure}
+
+
+\subsection{\texttt{ingestion-service}}
+\label{sec:internal-ingestion-service}
+Contrôleurs : \texttt{MeasurementController}, \texttt{DataSourceController}, \texttt{GrpcIngestEndpoint}. Services applicatifs : \texttt{MeasurementService}, \texttt{ValidationService}, \texttt{IdempotencyService}, \texttt{StorageService}. Référentiels : \texttt{MeasurementRepository}, \texttt{DataSourceRepository}, \texttt{IngestionAuditRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_ingestion-service.png}
+\caption{Architecture interne de \texttt{ingestion-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-ingestion-service}
+\end{figure}
+
+
+\subsection{\texttt{feature-service}}
+\label{sec:internal-feature-service}
+Contrôleurs : \texttt{FeatureSetController}, \texttt{FeatureController}, \texttt{MeasurementListener}. Services applicatifs : \texttt{FeatureExtractionService}, \texttt{FeatureSetService}, \texttt{WindowService}. Référentiels : \texttt{FeatureDefinitionRepository}, \texttt{FeatureVectorRepository}, \texttt{FeatureWindowRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_feature-service.png}
+\caption{Architecture interne de \texttt{feature-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-feature-service}
+\end{figure}
+
+
+\subsection{\texttt{inference-service}}
+\label{sec:internal-inference-service}
+Contrôleurs : \texttt{PredictionController}, \texttt{ModelAdminController}, \texttt{FeatureReadyListener}. Services applicatifs : \texttt{PredictionService}, \texttt{ModelLoaderService}, \texttt{DriftService}. Référentiels : \texttt{PredictionRepository}, \texttt{ModelDeploymentRepository}, \texttt{InferenceAuditRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_inference-service.png}
+\caption{Architecture interne de \texttt{inference-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-inference-service}
+\end{figure}
+
+
+\subsection{\texttt{alert-service}}
+\label{sec:internal-alert-service}
+Contrôleurs : \texttt{RuleController}, \texttt{AlertController}, \texttt{PredictionListener}. Services applicatifs : \texttt{RuleEngineService}, \texttt{AlertLifecycleService}, \texttt{DeduplicationService}. Référentiels : \texttt{AlertRuleRepository}, \texttt{AlertRepository}, \texttt{AlertEventRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_alert-service.png}
+\caption{Architecture interne de \texttt{alert-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-alert-service}
+\end{figure}
+
+
+\subsection{\texttt{maintenance-service}}
+\label{sec:internal-maintenance-service}
+Contrôleurs : \texttt{WorkOrderController}, \texttt{InterventionController}, \texttt{AlertListener}. Services applicatifs : \texttt{WorkOrderService}, \texttt{AssignmentService}, \texttt{FeedbackService}. Référentiels : \texttt{WorkOrderRepository}, \texttt{InterventionRepository}, \texttt{FeedbackRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_maintenance-service.png}
+\caption{Architecture interne de \texttt{maintenance-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-maintenance-service}
+\end{figure}
+
+
+\subsection{\texttt{notification-service}}
+\label{sec:internal-notification-service}
+Contrôleurs : \texttt{NotificationController}, \texttt{TemplateController}, \texttt{AlertListener}. Services applicatifs : \texttt{NotificationService}, \texttt{TemplateService}, \texttt{DeliveryService}. Référentiels : \texttt{NotificationRepository}, \texttt{TemplateRepository}, \texttt{DeliveryAttemptRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_notification-service.png}
+\caption{Architecture interne de \texttt{notification-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-notification-service}
+\end{figure}
+
+
+\subsection{\texttt{reporting-service}}
+\label{sec:internal-reporting-service}
+Contrôleurs : \texttt{KpiController}, \texttt{ReportController}, \texttt{DomainEventListener}. Services applicatifs : \texttt{KpiService}, \texttt{ReportService}, \texttt{ExportService}. Référentiels : \texttt{KpiSnapshotRepository}, \texttt{ReportDefinitionRepository}, \texttt{ReportRunRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_reporting-service.png}
+\caption{Architecture interne de \texttt{reporting-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-reporting-service}
+\end{figure}
+
+
+\subsection{\texttt{model-registry-service}}
+\label{sec:internal-model-registry-service}
+Contrôleurs : \texttt{ModelController}, \texttt{VersionController}, \texttt{DriftController}, \texttt{FeedbackListener}. Services applicatifs : \texttt{ModelService}, \texttt{PromotionService}, \texttt{DriftService}. Référentiels : \texttt{MlModelRepository}, \texttt{ModelVersionRepository}, \texttt{DriftReportRepository}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/internal_model-registry-service.png}
+\caption{Architecture interne de \texttt{model-registry-service} (contrôleur, service, domaine, référentiel,
+outbox).}
+\label{fig:internal-model-registry-service}
+\end{figure}

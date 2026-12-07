@@ -1,0 +1,20 @@
+@startuml
+autonumber
+actor "Technicien" as T
+participant "maintenance-service" as MA
+participant "alert-service" as AL
+participant "model-registry" as REG
+participant "reporting-service" as REP
+
+T -> MA : POST /work-orders/{id}/feedback\n(verdict, cause racine, label confirme)
+MA -> MA : valider et stocker le feedback
+MA ->> AL : maintenance.feedback.recorded
+AL -> AL : marquer la prediction (vrai/faux positif)
+
+MA ->> REG : maintenance.feedback.recorded
+REG -> REG : enrichir le jeu de feedback
+REG -> REG : evaluer le besoin de reentrainement
+
+MA ->> REP : maintenance.feedback.recorded
+REP -> REP : mettre a jour le taux de faux positifs
+@enduml

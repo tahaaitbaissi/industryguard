@@ -1,0 +1,73 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+left to right direction
+skinparam nodesep 16
+skinparam ranksep 55
+actor "Utilisateur" as U
+actor "Passerelle capteurs" as GW
+component "API Gateway\nSpring Cloud Gateway" as APIGW
+component "Keycloak 26.8\nOIDC" as KC
+component "Eureka + Config" as PLAT
+component "Prometheus / Grafana\nLoki / Tempo" as OBS
+package "Acquisition et analyse" {
+  [ingestion-service] as ING
+  [feature-service] as FEAT
+  [inference-service] as INF
+}
+package "Exploitation" {
+  [alert-service] as AL
+  [maintenance-service] as MA
+  [notification-service] as NO
+}
+package "Referentiels et pilotage" {
+  [identity-service] as IDN
+  [asset-service] as AST
+  [reporting-service] as REP
+  [model-registry-service] as MREG
+}
+queue "Apache Kafka 4.1\nevenements" as K
+queue "RabbitMQ 4.x\nnotifications" as RMQ
+U --> APIGW : HTTPS / JWT
+GW --> APIGW : HTTPS / mTLS
+APIGW --> KC : JWKS
+APIGW --> ING : REST
+APIGW --> FEAT : REST
+APIGW --> INF : REST / gRPC
+APIGW --> AL : REST
+APIGW --> MA : REST
+APIGW --> NO : REST
+APIGW --> IDN : REST
+APIGW --> AST : REST
+APIGW --> REP : REST
+APIGW --> MREG : REST
+ING ..> K : mesure
+FEAT ..> K : features
+INF ..> K : predictions
+AL ..> K : alertes
+MA ..> K : ordres / feedback
+REP ..> K : lecture
+MREG ..> K : modeles
+NO --> RMQ : files
+PLAT ..> ING : annuaire
+OBS ..> ING : OTLP
+@enduml

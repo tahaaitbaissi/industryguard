@@ -1,0 +1,98 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam linetype ortho
+entity "site" as site {
+  * id : uuid <<PK>>
+  --
+  tenant_id : uuid <<FK>>
+  --
+  name : varchar(160)
+  --
+  country : varchar(160)
+  --
+  timezone : varchar(160)
+}
+entity "production_line" as production_line {
+  * id : uuid <<PK>>
+  --
+  site_id : uuid <<FK>>
+  --
+  name : varchar(160)
+  --
+  status : varchar(32)
+}
+entity "asset" as asset {
+  * id : uuid <<PK>>
+  --
+  line_id : uuid <<FK>>
+  --
+  code : varchar(160)
+  --
+  name : varchar(160)
+  --
+  category : varchar(32)
+  --
+  criticality : varchar(32)
+  --
+  commissioned_at : date
+}
+entity "component" as component {
+  * id : uuid <<PK>>
+  --
+  asset_id : uuid <<FK>>
+  --
+  type : varchar(32)
+  --
+  serial : varchar(160)
+}
+entity "sensor" as sensor {
+  * id : uuid <<PK>>
+  --
+  asset_id : uuid <<FK>>
+  --
+  code : varchar(160)
+  --
+  kind : varchar(32)
+  --
+  unit : varchar(160)
+  --
+  sampling_rate_hz : integer
+  --
+  protocol : varchar(32)
+}
+entity "sensor_binding" as sensor_binding {
+  * id : uuid <<PK>>
+  --
+  sensor_id : uuid <<FK>>
+  --
+  component_id : uuid <<FK>>
+  --
+  active_from : timestamptz
+}
+site ||--o{ production_line : contient
+production_line ||--o{ asset : contient
+asset ||--o{ component : compose
+asset ||--o{ sensor : equipe
+sensor ||--o{ sensor_binding : lie
+@enduml

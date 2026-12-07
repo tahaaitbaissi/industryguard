@@ -1,0 +1,75 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+hide circle
+skinparam classAttributeIconSize 0
+package "asset-service" {
+class Site {
+  - id : UUID <<PK>>
+  - tenantId : UUID <<FK>>
+  - name : String
+  - country : String
+  - timezone : String
+}
+class ProductionLine {
+  - id : UUID <<PK>>
+  - siteId : UUID <<FK>>
+  - name : String
+  - status : LineStatus
+}
+class Asset {
+  - id : UUID <<PK>>
+  - lineId : UUID <<FK>>
+  - code : String {unique/tenant}
+  - name : String
+  - category : AssetCategory
+  - criticality : Criticality
+  - commissionedAt : LocalDate
+}
+class Component {
+  - id : UUID <<PK>>
+  - assetId : UUID <<FK>>
+  - type : ComponentType
+  - serial : String
+}
+class Sensor {
+  - id : UUID <<PK>>
+  - assetId : UUID <<FK>>
+  - code : String
+  - kind : SensorKind
+  - unit : String
+  - samplingRateHz : int
+  - protocol : Protocol
+}
+class SensorBinding {
+  - id : UUID <<PK>>
+  - sensorId : UUID <<FK>>
+  - componentId : UUID <<FK>>
+  - activeFrom : Instant
+}
+Site "1" --> "0..*" ProductionLine : contient
+ProductionLine "1" --> "0..*" Asset : contient
+Asset "1" --> "0..*" Component : compose
+Asset "1" --> "0..*" Sensor : equipe
+Sensor "1" --> "0..*" SensorBinding : lie
+}
+@enduml

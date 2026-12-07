@@ -1,0 +1,101 @@
+
+\begin{table*}[t]
+\centering
+\caption{FordA: test macro-F1 (mean $\pm$ sd) and AUC. Rows marked ``Round-3
+baseline'' use the earlier protocol (three seeds, old grids).}
+\label{tab:forda}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Macro-F1 & AUC & Seeds \\
+\midrule
+LogReg[v3] & 0.9401 $\pm$ 0.0000 & 0.9829 & 5 \\
+SVM[v3] & 0.9394 $\pm$ 0.0000 & 0.9848 & 5 \\
+XGBoost[v3] & 0.9394 $\pm$ 0.0000 & 0.9822 & 5 \\
+RF[v3] & 0.9380 $\pm$ 0.0015 & 0.9787 & 5 \\
+MLP[v3] & 0.9378 $\pm$ 0.0022 & 0.9814 & 5 \\
+XGBoost[v1] & 0.7659 $\pm$ 0.0000 & 0.8614 & 5 \\
+RF[v1] & 0.7607 $\pm$ 0.0041 & 0.8601 & 5 \\
+SVM[v1] & 0.7454 $\pm$ 0.0004 & 0.8342 & 5 \\
+MLP[v1] & 0.7269 $\pm$ 0.0171 & 0.8144 & 5 \\
+LogReg[v1] & 0.6939 $\pm$ 0.0000 & 0.7812 & 5 \\
+1D CNN (Round-3 baseline) & 0.9353 $\pm$ 0.0000 & 0.9843 & 3 \\
+TCN (Round-3 baseline) & 0.9361 $\pm$ 0.0000 & 0.9834 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{CWRU: test macro-F1 on the held-out fault size. Values are computed from the
+saved per-seed probabilities; the seed count is shown.}
+\label{tab:cwru}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Macro-F1 & AUC & Seeds \\
+\midrule
+LogReg[v3] & 0.9974 $\pm$ 0.0000 & 1.0000 & 5 \\
+CNN1D & 0.9964 $\pm$ 0.0059 & 1.0000 & 5 \\
+XGBoost[v3] & 0.9958 $\pm$ 0.0000 & 1.0000 & 5 \\
+RF[v3] & 0.9795 $\pm$ 0.0123 & 1.0000 & 5 \\
+TCN & 0.7425 $\pm$ 0.0335 & 0.9941 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Paderborn: test macro-F1 (mean $\pm$ sd) and AUC. Every model is below the
+0.33 chance level of the balanced three-class task; see Section~\ref{sec:res-paderborn}.}
+\label{tab:paderborn}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Macro-F1 & AUC & Seeds \\
+\midrule
+ROCKET & 0.2146 $\pm$ 0.0129 & 0.4032 & 5 \\
+TCN & 0.1145 $\pm$ 0.0039 & 0.3770 & 5 \\
+CNN1D & 0.0891 $\pm$ 0.0961 & 0.2839 & 5 \\
+RF[v3] & 0.0581 $\pm$ 0.0018 & 0.2858 & 5 \\
+LogReg[v3] & 0.0567 $\pm$ 0.0000 & 0.3295 & 5 \\
+XGBoost[v3] & 0.0547 $\pm$ 0.0000 & 0.2840 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{TOST equivalence on Paderborn (the only dataset where the paired test was
+completed).}
+\label{tab:tost}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pair & $\delta$ & 90\% CI & Verdict \\
+\midrule
+1D CNN vs TCN & 0.01 & $[-0.0584,-0.0335]$ & not equivalent \\
+LogReg vs RF & 0.01 & $[-0.0102,+0.0072]$ & inconclusive \\
+LogReg vs RF & 0.02 & $[-0.0102,+0.0072]$ & equivalent \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Calibration on Paderborn: ECE (15 bins) before and after temperature scaling.}
+\label{tab:calibration}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & ECE raw & ECE temperature & $\Delta$ \\
+\midrule
+LogReg (v3) & 0.859 & 0.785 & $-0.075$ \\
+RF (v3) & 0.707 & 0.556 & $-0.151$ \\
+XGBoost (v3) & 0.858 & 0.741 & $-0.117$ \\
+1D CNN & 0.548 & 0.431 & $-0.117$ \\
+TCN & 0.756 & 0.695 & $-0.062$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+

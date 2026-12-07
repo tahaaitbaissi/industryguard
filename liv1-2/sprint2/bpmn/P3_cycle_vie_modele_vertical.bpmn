@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_P3" targetNamespace="http://industryguard.emsi/bpmn">
+  <bpmn:process id="P3" name="Cycle de vie d&#39;un modele ML" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Nouvelle version">
+      <bpmn:outgoing>f01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Upload" name="Publier artefact et metriques">
+      <bpmn:incoming>f01</bpmn:incoming>
+      <bpmn:outgoing>f02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Register" name="Creer la version en staging">
+      <bpmn:incoming>f02</bpmn:incoming>
+      <bpmn:outgoing>f03</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GwQuality" name="Metriques conformes ?">
+      <bpmn:incoming>f03</bpmn:incoming>
+      <bpmn:outgoing>f04</bpmn:outgoing>
+      <bpmn:outgoing>f06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Reject" name="Rejeter la version">
+      <bpmn:incoming>f04</bpmn:incoming>
+      <bpmn:outgoing>f05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndReject" name="Version rejetee">
+      <bpmn:incoming>f05</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Approve" name="Approuver la promotion">
+      <bpmn:incoming>f06</bpmn:incoming>
+      <bpmn:outgoing>f07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Promote" name="Promouvoir en production">
+      <bpmn:incoming>f07</bpmn:incoming>
+      <bpmn:outgoing>f08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PubPromote" name="Publier la promotion">
+      <bpmn:incoming>f08</bpmn:incoming>
+      <bpmn:outgoing>f09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Reload" name="Recharger le modele">
+      <bpmn:incoming>f09</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Monitor" name="Surveiller la derive">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GwDrift" name="Derive detectee ?">
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Retrain" name="Demander un reentrainement">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndRetrain" name="Reentrainement demande">
+      <bpmn:incoming>f13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndOk" name="Modele en production">
+      <bpmn:incoming>f14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f01" sourceRef="Start" targetRef="Upload" />
+    <bpmn:sequenceFlow id="f02" sourceRef="Upload" targetRef="Register" />
+    <bpmn:sequenceFlow id="f03" sourceRef="Register" targetRef="GwQuality" />
+    <bpmn:sequenceFlow id="f04" name="Non" sourceRef="GwQuality" targetRef="Reject" />
+    <bpmn:sequenceFlow id="f05" sourceRef="Reject" targetRef="EndReject" />
+    <bpmn:sequenceFlow id="f06" name="Oui" sourceRef="GwQuality" targetRef="Approve" />
+    <bpmn:sequenceFlow id="f07" sourceRef="Approve" targetRef="Promote" />
+    <bpmn:sequenceFlow id="f08" sourceRef="Promote" targetRef="PubPromote" />
+    <bpmn:sequenceFlow id="f09" sourceRef="PubPromote" targetRef="Reload" />
+    <bpmn:sequenceFlow id="f10" sourceRef="Reload" targetRef="Monitor" />
+    <bpmn:sequenceFlow id="f11" sourceRef="Monitor" targetRef="GwDrift" />
+    <bpmn:sequenceFlow id="f12" name="Oui" sourceRef="GwDrift" targetRef="Retrain" />
+    <bpmn:sequenceFlow id="f13" sourceRef="Retrain" targetRef="EndRetrain" />
+    <bpmn:sequenceFlow id="f14" name="Non" sourceRef="GwDrift" targetRef="EndOk" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P3">
+    <bpmndi:BPMNPlane id="BPMNPlane_P3" bpmnElement="P3">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="52" y="57" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Upload_di" bpmnElement="Upload">
+        <dc:Bounds x="30" y="175" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Register_di" bpmnElement="Register">
+        <dc:Bounds x="30" y="325" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwQuality_di" bpmnElement="GwQuality" isMarkerVisible="true">
+        <dc:Bounds x="45" y="500" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reject_di" bpmnElement="Reject">
+        <dc:Bounds x="30" y="625" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndReject_di" bpmnElement="EndReject">
+        <dc:Bounds x="52" y="807" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve">
+        <dc:Bounds x="170" y="625" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Promote_di" bpmnElement="Promote">
+        <dc:Bounds x="170" y="775" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PubPromote_di" bpmnElement="PubPromote">
+        <dc:Bounds x="170" y="925" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reload_di" bpmnElement="Reload">
+        <dc:Bounds x="170" y="1075" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Monitor_di" bpmnElement="Monitor">
+        <dc:Bounds x="170" y="1225" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwDrift_di" bpmnElement="GwDrift" isMarkerVisible="true">
+        <dc:Bounds x="185" y="1400" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Retrain_di" bpmnElement="Retrain">
+        <dc:Bounds x="170" y="1525" width="80" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndRetrain_di" bpmnElement="EndRetrain">
+        <dc:Bounds x="192" y="1707" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndOk_di" bpmnElement="EndOk">
+        <dc:Bounds x="332" y="1557" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f01_di" bpmnElement="f01">
+        <di:waypoint x="70" y="93" />
+        <di:waypoint x="70" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f02_di" bpmnElement="f02">
+        <di:waypoint x="70" y="275" />
+        <di:waypoint x="70" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_di" bpmnElement="f03">
+        <di:waypoint x="70" y="425" />
+        <di:waypoint x="70" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_di" bpmnElement="f04">
+        <di:waypoint x="70" y="550" />
+        <di:waypoint x="70" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_di" bpmnElement="f06">
+        <di:waypoint x="95" y="525" />
+        <di:waypoint x="210" y="525" />
+        <di:waypoint x="210" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f05_di" bpmnElement="f05">
+        <di:waypoint x="70" y="725" />
+        <di:waypoint x="70" y="807" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f07_di" bpmnElement="f07">
+        <di:waypoint x="210" y="725" />
+        <di:waypoint x="210" y="775" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f08_di" bpmnElement="f08">
+        <di:waypoint x="210" y="875" />
+        <di:waypoint x="210" y="925" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f09_di" bpmnElement="f09">
+        <di:waypoint x="210" y="1025" />
+        <di:waypoint x="210" y="1075" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="210" y="1175" />
+        <di:waypoint x="210" y="1225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="210" y="1325" />
+        <di:waypoint x="210" y="1400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="210" y="1450" />
+        <di:waypoint x="210" y="1525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="235" y="1425" />
+        <di:waypoint x="350" y="1425" />
+        <di:waypoint x="350" y="1557" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="210" y="1625" />
+        <di:waypoint x="210" y="1707" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

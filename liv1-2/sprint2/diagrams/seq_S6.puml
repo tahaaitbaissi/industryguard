@@ -1,0 +1,23 @@
+@startuml
+autonumber
+actor "Superviseur" as SV
+participant "API Gateway" as G
+participant "reporting-service" as REP
+database "reportingdb" as DB
+participant "MinIO" as S3
+
+SV -> G : GET /api/v1/kpis?assetId&from&to
+G -> REP : route (JWT, scope reporting:read)
+REP -> DB : requete sur KpiSnapshot
+DB --> REP : agregats
+REP --> G : 200 List<KpiDto>
+G --> SV : graphiques
+
+SV -> G : POST /api/v1/reports
+G -> REP : creer la definition
+REP --> SV : 201 Created
+
+note over REP : le planificateur declenche les rapports\net publie report.generated
+REP -> S3 : ecrire PDF / CSV
+REP -> DB : enregistrer ReportRun
+@enduml

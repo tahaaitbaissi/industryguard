@@ -1,0 +1,151 @@
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{UC-GL-01} --- Enregistrer et analyser une mesure}, fonttitle=\small]
+\textbf{Acteurs.} Passerelle capteurs, systeme \quad \textbf{Objectif.} Obtenir une prediction d'etat pour une fenetre de mesure et declencher une alerte si necessaire.
+
+\textbf{Preconditions.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item La passerelle possede un client OAuth2 avec le scope ingestion:write.
+\item Le capteur est declare et lie a un actif actif.
+\end{itemize}
+\textbf{Scenario nominal.}
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item La passerelle envoie la fenetre et l'horodatage.
+\item Le systeme verifie le capteur, la longueur et l'idempotence.
+\item Le signal brut est stocke et la mesure indexee.
+\item L'evenement de mesure est publie.
+\item Les features sont extraites puis l'inference est executee.
+\item La regle de l'actif est evaluee; une alerte est creee si confirmee.
+\item L'accuse 202 est retourne a la passerelle.
+\end{enumerate}
+\textbf{Variantes.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Mesure invalide: rejet 400 et journal d'audit.
+\item Doublon: 200 avec l'identifiant existant.
+\item Inference indisponible: la mesure est acceptee, l'analyse est differee.
+\end{itemize}
+\textbf{Postconditions.} ["La prediction est stockee; l'alerte eventuelle est visible dans le tableau de bord."]
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{UC-GL-02} --- Traiter une alerte jusqu'a la cloture}, fonttitle=\small]
+\textbf{Acteurs.} Operateur, technicien, ingenieur fiabilite \quad \textbf{Objectif.} Prendre en charge l'alerte, intervenir et cloturer avec un feedback exploitable.
+
+\textbf{Preconditions.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Une alerte existe au statut OPEN.
+\end{itemize}
+\textbf{Scenario nominal.}
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item L'operateur consulte l'alerte et l'acquitte.
+\item Le systeme notifie les abonnes.
+\item Un ordre de travail est cree et affecte.
+\item Le technicien realise l'intervention et saisit le diagnostic.
+\item Le feedback est publie et l'alerte est cloturee.
+\item Les KPIs sont mis a jour.
+\end{enumerate}
+\textbf{Variantes.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Alerte non acquittee dans le SLA: escalade automatique.
+\item Faux positif: feedback negatif, alerte cloturee, modele signale.
+\end{itemize}
+\textbf{Postconditions.} ["L'alerte est CLOSED; le feedback alimente le registre de modeles."]
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{UC-GL-03} --- Promouvoir une version de modele}, fonttitle=\small]
+\textbf{Acteurs.} Data scientist, administrateur plateforme \quad \textbf{Objectif.} Mettre en production un modele valide et recharger l'inference sans interruption.
+
+\textbf{Preconditions.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item La version est en STAGING avec des metriques conformes.
+\end{itemize}
+\textbf{Scenario nominal.}
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Le data scientist demande la promotion.
+\item L'administrateur approuve.
+\item Le registre passe la version en PRODUCTION et publie model.promoted.
+\item L'inference telecharge l'artefact et bascule atomiquement.
+\item L'ancienne version passe en ARCHIVED.
+\end{enumerate}
+\textbf{Variantes.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Approbation refusee: la version reste en STAGING.
+\item Echec de chargement: rollback vers la version precedente.
+\end{itemize}
+\textbf{Postconditions.} ['La version active est tracee; les predictions portent son identifiant.']
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{UC-GL-04} --- Onboarder un actif}, fonttitle=\small]
+\textbf{Acteurs.} Ingenieur fiabilite \quad \textbf{Objectif.} Rendre un equipement observable de bout en bout.
+
+\textbf{Preconditions.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Le site existe; l'utilisateur a le role RELIABILITY\_ENGINEER.
+\end{itemize}
+\textbf{Scenario nominal.}
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Creer la ligne et l'actif.
+\item Declarer les composants et les capteurs.
+\item Lier les capteurs aux composants.
+\item Declarer la source de donnees.
+\item Envoyer une mesure de test et valider.
+\item Activer l'actif et les regles par defaut.
+\end{enumerate}
+\textbf{Variantes.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Mesure de test invalide: l'actif reste en DRAFT.
+\end{itemize}
+\textbf{Postconditions.} ["L'actif est ACTIVE et produit des mesures exploitables."]
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{UC-GL-05} --- Consulter les KPIs et generer un rapport}, fonttitle=\small]
+\textbf{Acteurs.} Superviseur, ingenieur fiabilite \quad \textbf{Objectif.} Suivre la sante de la flotte et exporter une synthese.
+
+\textbf{Preconditions.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Le modele de reporting est alimente.
+\end{itemize}
+\textbf{Scenario nominal.}
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item L'utilisateur choisit un actif et une periode.
+\item Le service interroge les snapshots.
+\item Les graphiques sont affiches.
+\item Un rapport est genere et stocke.
+\item Le lien de telechargement est retourne.
+\end{enumerate}
+\textbf{Variantes.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Periode sans donnees: message explicite, pas d'erreur 500.
+\end{itemize}
+\textbf{Postconditions.} ['Le rapport est disponible dans MinIO et trace.']
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[enhanced, breakable, colback=white, colframe=igblue!80,
+  title={\textbf{UC-GL-06} --- S'authentifier et acceder a l'API}, fonttitle=\small]
+\textbf{Acteurs.} Tous les acteurs \quad \textbf{Objectif.} Obtenir un jeton et appeler les services selon ses droits.
+
+\textbf{Preconditions.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Le compte existe et est actif dans le tenant.
+\end{itemize}
+\textbf{Scenario nominal.}
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item L'utilisateur s'authentifie via Keycloak (MFA).
+\item L'UI recoit un access token et un refresh token.
+\item La passerelle valide le JWT et propage les claims.
+\item Le service verifie le scope et le tenant.
+\end{enumerate}
+\textbf{Variantes.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
+\item Jeton expire: rafraichissement transparent.
+\item Scope insuffisant: 403.
+\end{itemize}
+\textbf{Postconditions.} ["L'acces est trace dans l'audit."]
+\end{tcolorbox}

@@ -1,0 +1,72 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A6FA5
+skinparam ArrowThickness 1.2
+skinparam componentBorderColor #4A6FA5
+skinparam componentBackgroundColor #EDF2F9
+skinparam componentFontColor #1F2D3D
+skinparam packageBorderColor #9FB3C8
+skinparam packageBackgroundColor #FAFCFF
+skinparam databaseBackgroundColor #FDF6E3
+skinparam databaseBorderColor #B58900
+skinparam queueBackgroundColor #EAF7EE
+skinparam queueBorderColor #2E7D4F
+skinparam actorBorderColor #4A6FA5
+skinparam noteBackgroundColor #FFF9E6
+skinparam noteBorderColor #D9B44A
+hide stereotype
+
+left to right direction
+skinparam nodesep 10
+skinparam ranksep 55
+package "Services" {
+  [identity-service] as IDENTITY
+  [asset-service] as ASSET
+  [ingestion-service] as INGESTION
+  [feature-service] as FEATURE
+  [inference-service] as INFERENCE
+  [alert-service] as ALERT
+  [maintenance-service] as MAINTENANCE
+  [notification-service] as NOTIFICATION
+  [reporting-service] as REPORTING
+  [model-registry-service] as MODEL_REGISTRY
+}
+package "PostgreSQL 18 - une base par service" {
+  database "identitydb" as IDENTITYDB
+  database "assetdb" as ASSETDB
+  database "inferencedb" as INFERENCEDB
+  database "alertdb" as ALERTDB
+  database "maintenancedb" as MAINTENANCEDB
+  database "notificationdb" as NOTIFICATIONDB
+  database "reportingdb" as REPORTINGDB
+  database "model-registrydb" as MODEL_REGISTRYDB
+}
+package "Magasins specialises" {
+  database "telemetrydb\nTimescaleDB" as TS
+  database "feature_store\nTimescaleDB" as FTS
+  database "Redis 7\ncache / dedup" as REDIS
+  collections "MinIO\nS3" as S3
+}
+IDENTITY --> IDENTITYDB
+ASSET --> ASSETDB
+INFERENCE --> INFERENCEDB
+ALERT --> ALERTDB
+MAINTENANCE --> MAINTENANCEDB
+NOTIFICATION --> NOTIFICATIONDB
+REPORTING --> REPORTINGDB
+MODEL_REGISTRY --> MODEL_REGISTRYDB
+INGESTION --> TS
+FEATURE --> FTS
+ASSET --> REDIS : cache
+INFERENCE --> REDIS : modele
+ALERT --> REDIS : dedup
+INGESTION --> S3 : signaux
+FEATURE --> S3 : Parquet
+INFERENCE --> S3 : artefacts
+MODEL_REGISTRY --> S3 : modeles
+REPORTING --> S3 : exports
+@enduml

@@ -1,0 +1,68 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Processus P1 en BPMN 2.0, vue verticale du flux. Le fichier \texttt {P1\_acquisition\_analyse.bpmn} (couloirs complets) est fourni et s'ouvre dans bpmn.io.}}{3}{figure.caption.6}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Processus P2 en BPMN 2.0, vue verticale du flux. Le fichier \texttt {P2\_traitement\_alerte.bpmn} (couloirs complets) est fourni et s'ouvre dans bpmn.io.}}{5}{figure.caption.7}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Processus P3 en BPMN 2.0, vue verticale du flux. Le fichier \texttt {P3\_cycle\_vie\_modele.bpmn} (couloirs complets) est fourni et s'ouvre dans bpmn.io.}}{7}{figure.caption.8}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Processus P4 en BPMN 2.0, vue verticale du flux. Le fichier \texttt {P4\_onboarding\_actif.bpmn} (couloirs complets) est fourni et s'ouvre dans bpmn.io.}}{9}{figure.caption.9}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Diagramme global des cas d'utilisation, regroupés par domaine.}}{11}{figure.caption.10}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Cas d'utilisation de \texttt {identity-service}.}}{12}{figure.caption.11}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Cas d'utilisation de \texttt {asset-service}.}}{13}{figure.caption.12}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Cas d'utilisation de \texttt {ingestion-service}.}}{14}{figure.caption.13}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Cas d'utilisation de \texttt {feature-service}.}}{15}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Cas d'utilisation de \texttt {inference-service}.}}{16}{figure.caption.15}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Cas d'utilisation de \texttt {alert-service}.}}{17}{figure.caption.16}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Cas d'utilisation de \texttt {maintenance-service}.}}{18}{figure.caption.17}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Cas d'utilisation de \texttt {notification-service}.}}{19}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Cas d'utilisation de \texttt {reporting-service}.}}{20}{figure.caption.19}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Cas d'utilisation de \texttt {model-registry-service}.}}{21}{figure.caption.20}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Diagramme de classes de \texttt {identity-service}.}}{25}{figure.caption.21}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Diagramme de classes de \texttt {asset-service}.}}{26}{figure.caption.22}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Diagramme de classes de \texttt {ingestion-service}.}}{27}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Diagramme de classes de \texttt {feature-service}.}}{28}{figure.caption.24}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Diagramme de classes de \texttt {inference-service}.}}{29}{figure.caption.25}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Diagramme de classes de \texttt {alert-service}.}}{30}{figure.caption.26}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Diagramme de classes de \texttt {maintenance-service}.}}{31}{figure.caption.27}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Diagramme de classes de \texttt {notification-service}.}}{32}{figure.caption.28}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Diagramme de classes de \texttt {reporting-service}.}}{33}{figure.caption.29}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Diagramme de classes de \texttt {model-registry-service}.}}{34}{figure.caption.30}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Modèle physique de \texttt {identity-service} (notation patte d'oie).}}{35}{figure.caption.31}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Modèle physique de \texttt {asset-service} (notation patte d'oie).}}{36}{figure.caption.32}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Modèle physique de \texttt {ingestion-service} (notation patte d'oie).}}{37}{figure.caption.33}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Modèle physique de \texttt {feature-service} (notation patte d'oie).}}{38}{figure.caption.34}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Modèle physique de \texttt {inference-service} (notation patte d'oie).}}{39}{figure.caption.35}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Modèle physique de \texttt {alert-service} (notation patte d'oie).}}{40}{figure.caption.36}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Modèle physique de \texttt {maintenance-service} (notation patte d'oie).}}{41}{figure.caption.37}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Modèle physique de \texttt {notification-service} (notation patte d'oie).}}{42}{figure.caption.38}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Modèle physique de \texttt {reporting-service} (notation patte d'oie).}}{43}{figure.caption.39}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces Modèle physique de \texttt {model-registry-service} (notation patte d'oie).}}{44}{figure.caption.40}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Scenario nominal: de la fenetre brute a la notification, en passant par les evenements.}}{46}{figure.caption.41}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Saga par choreographie avec compensation si l'alerte est annulee.}}{47}{figure.caption.42}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Le diagnostic du technicien devient une donnee d'entrainement et une mesure de qualite.}}{47}{figure.caption.43}%
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Le registre publie l'evenement; l'inference bascule d'artefact sans coupure.}}{48}{figure.caption.44}%
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Creation de la hierarchie, des capteurs et validation de la chaine d'acquisition.}}{49}{figure.caption.45}%
+\contentsline {figure}{\numberline {6.6}{\ignorespaces Lecture sur le modele de reporting, sans requete sur les bases transactionnelles.}}{50}{figure.caption.46}%
+\contentsline {figure}{\numberline {6.7}{\ignorespaces Authorization Code + PKCE pour l'UI, client credentials pour les services.}}{51}{figure.caption.47}%
+\contentsline {figure}{\numberline {6.8}{\ignorespaces Circuit breaker et reprise: l'ingestion continue meme si l'inference est indisponible.}}{52}{figure.caption.48}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Architecture interne de \texttt {identity-service} (contrôleur, service, domaine, référentiel, outbox).}}{60}{figure.caption.61}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Architecture interne de \texttt {asset-service} (contrôleur, service, domaine, référentiel, outbox).}}{61}{figure.caption.62}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Architecture interne de \texttt {ingestion-service} (contrôleur, service, domaine, référentiel, outbox).}}{61}{figure.caption.63}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Architecture interne de \texttt {feature-service} (contrôleur, service, domaine, référentiel, outbox).}}{61}{figure.caption.64}%
+\contentsline {figure}{\numberline {9.5}{\ignorespaces Architecture interne de \texttt {inference-service} (contrôleur, service, domaine, référentiel, outbox).}}{62}{figure.caption.65}%
+\contentsline {figure}{\numberline {9.6}{\ignorespaces Architecture interne de \texttt {alert-service} (contrôleur, service, domaine, référentiel, outbox).}}{62}{figure.caption.66}%
+\contentsline {figure}{\numberline {9.7}{\ignorespaces Architecture interne de \texttt {maintenance-service} (contrôleur, service, domaine, référentiel, outbox).}}{63}{figure.caption.67}%
+\contentsline {figure}{\numberline {9.8}{\ignorespaces Architecture interne de \texttt {notification-service} (contrôleur, service, domaine, référentiel, outbox).}}{63}{figure.caption.68}%
+\contentsline {figure}{\numberline {9.9}{\ignorespaces Architecture interne de \texttt {reporting-service} (contrôleur, service, domaine, référentiel, outbox).}}{64}{figure.caption.69}%
+\contentsline {figure}{\numberline {9.10}{\ignorespaces Architecture interne de \texttt {model-registry-service} (contrôleur, service, domaine, référentiel, outbox).}}{64}{figure.caption.70}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
