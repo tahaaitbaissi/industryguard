@@ -2,13 +2,19 @@ package com.industryguard.alert;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.industryguard.alert.service.PredictionEvent;
 import com.industryguard.common.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
+
+import static org.awaitility.Awaitility.await;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -25,6 +31,9 @@ class AlertIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private KafkaTemplate<Object, Object> kafka;
 
     private String tokenFor(UUID tenantId) {
         return "Bearer " + jwtService.issue(UUID.randomUUID(), tenantId,
@@ -118,6 +127,23 @@ class AlertIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/v1/alerts").header("Authorization", tokenFor(UUID.randomUUID())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void consumesPredictionEventsFromKafka() throws Exception {
+        UUID tenant = UUID.randomUUID();
+        UUID asset = UUID.randomUUID();
+        String token = tokenFor(tenant);
+        createRule(token, asset, 1);
+
+        kafka.send("industryguard.predictions", tenant.toString(),
+                new PredictionEvent(tenant, asset, UUID.randomUUID(), "CLASS_1", 0.9,
+                        Instant.now()));
+
+        await().atMost(Duration.ofSeconds(20)).untilAsserted(() ->
+                mockMvc.perform(get("/api/v1/alerts?status=OPEN").header("Authorization", token))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.length()").value(1)));
     }
 
     @Test

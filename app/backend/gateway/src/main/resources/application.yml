@@ -37,6 +37,10 @@ spring:
           uri: ${NOTIFICATION_URL:http://localhost:9087}
           predicates:
             - Path=/api/v1/notifications/**
+        - id: reporting
+          uri: ${REPORTING_URL:http://localhost:9088}
+          predicates:
+            - Path=/api/v1/reports/**
       globalcors:
         cors-configurations:
           '[/**]':

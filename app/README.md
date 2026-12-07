@@ -25,6 +25,7 @@ The application area contains the running platform and its delivery material:
 | alert | 9085 | Rules, deduplication, alert lifecycle |
 | maintenance | 9086 | Work orders from alerts |
 | notification | 9087 | Alert fan-out over webhook channels |
+| reporting | 9088 | Read-only tenant summary |
 
 ## Commands
 

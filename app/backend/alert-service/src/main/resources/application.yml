@@ -4,6 +4,18 @@ server:
 spring:
   application:
     name: alert-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: alert-service
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: com.industryguard.alert.service.PredictionEvent
   datasource:
     url: ${ALERT_DB_URL:jdbc:postgresql://localhost:5433/alertdb}
     username: ${POSTGRES_USER:industryguard}
@@ -28,3 +40,5 @@ industryguard:
   security:
     secret: ${INDUSTRYGUARD_JWT_SECRET:dev-only-secret-0123456789abcdef0123456789abcdef}
     access-ttl: 15m
+  kafka:
+    predictions-topic: ${KAFKA_PREDICTIONS_TOPIC:industryguard.predictions}

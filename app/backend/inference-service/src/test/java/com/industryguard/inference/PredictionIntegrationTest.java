@@ -12,9 +12,10 @@ import java.util.UUID;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.serverError;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -47,8 +48,6 @@ class PredictionIntegrationTest extends AbstractIntegrationTest {
         ML.stubFor(post(urlEqualTo("/predict")).willReturn(aResponse()
                 .withHeader("Content-Type", "application/json")
                 .withBody("{\"class\":1,\"scores\":[0.2,0.8]}")));
-        ML.stubFor(post(urlEqualTo("/api/v1/alerts/evaluate"))
-                .willReturn(aResponse().withStatus(200)));
         String token = token();
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
@@ -67,7 +66,7 @@ class PredictionIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].label").value("CLASS_1"));
 
-        ML.verify(1, postRequestedFor(urlEqualTo("/api/v1/alerts/evaluate")));
+        verify(predictionPublisher).publish(any());
     }
 
     @Test

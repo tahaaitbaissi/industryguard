@@ -7,6 +7,7 @@ import com.industryguard.alert.api.dto.EvaluationResponse;
 import com.industryguard.alert.api.dto.RuleResponse;
 import com.industryguard.alert.domain.AlertStatus;
 import com.industryguard.alert.service.AlertService;
+import com.industryguard.common.security.TenantContext;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -44,7 +45,7 @@ public class AlertController {
 
     @PostMapping("/alerts/evaluate")
     public EvaluationResponse evaluate(@Valid @RequestBody EvaluateRequest request) {
-        return alertService.evaluate(request);
+        return alertService.evaluateForTenant(TenantContext.require(), request);
     }
 
     @GetMapping("/alerts")

@@ -17,10 +17,11 @@ the parts that are needed first, and it bridges to the Python model in
 | `alert-service` | 9085 | Rules over predictions, alert lifecycle |
 | `maintenance-service` | 9086 | Work orders created from alerts |
 | `notification-service` | 9087 | Alert fan-out over webhook channels |
+| `reporting-service` | 9088 | Read-only tenant summary |
 | `common` | — | Shared JWT filter, tenant context, error body |
 
-The remaining services from the architecture dossier (feature, reporting, model registry)
-and Kafka are later milestones; see `../tasks.json`.
+The remaining services from the architecture dossier (feature, model registry) and
+Keycloak are later milestones; see `../tasks.json`.
 
 ## Prerequisites
 
@@ -28,16 +29,17 @@ and Kafka are later milestones; see `../tasks.json`.
 - Docker Desktop for PostgreSQL and Testcontainers.
 - The Python environment in `../../ml/.venv` with FastAPI and the model.
 
-## 1. Start PostgreSQL
+## 1. Start infrastructure
 
 ```bash
 docker compose -f ../docker/docker-compose.yml up -d
 ```
 
-The init script creates `identitydb`, `assetdb`, `ingestiondb`, `inferencedb` and
-`alertdb` on first start. The compose file publishes PostgreSQL on **5433** by default so
-it does not collide with other local stacks; override with `INDUSTRYGUARD_PG_PORT` if
-needed.
+The compose stack starts PostgreSQL 16 and Kafka. The init script creates `identitydb`,
+`assetdb`, `ingestiondb`, `inferencedb`, `alertdb`, `maintenancedb` and `notificationdb`
+on first start. PostgreSQL is published on **5433** and Kafka on **9094** by default so
+they do not collide with other local stacks; override with `INDUSTRYGUARD_PG_PORT` or edit
+the compose file.
 
 ## 2. Start the Python model (optional for identity/asset)
 
@@ -60,6 +62,7 @@ rest of the platform keeps working.
 ./mvnw -pl alert-service spring-boot:run
 ./mvnw -pl maintenance-service spring-boot:run
 ./mvnw -pl notification-service spring-boot:run
+./mvnw -pl reporting-service spring-boot:run
 ./mvnw -pl gateway spring-boot:run
 ```
 
@@ -85,12 +88,16 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `NOTIFICATION_DB_URL` | `jdbc:postgresql://localhost:5433/notificationdb` | notification |
 | `INDUSTRYGUARD_ML_URL` | `http://localhost:8123` | inference |
 | `INDUSTRYGUARD_SEED_PASSWORD` | `Password123!` | identity seeder |
-| `ASSET_URL` / `INFERENCE_URL` | `http://localhost:9082` / `http://localhost:9084` | ingestion |
-| `ALERT_URL` | `http://localhost:9085` | inference |
+| `ASSET_URL` | `http://localhost:9082` | ingestion, reporting, gateway |
+| `INFERENCE_URL` | `http://localhost:9084` | ingestion, gateway |
+| `INGESTION_URL` | `http://localhost:9083` | reporting, gateway |
+| `ALERT_URL` | `http://localhost:9085` | maintenance, reporting, gateway |
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9094` | inference, alert |
 | `GATEWAY_PORT` / `IDENTITY_PORT` / `ASSET_PORT` / `INGESTION_PORT` / `INFERENCE_PORT` | `9080` / `9081` / `9082` / `9083` / `9084` | matching service |
 | `ALERT_PORT` | `9085` | alert |
 | `MAINTENANCE_PORT` | `9086` | maintenance |
 | `NOTIFICATION_PORT` | `9087` | notification |
+| `REPORTING_PORT` | `9088` | reporting |
 
 ## Demo accounts
 
@@ -155,7 +162,7 @@ inference bridge, WireMock.
   `app/backend/`.
 - `Dockerfile` is a generic runtime image; the JAR is selected with the `JAR_FILE` build
   argument.
-- The `app` compose profile builds and runs PostgreSQL plus the eight services:
+- The `app` compose profile builds and runs PostgreSQL plus the nine services:
 
 ```bash
 ./mvnw -DskipTests package
@@ -180,7 +187,7 @@ docker compose -f ../docker/docker-compose.yml --profile observability up -d
 - Grafana: <http://localhost:3001> (`admin` / `admin`)
 
 The scrape configuration lives in `../docker/observability/prometheus.yml` and targets the
-eight services on the host.
+nine services on the host.
 
 ## Rules and conventions
 

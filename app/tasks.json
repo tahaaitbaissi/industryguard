@@ -226,7 +226,7 @@
       "TASK-P08",
       "TASK-P09"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-P16",
@@ -243,7 +243,7 @@
       "TASK-P06",
       "TASK-P09"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-P17",
@@ -260,6 +260,6 @@
       "TASK-P08",
       "TASK-P09"
     ],
-    "passes": false
+    "passes": true
   }
 ]

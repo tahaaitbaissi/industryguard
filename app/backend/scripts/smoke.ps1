@@ -78,7 +78,19 @@ for ($i = 0; $i -lt 60; $i++) {
 if ($health -ne "healthy") {
     throw "PostgreSQL did not become healthy (status: $health)."
 }
-foreach ($database in "identitydb", "assetdb", "ingestiondb", "inferencedb", "alertdb") {
+
+Write-Host "== Kafka =="
+$kafkaHealth = ""
+for ($i = 0; $i -lt 90; $i++) {
+    $kafkaHealth = docker inspect --format "{{.State.Health.Status}}" industryguard-kafka 2>$null
+    if ($kafkaHealth -eq "healthy") { break }
+    Start-Sleep -Seconds 1
+}
+if ($kafkaHealth -ne "healthy") {
+    throw "Kafka did not become healthy (status: $kafkaHealth)."
+}
+
+foreach ($database in "identitydb", "assetdb", "ingestiondb", "inferencedb", "alertdb", "maintenancedb", "notificationdb") {
     Ensure-Database $database
 }
 
@@ -206,8 +218,14 @@ try {
         -Headers $headers -ContentType "application/json" -Body $secondBody
     Write-Host "measurement: $($second.id) label=$($second.label)"
 
-    $alerts = Invoke-RestMethod -Method Get -Uri "$gateway/api/v1/alerts?status=OPEN" -Headers $headers
-    $alert = $alerts | Where-Object { $_.assetId -eq $asset.id } | Select-Object -First 1
+    $alerts = @()
+    $alert = $null
+    for ($i = 0; $i -lt 40; $i++) {
+        $alerts = Invoke-RestMethod -Method Get -Uri "$gateway/api/v1/alerts?status=OPEN" -Headers $headers
+        $alert = $alerts | Where-Object { $_.assetId -eq $asset.id } | Select-Object -First 1
+        if ($alert) { break }
+        Start-Sleep -Milliseconds 500
+    }
     if (-not $alert) {
         throw "No OPEN alert was created for asset $($asset.id)."
     }

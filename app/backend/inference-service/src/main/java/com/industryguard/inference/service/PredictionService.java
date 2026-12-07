@@ -9,6 +9,7 @@ import com.industryguard.inference.repository.PredictionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,19 +21,19 @@ public class PredictionService {
 
     private final PredictionRepository predictions;
     private final MlClient mlClient;
-    private final AlertClient alertClient;
+    private final PredictionPublisher predictionPublisher;
     private final ObjectMapper objectMapper;
 
     public PredictionService(PredictionRepository predictions, MlClient mlClient,
-                             AlertClient alertClient, ObjectMapper objectMapper) {
+                             PredictionPublisher predictionPublisher, ObjectMapper objectMapper) {
         this.predictions = predictions;
         this.mlClient = mlClient;
-        this.alertClient = alertClient;
+        this.predictionPublisher = predictionPublisher;
         this.objectMapper = objectMapper;
     }
 
     @Transactional
-    public PredictionResponse predict(UUID assetId, List<Double> window, String authorization) {
+    public PredictionResponse predict(UUID assetId, List<Double> window) {
         UUID tenantId = TenantContext.require();
         MlClient.MlResult result = mlClient.predict(window);
         double confidence = result.scores().stream().mapToDouble(Double::doubleValue).max().orElse(0);
@@ -44,8 +45,8 @@ public class PredictionService {
         }
         Prediction prediction = predictions.save(new Prediction(UUID.randomUUID(), tenantId,
                 assetId, "CLASS_" + result.cls(), confidence, scoresJson, "industryguard-cnn"));
-        alertClient.evaluate(assetId, prediction.getId(), prediction.getLabel(),
-                prediction.getConfidence(), authorization);
+        predictionPublisher.publish(new PredictionEvent(tenantId, assetId, prediction.getId(),
+                prediction.getLabel(), prediction.getConfidence(), Instant.now()));
         return PredictionResponse.from(prediction, result.scores());
     }
 

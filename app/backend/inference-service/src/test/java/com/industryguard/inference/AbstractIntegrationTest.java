@@ -1,8 +1,10 @@
 package com.industryguard.inference;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import com.industryguard.inference.service.PredictionPublisher;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -24,6 +26,9 @@ abstract class AbstractIntegrationTest {
 
     static final WireMockServer ML = new WireMockServer(options().dynamicPort());
 
+    @MockBean
+    protected PredictionPublisher predictionPublisher;
+
     @Container
     @ServiceConnection
     static final PostgreSQLContainer<?> POSTGRES =
@@ -36,6 +41,5 @@ abstract class AbstractIntegrationTest {
         }
         registry.add("industryguard.security.secret", () -> JWT_SECRET);
         registry.add("industryguard.ml.base-url", ML::baseUrl);
-        registry.add("industryguard.services.alert-url", ML::baseUrl);
     }
 }

@@ -4,11 +4,9 @@ import com.industryguard.inference.api.dto.PredictRequest;
 import com.industryguard.inference.api.dto.PredictionResponse;
 import com.industryguard.inference.service.PredictionService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,9 +28,8 @@ public class PredictionController {
     }
 
     @PostMapping
-    public PredictionResponse predict(@Valid @RequestBody PredictRequest request,
-                                      @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
-        return predictionService.predict(request.assetId(), request.window(), authorization);
+    public PredictionResponse predict(@Valid @RequestBody PredictRequest request) {
+        return predictionService.predict(request.assetId(), request.window());
     }
 
     @GetMapping

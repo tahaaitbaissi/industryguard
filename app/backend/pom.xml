@@ -26,6 +26,7 @@
         <module>alert-service</module>
         <module>maintenance-service</module>
         <module>notification-service</module>
+        <module>reporting-service</module>
         <module>gateway</module>
     </modules>
 

@@ -19,6 +19,32 @@ services:
       timeout: 3s
       retries: 12
 
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: industryguard-kafka
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
   identity:
     profiles: ["app"]
     build:
@@ -115,7 +141,7 @@ services:
       POSTGRES_PASSWORD: industryguard
       INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
       INDUSTRYGUARD_ML_URL: http://host.docker.internal:8123
-      ALERT_URL: http://alert:9085
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -129,6 +155,8 @@ services:
       postgres:
         condition: service_healthy
       alert:
+        condition: service_healthy
+      kafka:
         condition: service_healthy
 
   alert:
@@ -145,6 +173,7 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
       - "9085:9085"
     healthcheck:
@@ -154,6 +183,8 @@ services:
       retries: 24
     depends_on:
       postgres:
+        condition: service_healthy
+      kafka:
         condition: service_healthy
 
   maintenance:
@@ -209,6 +240,35 @@ services:
       postgres:
         condition: service_healthy
 
+  reporting:
+    profiles: ["app"]
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: reporting-service/target/reporting-service-1.0.0-SNAPSHOT.jar
+    container_name: industryguard-reporting
+    environment:
+      REPORTING_PORT: 9088
+      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      ALERT_URL: http://alert:9085
+      INGESTION_URL: http://ingestion:9083
+      ASSET_URL: http://asset:9082
+    ports:
+      - "9088:9088"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9088/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    depends_on:
+      alert:
+        condition: service_healthy
+      ingestion:
+        condition: service_healthy
+      asset:
+        condition: service_healthy
+
   gateway:
     profiles: ["app"]
     build:
@@ -226,6 +286,7 @@ services:
       ALERT_URL: http://alert:9085
       MAINTENANCE_URL: http://maintenance:9086
       NOTIFICATION_URL: http://notification:9087
+      REPORTING_URL: http://reporting:9088
     ports:
       - "9080:9080"
     healthcheck:
@@ -247,6 +308,8 @@ services:
       maintenance:
         condition: service_healthy
       notification:
+        condition: service_healthy
+      reporting:
         condition: service_healthy
 
   prometheus:

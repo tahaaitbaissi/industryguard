@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: inference-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
   datasource:
     url: ${INFERENCE_DB_URL:jdbc:postgresql://localhost:5433/inferencedb}
     username: ${POSTGRES_USER:industryguard}
@@ -30,5 +34,3 @@ industryguard:
     access-ttl: 15m
   ml:
     base-url: ${INDUSTRYGUARD_ML_URL:http://localhost:8123}
-  services:
-    alert-url: ${ALERT_URL:http://localhost:9085}

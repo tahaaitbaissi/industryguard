@@ -62,8 +62,7 @@ public class AlertService {
      * asset. That is the deduplication rule.</p>
      */
     @Transactional
-    public EvaluationResponse evaluate(EvaluateRequest request) {
-        UUID tenantId = TenantContext.require();
+    public EvaluationResponse evaluateForTenant(UUID tenantId, EvaluateRequest request) {
         List<AlertRule> activeRules =
                 rules.findByTenantIdAndAssetIdAndActiveTrue(tenantId, request.assetId());
         UUID createdAlertId = null;

@@ -1,0 +1,24 @@
+server:
+  port: ${REPORTING_PORT:9088}
+
+spring:
+  application:
+    name: reporting-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+industryguard:
+  security:
+    secret: ${INDUSTRYGUARD_JWT_SECRET:dev-only-secret-0123456789abcdef0123456789abcdef}
+    access-ttl: 15m
+  services:
+    alert-url: ${ALERT_URL:http://localhost:9085}
+    ingestion-url: ${INGESTION_URL:http://localhost:9083}
+    asset-url: ${ASSET_URL:http://localhost:9082}
