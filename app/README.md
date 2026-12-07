@@ -23,6 +23,7 @@ The application area contains the running platform and its delivery material:
 | ingestion | 9083 | Measurement intake and inference forwarding |
 | inference | 9084 | Python model bridge and prediction storage |
 | alert | 9085 | Rules, deduplication, alert lifecycle |
+| maintenance | 9086 | Work orders from alerts |
 
 ## Commands
 

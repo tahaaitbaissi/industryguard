@@ -4,9 +4,11 @@ CREATE DATABASE assetdb;
 CREATE DATABASE ingestiondb;
 CREATE DATABASE inferencedb;
 CREATE DATABASE alertdb;
+CREATE DATABASE maintenancedb;
 
 GRANT ALL PRIVILEGES ON DATABASE identitydb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE assetdb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE ingestiondb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE inferencedb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE alertdb TO industryguard;
+GRANT ALL PRIVILEGES ON DATABASE maintenancedb TO industryguard;

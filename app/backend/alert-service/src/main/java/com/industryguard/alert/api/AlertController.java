@@ -52,6 +52,11 @@ public class AlertController {
         return alertService.listAlerts(status);
     }
 
+    @GetMapping("/alerts/{id}")
+    public AlertResponse getAlert(@PathVariable UUID id) {
+        return alertService.get(id);
+    }
+
     @PostMapping("/alerts/{id}/ack")
     public AlertResponse acknowledge(@PathVariable UUID id) {
         return alertService.acknowledge(id);

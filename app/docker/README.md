@@ -5,7 +5,7 @@ One compose file with three profiles:
 | Profile | What it starts |
 |---|---|
 | default | PostgreSQL 16 on host port **5433**, with one database per service |
-| `app` | PostgreSQL plus the six Spring Boot services (built from `../backend`) |
+| `app` | PostgreSQL plus the seven Spring Boot services (built from `../backend`) |
 | `observability` | Prometheus on **9091** and Grafana on **3001** |
 
 ## Database

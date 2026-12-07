@@ -107,6 +107,13 @@ public class AlertService {
         return rows.stream().map(AlertResponse::from).toList();
     }
 
+    @Transactional(readOnly = true)
+    public AlertResponse get(UUID alertId) {
+        return alerts.findByIdAndTenantId(alertId, TenantContext.require())
+                .map(AlertResponse::from)
+                .orElseThrow(() -> new NoSuchElementException("Alert not found"));
+    }
+
     @Transactional
     public AlertResponse acknowledge(UUID alertId) {
         Alert alert = alerts.findByIdAndTenantId(alertId, TenantContext.require())

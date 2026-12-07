@@ -195,7 +195,7 @@
     "depends_on": [
       "TASK-P09"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-P14",
@@ -241,6 +241,23 @@
     ],
     "depends_on": [
       "TASK-P06",
+      "TASK-P09"
+    ],
+    "passes": false
+  },
+  {
+    "id": "TASK-P17",
+    "phase": "reporting",
+    "title": "Reporting service",
+    "description": "Read-only reporting service aggregating open alerts, measurements and assets for the caller's tenant through the gateway.",
+    "acceptance": [
+      "GET /api/v1/reports/summary returns alert, measurement and asset counts",
+      "The caller's token is forwarded to downstream services",
+      "WireMock tests cover the aggregation and a downstream failure"
+    ],
+    "depends_on": [
+      "TASK-P06",
+      "TASK-P08",
       "TASK-P09"
     ],
     "passes": false

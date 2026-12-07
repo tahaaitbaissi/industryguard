@@ -156,6 +156,34 @@ services:
       postgres:
         condition: service_healthy
 
+  maintenance:
+    profiles: ["app"]
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: maintenance-service/target/maintenance-service-1.0.0-SNAPSHOT.jar
+    container_name: industryguard-maintenance
+    environment:
+      MAINTENANCE_PORT: 9086
+      MAINTENANCE_DB_URL: jdbc:postgresql://postgres:5432/maintenancedb
+      POSTGRES_USER: industryguard
+      POSTGRES_PASSWORD: industryguard
+      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      ALERT_URL: http://alert:9085
+    ports:
+      - "9086:9086"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9086/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    depends_on:
+      postgres:
+        condition: service_healthy
+      alert:
+        condition: service_healthy
+
   gateway:
     profiles: ["app"]
     build:
@@ -171,6 +199,7 @@ services:
       INGESTION_URL: http://ingestion:9083
       INFERENCE_URL: http://inference:9084
       ALERT_URL: http://alert:9085
+      MAINTENANCE_URL: http://maintenance:9086
     ports:
       - "9080:9080"
     healthcheck:
@@ -188,6 +217,8 @@ services:
       inference:
         condition: service_healthy
       alert:
+        condition: service_healthy
+      maintenance:
         condition: service_healthy
 
   prometheus:
