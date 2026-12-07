@@ -139,6 +139,21 @@ configure the rule.
 Unit tests cover the JWT; integration tests use PostgreSQL 16 Testcontainers and, for the
 inference bridge, WireMock.
 
+## Observability
+
+Every service exposes `/actuator/prometheus` with the common tag
+`application=<service-name>`. The local stack adds Prometheus and Grafana:
+
+```bash
+docker compose -f docker/platform/docker-compose.yml --profile observability up -d
+```
+
+- Prometheus: <http://localhost:9091>
+- Grafana: <http://localhost:3001> (`admin` / `admin`)
+
+The scrape configuration lives in `docker/platform/observability/prometheus.yml` and
+targets the six services on the host.
+
 ## Rules and conventions
 
 See [`../`](../). In short: controller → service → repository, DTOs are

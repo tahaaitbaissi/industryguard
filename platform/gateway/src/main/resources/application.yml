@@ -41,7 +41,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
+        include: health,info,gateway,prometheus
   endpoint:
     gateway:
       enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}

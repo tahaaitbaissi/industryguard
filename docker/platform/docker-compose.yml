@@ -17,5 +17,28 @@ services:
       timeout: 3s
       retries: 12
 
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: industryguard-prometheus
+    profiles: ["observability"]
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: industryguard-grafana
+    profiles: ["observability"]
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    depends_on:
+      - prometheus
+
 volumes:
   industryguard-pgdata:

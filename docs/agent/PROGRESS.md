@@ -6,6 +6,44 @@
 
 ---
 
+## 2026-12-07 — P11 observability
+
+### Done
+
+- Added `micrometer-registry-prometheus` to `common` (identity, asset, ingestion,
+  inference, alert) and to the gateway.
+- Every service exposes `/actuator/prometheus`; metrics carry
+  `application=<spring.application.name>`.
+- Added a `observability` compose profile with Prometheus (9091) and Grafana (3001) and a
+  scrape configuration for the six services on the host.
+- The smoke script now asserts `jvm_memory_used_bytes` is present before running the
+  business flow.
+
+### Verified
+
+- `docker compose --profile observability config --quiet` — valid.
+- `./mvnw verify` — BUILD SUCCESS, **27 tests, 0 failures** across eight modules.
+- `SMOKE PASSED`, including `metrics: jvm_memory_used_bytes present`.
+
+### Decisions
+
+- Host ports 9091/3001 avoid collisions with the other local stack.
+- Prometheus scrapes `host.docker.internal`; `extra_hosts: host-gateway` keeps the same
+  file usable on Linux.
+- Grafana starts with local admin/admin credentials and no persisted volume; it is a
+  development convenience, not a production setup.
+
+### Next
+
+- TASK-P12 CI and container images.
+
+### Gotchas
+
+- The observability profile scrapes the services only while they run on the host; the
+  containerised app profile is a separate stack.
+
+---
+
 ## 2026-12-07 — P10 end-to-end demo
 
 ### Done

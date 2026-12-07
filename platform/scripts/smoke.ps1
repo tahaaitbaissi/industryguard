@@ -105,6 +105,14 @@ if ($up -ne $ports.Count) {
     throw "Only $up/$($ports.Count) services became healthy. See platform/runlogs."
 }
 
+Write-Host "== Metrics =="
+$metrics = Invoke-WebRequest -Uri "http://127.0.0.1:$gatewayPort/actuator/prometheus" `
+    -TimeoutSec 5 -UseBasicParsing
+if ($metrics.Content -notmatch "jvm_memory_used_bytes") {
+    throw "Prometheus metrics are missing from the gateway."
+}
+Write-Host "metrics: jvm_memory_used_bytes present"
+
 $mlListening = Get-NetTCPConnection -State Listen -LocalPort 8123 -ErrorAction SilentlyContinue
 if (-not $mlListening) {
     Write-Host "== Starting the deterministic model stub on 8123 =="

@@ -164,7 +164,7 @@
     "depends_on": [
       "TASK-P06"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-P12",
