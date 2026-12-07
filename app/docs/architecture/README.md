@@ -22,7 +22,7 @@ Les PDF `sprint1/sprint1.pdf` et `sprint2/sprint2.pdf` sont les fichiers compil�
 ## Structure
 
 ```
-liv1-2/
+app/docs/architecture/
 ├── design/                     # source unique de vérité
 │   ├── model_services.py       # 10 services, entités, API, événements, ADR
 │   ├── model_processes.py      # BPMN, cas d'utilisation détaillés

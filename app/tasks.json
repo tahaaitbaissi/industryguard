@@ -3,9 +3,9 @@
     "id": "TASK-P01",
     "phase": "foundation",
     "title": "Scaffold the platform Maven reactor",
-    "description": "Create platform/pom.xml (Spring Boot 3.3.13, Java 21), the Maven wrapper, the shared common module, and the module list for gateway, identity, asset and inference.",
+    "description": "Create app/backend/pom.xml (Spring Boot 3.3.13, Java 21), the Maven wrapper, the shared common module, and the module list for gateway, identity, asset and inference.",
     "acceptance": [
-      "./mvnw -f platform/pom.xml -q -DskipTests package succeeds",
+      "cd app/backend && ./mvnw -q -DskipTests package succeeds",
       "Modules resolve and the reactor builds"
     ],
     "depends_on": [],
@@ -93,7 +93,7 @@
     "id": "TASK-P07",
     "phase": "infra",
     "title": "PostgreSQL compose and service databases",
-    "description": "docker/platform/docker-compose.yml with PostgreSQL 16 and an init script creating identitydb, assetdb and inferencedb.",
+    "description": "app/docker/docker-compose.yml with PostgreSQL 16 and an init script creating identitydb, assetdb and inferencedb.",
     "acceptance": [
       "docker compose config --quiet succeeds",
       "The three databases are created on first start"
@@ -172,7 +172,7 @@
     "title": "CI pipeline and container images",
     "description": "Add a GitHub Actions workflow that runs the Maven verify on Java 21, a generic runtime Dockerfile, and a compose application profile that runs the services together.",
     "acceptance": [
-      ".github/workflows/platform.yml runs ./mvnw verify in platform/",
+      ".github/workflows/backend.yml runs ./mvnw verify in app/backend/",
       "A service image builds from the generic Dockerfile",
       "The application compose profile starts the services against PostgreSQL"
     ],
@@ -224,6 +224,23 @@
     ],
     "depends_on": [
       "TASK-P08",
+      "TASK-P09"
+    ],
+    "passes": false
+  },
+  {
+    "id": "TASK-P16",
+    "phase": "frontend",
+    "title": "Operator console (React + Vite)",
+    "description": "Build the frontend in app/frontend: login, tenant-scoped sites/assets/sensors, measurements and alert acknowledgement against the gateway.",
+    "acceptance": [
+      "Login stores the JWT and calls /api/v1/auth/me",
+      "Sites, assets and alerts are listed from the gateway",
+      "An OPEN alert can be acknowledged from the UI",
+      "npm run build succeeds"
+    ],
+    "depends_on": [
+      "TASK-P06",
       "TASK-P09"
     ],
     "passes": false

@@ -21,13 +21,13 @@ FordA_TEST.tsv
 *.joblib
 
 # Java build output and runtime logs
-platform/**/target/
-platform/runlogs/
-platform/*.log
+app/backend/**/target/
+app/backend/runlogs/
+app/backend/*.log
 
 # Vendored documentation tooling (BPMN/UML renderers)
-liv1-2/tools/bpmn/node_modules/
-liv1-2/tools/*.jar
+app/docs/architecture/tools/bpmn/node_modules/
+app/docs/architecture/tools/*.jar
 *.bare
 
 # Logs, environment and editor files

@@ -1,14 +1,14 @@
-name: platform
+name: backend
 
 on:
   push:
     paths:
-      - "platform/**"
-      - ".github/workflows/platform.yml"
+      - "app/backend/**"
+      - ".github/workflows/backend.yml"
   pull_request:
     paths:
-      - "platform/**"
-      - ".github/workflows/platform.yml"
+      - "app/backend/**"
+      - ".github/workflows/backend.yml"
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: platform
+        working-directory: app/backend
     steps:
       - uses: actions/checkout@v4
 

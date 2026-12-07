@@ -3,11 +3,11 @@
 - **Status:** Accepted
 - **Date:** 2026-12-07
 - **Owner:** Platform
-- **Related:** `liv1-2/sprint1/IndustryGuard_Sprint1_Architecture_Microservices.pdf`
+- **Related:** `app/docs/architecture/sprint1/IndustryGuard_Sprint1_Architecture_Microservices.pdf`
 
 ## Context
 
-The architecture dossier (`liv1-2/`) specifies ten Spring Boot 4.2 services, Kafka,
+The architecture dossier (`app/docs/architecture/`) specifies ten Spring Boot 4.2 services, Kafka,
 Keycloak, Eureka/Config and TimescaleDB. The delivery window is short and the reference
 project for engineering style (ReguFlow) runs Spring Boot 3.3.13 / Java 21 with a proven
 local toolchain. The ML model already exists as a FastAPI service in `ig4/service.py`.
@@ -17,11 +17,11 @@ and multiply the failure surface.
 
 ## Decision
 
-Build the platform incrementally in `platform/`, starting with the core loop:
+Build the platform incrementally in `app/backend/`, starting with the core loop:
 
 - Spring Boot **3.3.13** and Java 21, matching the proven reference setup.
 - **JJWT identity service** instead of Keycloak for the first milestone; Keycloak remains
-  the production target from `liv1-2`.
+  the production target from `app/docs/architecture`.
 - Four deployables first: gateway, identity, asset, inference.
 - The inference service calls the **Python FastAPI model** over HTTP; no model is loaded
   in the JVM.

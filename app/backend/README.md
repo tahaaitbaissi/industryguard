@@ -1,8 +1,9 @@
-# IndustryGuard platform (Java microservices)
+# IndustryGuard backend (Java microservices)
 
 This folder is the Java 21 / Spring Boot side of IndustryGuard. It implements the
-microservice architecture described in [`../liv1-2`](../liv1-2) for the parts that are
-needed first, and it bridges to the existing Python model in `../ig4`.
+microservice architecture described in [`../docs/architecture`](../docs/architecture) for
+the parts that are needed first, and it bridges to the Python model in
+[`../../ml/ig4`](../../ml/ig4).
 
 ## Modules
 
@@ -16,29 +17,30 @@ needed first, and it bridges to the existing Python model in `../ig4`.
 | `alert-service` | 9085 | Rules over predictions, alert lifecycle |
 | `common` | — | Shared JWT filter, tenant context, error body |
 
-The remaining services from `liv1-2` (ingestion, feature, alert, maintenance, notification,
-reporting, model registry) and Kafka are later milestones; see `tasks.json`.
+The remaining services from the architecture dossier (feature, maintenance, notification,
+reporting, model registry) and Kafka are later milestones; see `../tasks.json`.
 
 ## Prerequisites
 
 - Java 21 and the bundled Maven wrapper (`./mvnw`).
 - Docker Desktop for PostgreSQL and Testcontainers.
-- The Python environment at the repository root (`.venv`) with FastAPI and the model.
+- The Python environment in `../../ml/.venv` with FastAPI and the model.
 
 ## 1. Start PostgreSQL
 
 ```bash
-docker compose -f ../docker/platform/docker-compose.yml up -d
+docker compose -f ../docker/docker-compose.yml up -d
 ```
 
-The init script creates `identitydb`, `assetdb` and `inferencedb` on first start. The
-compose file publishes PostgreSQL on **5433** by default so it does not collide with other
-local stacks; override with `INDUSTRYGUARD_PG_PORT` if needed.
+The init script creates `identitydb`, `assetdb`, `ingestiondb`, `inferencedb` and
+`alertdb` on first start. The compose file publishes PostgreSQL on **5433** by default so
+it does not collide with other local stacks; override with `INDUSTRYGUARD_PG_PORT` if
+needed.
 
 ## 2. Start the Python model (optional for identity/asset)
 
 ```bash
-cd ..
+cd ../../ml
 .venv/Scripts/python -m uvicorn ig4.service:app --port 8123
 ```
 
@@ -118,17 +120,17 @@ curl -s -X POST http://localhost:9080/api/v1/predictions \
 ## End-to-end demo
 
 ```powershell
-powershell -File scripts/smoke.ps1          # from platform/
+powershell -File scripts/smoke.ps1          # from app/backend/
 # or from the repository root, stopping what the script started:
-powershell -File platform/scripts/smoke.ps1 -StopAfter
+powershell -File app/backend/scripts/smoke.ps1 -StopAfter
 ```
 
 The script brings up PostgreSQL and any missing service, starts
-`platform/scripts/stub_ml.py` if port 8123 is free, then runs the whole loop through the
-gateway: login → site → asset → sensor → measurement → rule → alert → acknowledgement.
-The stub is a deterministic stand-in for the trained model, not a result. If a real ML
-service is already listening on 8123, the script uses it and reads the returned label to
-configure the rule.
+`scripts/stub_ml.py` if port 8123 is free, then runs the whole loop through the gateway:
+login → site → asset → sensor → measurement → rule → alert → acknowledgement. The stub is
+a deterministic stand-in for the trained model, not a result. If a real ML service is
+already listening on 8123, the script uses it and reads the returned label to configure the
+rule.
 
 ## Tests
 
@@ -141,21 +143,21 @@ inference bridge, WireMock.
 
 ## CI and container images
 
-- `.github/workflows/platform.yml` runs `./mvnw -B verify` on Java 21 for every change
-  under `platform/`.
-- `platform/Dockerfile` is a generic runtime image; the JAR is selected with the
-  `JAR_FILE` build argument.
+- `.github/workflows/backend.yml` runs `./mvnw -B verify` on Java 21 for every change under
+  `app/backend/`.
+- `Dockerfile` is a generic runtime image; the JAR is selected with the `JAR_FILE` build
+  argument.
 - The `app` compose profile builds and runs PostgreSQL plus the six services:
 
 ```bash
 ./mvnw -DskipTests package
-docker compose -f docker/platform/docker-compose.yml --profile app up -d --build
+docker compose -f ../docker/docker-compose.yml --profile app up -d --build
 ```
 
-The gateway is on <http://localhost:9080>. The inference container reaches a model stub
-or the real service through `host.docker.internal:8123`. If the PostgreSQL volume predates
-a service database, either create it or reset the demo volume with
-`docker compose -f docker/platform/docker-compose.yml down -v`.
+The gateway is on <http://localhost:9080>. The inference container reaches a model stub or
+the real service through `host.docker.internal:8123`. If the PostgreSQL volume predates a
+service database, either create it or reset the demo volume with
+`docker compose -f ../docker/docker-compose.yml down -v`.
 
 ## Observability
 
@@ -163,14 +165,14 @@ Every service exposes `/actuator/prometheus` with the common tag
 `application=<service-name>`. The local stack adds Prometheus and Grafana:
 
 ```bash
-docker compose -f docker/platform/docker-compose.yml --profile observability up -d
+docker compose -f ../docker/docker-compose.yml --profile observability up -d
 ```
 
 - Prometheus: <http://localhost:9091>
 - Grafana: <http://localhost:3001> (`admin` / `admin`)
 
-The scrape configuration lives in `docker/platform/observability/prometheus.yml` and
-targets the six services on the host.
+The scrape configuration lives in `../docker/observability/prometheus.yml` and targets the
+six services on the host.
 
 ## Rules and conventions
 

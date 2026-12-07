@@ -1,3 +1,5 @@
+name: industryguard
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -20,7 +22,7 @@ services:
   identity:
     profiles: ["app"]
     build:
-      context: ../../platform
+      context: ../backend
       dockerfile: Dockerfile
       args:
         JAR_FILE: identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
@@ -45,7 +47,7 @@ services:
   asset:
     profiles: ["app"]
     build:
-      context: ../../platform
+      context: ../backend
       dockerfile: Dockerfile
       args:
         JAR_FILE: asset-service/target/asset-service-1.0.0-SNAPSHOT.jar
@@ -70,7 +72,7 @@ services:
   ingestion:
     profiles: ["app"]
     build:
-      context: ../../platform
+      context: ../backend
       dockerfile: Dockerfile
       args:
         JAR_FILE: ingestion-service/target/ingestion-service-1.0.0-SNAPSHOT.jar
@@ -101,7 +103,7 @@ services:
   inference:
     profiles: ["app"]
     build:
-      context: ../../platform
+      context: ../backend
       dockerfile: Dockerfile
       args:
         JAR_FILE: inference-service/target/inference-service-1.0.0-SNAPSHOT.jar
@@ -132,7 +134,7 @@ services:
   alert:
     profiles: ["app"]
     build:
-      context: ../../platform
+      context: ../backend
       dockerfile: Dockerfile
       args:
         JAR_FILE: alert-service/target/alert-service-1.0.0-SNAPSHOT.jar
@@ -157,7 +159,7 @@ services:
   gateway:
     profiles: ["app"]
     build:
-      context: ../../platform
+      context: ../backend
       dockerfile: Dockerfile
       args:
         JAR_FILE: gateway/target/gateway-1.0.0-SNAPSHOT.jar

@@ -6,8 +6,8 @@
 #   login -> site -> asset -> sensor -> measurement -> prediction -> rule -> alert -> ack
 #
 # Usage:
-#   powershell -File platform/scripts/smoke.ps1
-#   powershell -File platform/scripts/smoke.ps1 -StopAfter
+#   powershell -File app/backend/scripts/smoke.ps1
+#   powershell -File app/backend/scripts/smoke.ps1 -StopAfter
 
 [CmdletBinding()]
 param(
@@ -17,8 +17,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $platform = Split-Path -Parent $PSScriptRoot
-$root = Split-Path -Parent $platform
-$compose = Join-Path $platform "..\docker\platform\docker-compose.yml"
+$app = Split-Path -Parent $platform
+$repo = Split-Path -Parent $app
+$compose = Join-Path $platform "..\docker\docker-compose.yml"
 $logs = Join-Path $platform "runlogs"
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 
@@ -55,7 +56,7 @@ function Ensure-Service {
         return
     }
     if (-not (Test-Path $Jar)) {
-        throw "Missing $Jar. Run: ./mvnw -DskipTests package (from platform/)"
+        throw "Missing $Jar. Run: ./mvnw -DskipTests package (from app/backend/)"
     }
     $process = Start-Process -FilePath "java" `
         -ArgumentList @("-jar", "`"$Jar`"") `
@@ -68,10 +69,14 @@ function Ensure-Service {
 
 Write-Host "== PostgreSQL =="
 docker compose -f $compose up -d | Out-Null
-for ($i = 0; $i -lt 30; $i++) {
-    docker exec industryguard-postgres pg_isready -U industryguard -d postgres 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) { break }
+$health = ""
+for ($i = 0; $i -lt 60; $i++) {
+    $health = docker inspect --format "{{.State.Health.Status}}" industryguard-postgres 2>$null
+    if ($health -eq "healthy") { break }
     Start-Sleep -Seconds 1
+}
+if ($health -ne "healthy") {
+    throw "PostgreSQL did not become healthy (status: $health)."
 }
 foreach ($database in "identitydb", "assetdb", "ingestiondb", "inferencedb", "alertdb") {
     Ensure-Database $database
@@ -102,7 +107,7 @@ while ((Get-Date) -lt $deadline) {
     Start-Sleep -Milliseconds 1500
 }
 if ($up -ne $ports.Count) {
-    throw "Only $up/$($ports.Count) services became healthy. See platform/runlogs."
+    throw "Only $up/$($ports.Count) services became healthy. See app/backend/runlogs."
 }
 
 Write-Host "== Metrics =="
@@ -116,7 +121,7 @@ Write-Host "metrics: jvm_memory_used_bytes present"
 $mlListening = Get-NetTCPConnection -State Listen -LocalPort 8123 -ErrorAction SilentlyContinue
 if (-not $mlListening) {
     Write-Host "== Starting the deterministic model stub on 8123 =="
-    $python = Join-Path $root ".venv\Scripts\python.exe"
+    $python = Join-Path $repo "ml\.venv\Scripts\python.exe"
     if (-not (Test-Path $python)) {
         throw "Missing $python; create the Python environment first."
     }
