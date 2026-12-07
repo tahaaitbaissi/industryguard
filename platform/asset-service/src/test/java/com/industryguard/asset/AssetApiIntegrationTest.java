@@ -91,6 +91,41 @@ class AssetApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void returnsSensorByIdAndHidesItFromOtherTenants() throws Exception {
+        String tokenA = tokenFor(UUID.randomUUID());
+        JsonNode site = postSite(tokenA, "Fes plant");
+        String assetBody = mockMvc.perform(post("/api/v1/assets")
+                        .header("Authorization", tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"siteId":"%s","code":"MTR-01","name":"Motor",
+                                 "category":"motor","criticality":"MEDIUM"}
+                                """.formatted(site.get("id").asText())))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode asset = objectMapper.readTree(assetBody);
+        String sensorBody = mockMvc.perform(post("/api/v1/sensors")
+                        .header("Authorization", tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"assetId":"%s","code":"CUR-01","kind":"current",
+                                 "unit":"A","samplingRateHz":1000}
+                                """.formatted(asset.get("id").asText())))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode sensor = objectMapper.readTree(sensorBody);
+
+        mockMvc.perform(get("/api/v1/sensors/" + sensor.get("id").asText())
+                        .header("Authorization", tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.assetId").value(asset.get("id").asText()));
+
+        mockMvc.perform(get("/api/v1/sensors/" + sensor.get("id").asText())
+                        .header("Authorization", tokenFor(UUID.randomUUID())))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void refusesAnonymousAccess() throws Exception {
         mockMvc.perform(get("/api/v1/assets"))
                 .andExpect(status().isUnauthorized());

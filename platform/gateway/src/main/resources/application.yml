@@ -17,6 +17,10 @@ spring:
           uri: ${ASSET_URL:http://localhost:9082}
           predicates:
             - Path=/api/v1/sites/**,/api/v1/assets/**,/api/v1/sensors/**
+        - id: ingestion
+          uri: ${INGESTION_URL:http://localhost:9083}
+          predicates:
+            - Path=/api/v1/measurements/**
         - id: inference
           uri: ${INFERENCE_URL:http://localhost:9084}
           predicates:

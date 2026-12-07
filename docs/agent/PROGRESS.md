@@ -6,6 +6,46 @@
 
 ---
 
+## 2026-12-07 — P08 ingestion service
+
+### Done
+
+- New `ingestion-service` (port 9083, database `ingestiondb`): `POST /api/v1/measurements`
+  validates the sensor through the asset service, stores the window with a SHA-256
+  checksum, and forwards it to inference.
+- Idempotency key `(tenant, sensor, capturedAt, checksum)`; a replay returns the existing
+  measurement with `duplicate=true`.
+- Inference failures are non-fatal: the measurement is stored as `PENDING_INFERENCE`.
+- Asset service gained `GET /api/v1/sensors/{id}` (tenant-scoped) for validation.
+- Gateway route `/api/v1/measurements/**`; compose creates `ingestiondb`; README updated.
+
+### Verified
+
+- `./mvnw verify` — BUILD SUCCESS, **22 tests, 0 failures** (common 3, identity 6,
+  asset 5, ingestion 5, inference 3; gateway builds).
+- Ingestion tests use PostgreSQL Testcontainers and WireMock for both downstream calls.
+- Duplicate replay calls inference exactly once.
+
+### Decisions
+
+- Validation forwards the caller's bearer token instead of re-implementing tenant logic.
+- The window is stored as JSON text; JSONB is deferred until querying inside windows is
+  needed.
+- External calls stay synchronous inside the request for this milestone; Kafka replaces
+  them in TASK-P15.
+
+### Next
+
+- TASK-P09 alert service.
+
+### Gotchas
+
+- `Window` length is not fixed by the Java service; the Python model owns its expected
+  input size.
+- WireMock's static `verify` targets port 8080; tests must call `server.verify(...)`.
+
+---
+
 ## 2026-12-07 — Platform foundation green
 
 ### Done

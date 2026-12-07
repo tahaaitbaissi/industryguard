@@ -11,6 +11,7 @@ needed first, and it bridges to the existing Python model in `../ig4`.
 | `gateway` | 9080 | Spring Cloud Gateway, single public entry point, CORS |
 | `identity-service` | 9081 | Tenants, users, login, JWT issuance (BCrypt) |
 | `asset-service` | 9082 | Sites, machines and sensors |
+| `ingestion-service` | 9083 | Measurement intake, sensor validation, inference forwarding |
 | `inference-service` | 9084 | Calls the Python model, stores predictions |
 | `common` | — | Shared JWT filter, tenant context, error body |
 
@@ -49,6 +50,7 @@ rest of the platform keeps working.
 ```bash
 ./mvnw -pl identity-service spring-boot:run
 ./mvnw -pl asset-service spring-boot:run
+./mvnw -pl ingestion-service spring-boot:run
 ./mvnw -pl inference-service spring-boot:run
 ./mvnw -pl gateway spring-boot:run
 ```
@@ -68,9 +70,11 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` | `industryguard` | all services |
 | `IDENTITY_DB_URL` | `jdbc:postgresql://localhost:5433/identitydb` | identity |
 | `ASSET_DB_URL` | `jdbc:postgresql://localhost:5433/assetdb` | asset |
+| `INGESTION_DB_URL` | `jdbc:postgresql://localhost:5433/ingestiondb` | ingestion |
 | `INFERENCE_DB_URL` | `jdbc:postgresql://localhost:5433/inferencedb` | inference |
 | `INDUSTRYGUARD_ML_URL` | `http://localhost:8123` | inference |
 | `INDUSTRYGUARD_SEED_PASSWORD` | `Password123!` | identity seeder |
+| `GATEWAY_PORT` / `IDENTITY_PORT` / `ASSET_PORT` / `INGESTION_PORT` / `INFERENCE_PORT` | `9080` / `9081` / `9082` / `9083` / `9084` | matching service |
 
 ## Demo accounts
 
@@ -93,6 +97,11 @@ curl -s -X POST http://localhost:9080/api/v1/auth/login \
 curl -s -X POST http://localhost:9080/api/v1/sites \
   -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"Casablanca plant","country":"MA"}'
+
+# ingest a measurement (replace SENSOR_ID and TOKEN)
+curl -s -X POST http://localhost:9080/api/v1/measurements \
+  -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
+  -d '{"sensorId":"SENSOR_ID","capturedAt":"2026-12-07T10:00:00Z","window":[0.1,0.2,0.3],"samplingRateHz":12000}'
 
 # predict from a window (replace ASSET_ID and TOKEN)
 curl -s -X POST http://localhost:9080/api/v1/predictions \

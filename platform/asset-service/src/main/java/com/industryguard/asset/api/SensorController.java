@@ -5,12 +5,14 @@ import com.industryguard.asset.api.dto.SensorResponse;
 import com.industryguard.asset.service.AssetService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Sensor endpoints.
@@ -28,6 +30,11 @@ public class SensorController {
     @GetMapping
     public List<SensorResponse> list() {
         return assetService.listSensors();
+    }
+
+    @GetMapping("/{id}")
+    public SensorResponse get(@PathVariable UUID id) {
+        return assetService.getSensor(id);
     }
 
     @PostMapping

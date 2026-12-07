@@ -74,6 +74,13 @@ public class AssetService {
                 .map(SensorResponse::from).toList();
     }
 
+    @Transactional(readOnly = true)
+    public SensorResponse getSensor(UUID sensorId) {
+        return sensors.findByIdAndTenantId(sensorId, TenantContext.require())
+                .map(SensorResponse::from)
+                .orElseThrow(() -> new NoSuchElementException("Sensor not found"));
+    }
+
     @Transactional
     public SensorResponse createSensor(CreateSensorRequest request) {
         UUID tenantId = TenantContext.require();
