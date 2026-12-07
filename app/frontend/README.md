@@ -1,15 +1,113 @@
-# IndustryGuard frontend
+# IndustryGuard operator console
 
-The operator console is the next application milestone; the folder is reserved here so
-the application layout is complete.
+React 18 + TypeScript + Vite frontend for the IndustryGuard platform. It talks only to the
+Spring Cloud Gateway and covers the first console milestone:
 
-Planned scope:
+- email/password sign-in against `POST /api/v1/auth/login`;
+- the signed-in profile from `GET /api/v1/auth/me`;
+- tenant-scoped sites from `GET /api/v1/sites`, plus a small create-site form;
+- assets from `GET /api/v1/assets`;
+- open alerts from `GET /api/v1/alerts?status=OPEN`, with acknowledgement through
+  `POST /api/v1/alerts/{id}/ack` and a list refresh;
+- loading, empty and API error states, and a sign-out action that removes the token.
 
-- React + TypeScript + Vite.
-- Login against `POST /api/v1/auth/login` on the gateway.
-- Tenant-scoped views for sites, assets, sensors, measurements and alerts.
-- Alert acknowledgement from the console.
+There is no UI framework; the styling is plain CSS in `src/styles.css`.
 
-The API contract is already stable in `../backend/README.md`; the gateway is the only
-entry point. Until this milestone starts, use the curl examples in the backend README or
-the end-to-end smoke script.
+## Prerequisites
+
+- Node.js 20.19+ or 22.12+ (the Vite 8 requirement) and npm.
+- The IndustryGuard backend running on the gateway at <http://localhost:9080>. The console
+  needs the gateway, identity, asset and alert services; PostgreSQL must be up for them.
+  See [`../backend/README.md`](../backend/README.md) for the full backend procedure.
+
+## Install and run
+
+```bash
+cd app/frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>.
+
+The dev server is pinned to port **5173** because that is the gateway's default CORS
+origin. If the port is busy, stop the other process rather than letting Vite move to a
+different port.
+
+### Demo login
+
+The identity seeder creates this account when the identity database is empty (tenant
+`demo`, role `ADMIN`):
+
+```text
+Email:    admin@industryguard.ma
+Password: Password123!
+```
+
+`engineer@industryguard.ma` is also seeded with the same password and the `ENGINEER` role.
+The seeder password can be changed on the backend with `INDUSTRYGUARD_SEED_PASSWORD`; in
+that case use the configured value.
+
+## Build and preview
+
+```bash
+npm run build
+npm run preview
+```
+
+`npm run build` type-checks with `tsc --noEmit` and writes the production bundle to
+`dist/`. `npm run preview` serves that bundle at <http://localhost:4173>.
+
+Preview note: the gateway only allows `http://localhost:5173` by default. To call the API
+from the preview origin, start the gateway with `INDUSTRYGUARD_CORS_ORIGINS` including
+`http://localhost:4173` (for example
+`INDUSTRYGUARD_CORS_ORIGINS=http://localhost:5173,http://localhost:4173`). The Vite dev
+server on 5173 works with the gateway defaults.
+
+## Configuration
+
+The API origin defaults to `http://localhost:9080`. Override it at build/dev time with
+`VITE_API_URL`:
+
+```bash
+# .env
+VITE_API_URL=http://localhost:9080
+```
+
+`.env.example` contains the default. Vite only exposes variables prefixed with `VITE_`.
+
+Authentication is a bearer JWT stored in `localStorage` under the key `accessToken`.
+`src/api.ts` is the only module that reads, writes or clears the token, attaches the
+`Authorization` header and translates API errors. A `401` from a stored session clears the
+token and returns the user to the sign-in screen.
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite dev server on <http://localhost:5173>. |
+| `npm run build` | Type-check and produce the production build in `dist/`. |
+| `npm run preview` | Serve the built bundle on <http://localhost:4173>. |
+
+## Layout
+
+```text
+src/
+  api.ts                    gateway calls, token storage, typed API errors
+  App.tsx                   session restore, login/logout, routing between screens
+  types.ts                  API response shapes
+  utils.ts                  formatting helpers
+  hooks/useRemoteList.ts    loading/error/refresh state for list endpoints
+  components/
+    LoginScreen.tsx         sign-in form and demo-account shortcut
+    Dashboard.tsx           shell, summary cards, data loading
+    SitesPanel.tsx          site list and create-site form
+    AssetsPanel.tsx         asset list
+    AlertsPanel.tsx         open alerts and acknowledgement
+    Brand.tsx               wordmark
+    StateViews.tsx          loading, empty and error states
+  styles.css                all application styling
+```
+
+The gateway remains the only entry point: no service port is called directly and there is
+no second copy of the API base URL in the components.

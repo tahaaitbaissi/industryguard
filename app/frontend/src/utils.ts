@@ -54,7 +54,3 @@ export function toneClass(prefix: string, value: string | null | undefined): str
   return `${prefix}-${key || 'unknown'}`;
 }
 
-export function initialsForRole(role: string): string {
-  const first = role.trim().charAt(0);
-  return (first || '?').toUpperCase();
-}

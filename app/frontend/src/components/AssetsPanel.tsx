@@ -44,7 +44,6 @@ export function AssetsPanel({ assets, sites }: AssetsPanelProps) {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Code</th>
                   <th scope="col">Asset</th>
                   <th scope="col">Site</th>
                   <th scope="col">Criticality</th>
@@ -55,11 +54,11 @@ export function AssetsPanel({ assets, sites }: AssetsPanelProps) {
                 {items.map((asset) => (
                   <tr key={asset.id}>
                     <td>
-                      <code className="code-pill">{asset.code}</code>
-                    </td>
-                    <td>
                       <span className="cell-strong">{asset.name}</span>
-                      <span className="cell-sub">{asset.category?.trim() || 'Uncategorised'}</span>
+                      <span className="cell-sub">
+                        <code className="inline-code">{asset.code}</code>{' '}
+                        {asset.category?.trim() || 'Uncategorised'}
+                      </span>
                     </td>
                     <td>
                       {siteNames.get(asset.siteId) ?? (

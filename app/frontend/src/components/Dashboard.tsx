@@ -91,6 +91,9 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
               Sites, equipment and the open alert queue for your tenant, read directly from
               the IndustryGuard gateway.
             </p>
+            <p className="page-user-mobile">
+              Signed in as <strong>{displayName}</strong> · {titleCase(user.role) || user.role}
+            </p>
           </div>
           <button
             type="button"
