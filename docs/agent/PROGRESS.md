@@ -6,6 +6,48 @@
 
 ---
 
+## 2026-12-07 — P12 CI and container images
+
+### Done
+
+- `.github/workflows/platform.yml`: Java 21, Maven cache, `./mvnw -B verify` on pushes and
+  pull requests touching `platform/`.
+- `platform/Dockerfile`: generic `eclipse-temurin:21-jre` runtime image selected with the
+  `JAR_FILE` build argument; `platform/.dockerignore` keeps build contexts small.
+- `app` compose profile: PostgreSQL plus the six services, service DNS names, healthchecks
+  on every service, and `depends_on: service_healthy` ordering through the gateway.
+- README documents the workflow, image build and app profile.
+
+### Verified
+
+- Workflow YAML parses.
+- `docker build -f platform/Dockerfile --build-arg JAR_FILE=identity-service/...` succeeds.
+- `docker compose --profile app config --quiet` succeeds.
+- `docker compose --profile app up -d --build` brings the stack up in health order; the
+  gateway health is UP and `login` + `POST /api/v1/sites` succeed through the containerized
+  gateway.
+
+### Decisions
+
+- One generic Dockerfile with a build argument instead of six near-identical files.
+- Healthchecks use the `curl` already present in the Temurin JRE image and the actuator
+  endpoint, so the gateway only starts after its dependencies are actually ready.
+- The containerized inference service reaches the host model through
+  `host.docker.internal:8123`.
+
+### Next
+
+- TASK-P13 maintenance service, TASK-P14 notification service, TASK-P15 Kafka.
+
+### Gotchas
+
+- JARs must be built before the app profile (`./mvnw -DskipTests package`); the image only
+  copies the packaged JAR.
+- An existing PostgreSQL volume does not re-run the init script; create missing databases
+  or reset the demo volume.
+
+---
+
 ## 2026-12-07 — P11 observability
 
 ### Done

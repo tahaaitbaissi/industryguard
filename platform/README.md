@@ -139,6 +139,24 @@ configure the rule.
 Unit tests cover the JWT; integration tests use PostgreSQL 16 Testcontainers and, for the
 inference bridge, WireMock.
 
+## CI and container images
+
+- `.github/workflows/platform.yml` runs `./mvnw -B verify` on Java 21 for every change
+  under `platform/`.
+- `platform/Dockerfile` is a generic runtime image; the JAR is selected with the
+  `JAR_FILE` build argument.
+- The `app` compose profile builds and runs PostgreSQL plus the six services:
+
+```bash
+./mvnw -DskipTests package
+docker compose -f docker/platform/docker-compose.yml --profile app up -d --build
+```
+
+The gateway is on <http://localhost:9080>. The inference container reaches a model stub
+or the real service through `host.docker.internal:8123`. If the PostgreSQL volume predates
+a service database, either create it or reset the demo volume with
+`docker compose -f docker/platform/docker-compose.yml down -v`.
+
 ## Observability
 
 Every service exposes `/actuator/prometheus` with the common tag

@@ -1,0 +1,8 @@
+**/target/*.original
+**/target/surefire-reports/
+runlogs/
+*.log
+.mvn/
+scripts/
+README.md
+Dockerfile
