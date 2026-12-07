@@ -132,7 +132,7 @@
     "depends_on": [
       "TASK-P05"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-P10",

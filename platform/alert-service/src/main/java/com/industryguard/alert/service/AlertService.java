@@ -1,0 +1,125 @@
+package com.industryguard.alert.service;
+
+import com.industryguard.alert.api.dto.AlertResponse;
+import com.industryguard.alert.api.dto.CreateRuleRequest;
+import com.industryguard.alert.api.dto.EvaluateRequest;
+import com.industryguard.alert.api.dto.EvaluationResponse;
+import com.industryguard.alert.api.dto.RuleResponse;
+import com.industryguard.alert.domain.Alert;
+import com.industryguard.alert.domain.AlertRule;
+import com.industryguard.alert.domain.AlertStatus;
+import com.industryguard.alert.domain.RuleState;
+import com.industryguard.alert.repository.AlertRepository;
+import com.industryguard.alert.repository.AlertRuleRepository;
+import com.industryguard.alert.repository.RuleStateRepository;
+import com.industryguard.common.security.TenantContext;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.UUID;
+
+/**
+ * Rule evaluation and alert lifecycle.
+ */
+@Service
+public class AlertService {
+
+    private final AlertRuleRepository rules;
+    private final AlertRepository alerts;
+    private final RuleStateRepository states;
+
+    public AlertService(AlertRuleRepository rules, AlertRepository alerts,
+                        RuleStateRepository states) {
+        this.rules = rules;
+        this.alerts = alerts;
+        this.states = states;
+    }
+
+    @Transactional
+    public RuleResponse createRule(CreateRuleRequest request) {
+        String anomalyLabel = request.anomalyLabel() == null || request.anomalyLabel().isBlank()
+                ? "CLASS_1" : request.anomalyLabel();
+        AlertRule rule = new AlertRule(UUID.randomUUID(), TenantContext.require(),
+                request.name(), request.assetId(), request.severity(),
+                request.consecutiveThreshold(), anomalyLabel);
+        return RuleResponse.from(rules.save(rule));
+    }
+
+    @Transactional(readOnly = true)
+    public List<RuleResponse> listRules() {
+        return rules.findByTenantIdOrderByCreatedAtDesc(TenantContext.require()).stream()
+                .map(RuleResponse::from)
+                .toList();
+    }
+
+    /**
+     * Applies every active rule of the asset to one prediction.
+     *
+     * <p>An alert is created when the consecutive-anomaly counter reaches the rule
+     * threshold, unless an OPEN or ACKNOWLEDGED alert already exists for the same rule and
+     * asset. That is the deduplication rule.</p>
+     */
+    @Transactional
+    public EvaluationResponse evaluate(EvaluateRequest request) {
+        UUID tenantId = TenantContext.require();
+        List<AlertRule> activeRules =
+                rules.findByTenantIdAndAssetIdAndActiveTrue(tenantId, request.assetId());
+        UUID createdAlertId = null;
+        int highestCount = 0;
+
+        for (AlertRule rule : activeRules) {
+            RuleState state = states
+                    .findByTenantIdAndRuleIdAndAssetId(tenantId, rule.getId(), request.assetId())
+                    .orElseGet(() -> new RuleState(UUID.randomUUID(), tenantId,
+                            rule.getId(), request.assetId()));
+
+            boolean anomaly = rule.getAnomalyLabel().equalsIgnoreCase(request.label());
+            int count = anomaly ? state.getConsecutiveAnomalies() + 1 : 0;
+            state.update(count, request.predictionId());
+            states.save(state);
+            highestCount = Math.max(highestCount, count);
+
+            boolean alreadyOpen = alerts.existsByTenantIdAndRuleIdAndAssetIdAndStatusIn(
+                    tenantId, rule.getId(), request.assetId(),
+                    List.of(AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED));
+            if (count >= rule.getConsecutiveThreshold() && !alreadyOpen) {
+                Alert alert = alerts.save(new Alert(UUID.randomUUID(), tenantId, rule.getId(),
+                        request.assetId(), rule.getSeverity(),
+                        "Rule '" + rule.getName() + "' matched " + count
+                                + " consecutive '" + rule.getAnomalyLabel() + "' predictions",
+                        request.predictionId()));
+                if (createdAlertId == null) {
+                    createdAlertId = alert.getId();
+                }
+            }
+        }
+        return new EvaluationResponse(createdAlertId != null, createdAlertId, highestCount);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AlertResponse> listAlerts(AlertStatus status) {
+        UUID tenantId = TenantContext.require();
+        List<Alert> rows = status == null
+                ? alerts.findByTenantIdOrderByTriggeredAtDesc(tenantId)
+                : alerts.findByTenantIdAndStatusOrderByTriggeredAtDesc(tenantId, status);
+        return rows.stream().map(AlertResponse::from).toList();
+    }
+
+    @Transactional
+    public AlertResponse acknowledge(UUID alertId) {
+        Alert alert = alerts.findByIdAndTenantId(alertId, TenantContext.require())
+                .orElseThrow(() -> new NoSuchElementException("Alert not found"));
+        alert.acknowledge();
+        return AlertResponse.from(alert);
+    }
+
+    @Transactional
+    public AlertResponse close(UUID alertId) {
+        Alert alert = alerts.findByIdAndTenantId(alertId, TenantContext.require())
+                .orElseThrow(() -> new NoSuchElementException("Alert not found"));
+        alert.close();
+        return AlertResponse.from(alert);
+    }
+}

@@ -25,6 +25,10 @@ spring:
           uri: ${INFERENCE_URL:http://localhost:9084}
           predicates:
             - Path=/api/v1/predictions/**
+        - id: alert
+          uri: ${ALERT_URL:http://localhost:9085}
+          predicates:
+            - Path=/api/v1/rules/**,/api/v1/alerts/**
       globalcors:
         cors-configurations:
           '[/**]':

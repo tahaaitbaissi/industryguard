@@ -23,6 +23,7 @@
         <module>asset-service</module>
         <module>ingestion-service</module>
         <module>inference-service</module>
+        <module>alert-service</module>
         <module>gateway</module>
     </modules>
 

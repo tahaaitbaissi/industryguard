@@ -6,6 +6,44 @@
 
 ---
 
+## 2026-12-07 — P09 alert service
+
+### Done
+
+- New `alert-service` (port 9085, database `alertdb`): rules, per-rule/asset
+  consecutive-anomaly state, alert creation, deduplication, `OPEN -> ACKNOWLEDGED ->
+  CLOSED` lifecycle.
+- Endpoints: `POST/GET /api/v1/rules`, `POST /api/v1/alerts/evaluate`,
+  `GET /api/v1/alerts`, `POST /api/v1/alerts/{id}/ack`, `POST /api/v1/alerts/{id}/close`.
+- Inference now posts every stored prediction to the alert engine; a failure is logged and
+  never loses the prediction.
+- Gateway routes `/api/v1/rules/**` and `/api/v1/alerts/**`; compose creates `alertdb`.
+
+### Verified
+
+- `./mvnw -pl alert-service,inference-service -am verify` — BUILD SUCCESS.
+- Alert tests 5/5: threshold, dedup, ACK/CLOSE, counter reset, tenant isolation, 401.
+- Inference tests 3/3, including the alert call assertion through WireMock.
+
+### Decisions
+
+- One OPEN or ACKNOWLEDGED alert per (rule, asset); the counter is not reset when the
+  alert is created, so an open alert absorbs the following anomalies.
+- The alert call is best-effort and synchronous in this milestone; Kafka replaces it in
+  TASK-P15.
+- Closing an alert is allowed from OPEN or ACKNOWLEDGED; re-acknowledging a closed alert
+  returns 409.
+
+### Next
+
+- TASK-P10 end-to-end demo with a stub model.
+
+### Gotchas
+
+- Rule evaluation is per prediction; batching belongs to the Kafka milestone.
+
+---
+
 ## 2026-12-07 — P08 ingestion service
 
 ### Done

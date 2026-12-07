@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.industryguard.inference.config.MlProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -28,7 +29,7 @@ public class MlClient {
     private final RestClient client;
     private final MlProperties properties;
 
-    public MlClient(RestClient mlRestClient, MlProperties properties) {
+    public MlClient(@Qualifier("mlRestClient") RestClient mlRestClient, MlProperties properties) {
         this.client = mlRestClient;
         this.properties = properties;
     }

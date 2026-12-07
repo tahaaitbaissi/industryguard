@@ -20,17 +20,19 @@ public class PredictionService {
 
     private final PredictionRepository predictions;
     private final MlClient mlClient;
+    private final AlertClient alertClient;
     private final ObjectMapper objectMapper;
 
     public PredictionService(PredictionRepository predictions, MlClient mlClient,
-                             ObjectMapper objectMapper) {
+                             AlertClient alertClient, ObjectMapper objectMapper) {
         this.predictions = predictions;
         this.mlClient = mlClient;
+        this.alertClient = alertClient;
         this.objectMapper = objectMapper;
     }
 
     @Transactional
-    public PredictionResponse predict(UUID assetId, List<Double> window) {
+    public PredictionResponse predict(UUID assetId, List<Double> window, String authorization) {
         UUID tenantId = TenantContext.require();
         MlClient.MlResult result = mlClient.predict(window);
         double confidence = result.scores().stream().mapToDouble(Double::doubleValue).max().orElse(0);
@@ -42,6 +44,8 @@ public class PredictionService {
         }
         Prediction prediction = predictions.save(new Prediction(UUID.randomUUID(), tenantId,
                 assetId, "CLASS_" + result.cls(), confidence, scoresJson, "industryguard-cnn"));
+        alertClient.evaluate(assetId, prediction.getId(), prediction.getLabel(),
+                prediction.getConfidence(), authorization);
         return PredictionResponse.from(prediction, result.scores());
     }
 

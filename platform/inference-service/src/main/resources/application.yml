@@ -27,3 +27,5 @@ industryguard:
     access-ttl: 15m
   ml:
     base-url: ${INDUSTRYGUARD_ML_URL:http://localhost:8123}
+  services:
+    alert-url: ${ALERT_URL:http://localhost:9085}

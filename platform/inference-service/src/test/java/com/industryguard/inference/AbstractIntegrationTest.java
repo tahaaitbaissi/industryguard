@@ -36,5 +36,6 @@ abstract class AbstractIntegrationTest {
         }
         registry.add("industryguard.security.secret", () -> JWT_SECRET);
         registry.add("industryguard.ml.base-url", ML::baseUrl);
+        registry.add("industryguard.services.alert-url", ML::baseUrl);
     }
 }

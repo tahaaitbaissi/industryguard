@@ -13,6 +13,7 @@ needed first, and it bridges to the existing Python model in `../ig4`.
 | `asset-service` | 9082 | Sites, machines and sensors |
 | `ingestion-service` | 9083 | Measurement intake, sensor validation, inference forwarding |
 | `inference-service` | 9084 | Calls the Python model, stores predictions |
+| `alert-service` | 9085 | Rules over predictions, alert lifecycle |
 | `common` | — | Shared JWT filter, tenant context, error body |
 
 The remaining services from `liv1-2` (ingestion, feature, alert, maintenance, notification,
@@ -52,6 +53,7 @@ rest of the platform keeps working.
 ./mvnw -pl asset-service spring-boot:run
 ./mvnw -pl ingestion-service spring-boot:run
 ./mvnw -pl inference-service spring-boot:run
+./mvnw -pl alert-service spring-boot:run
 ./mvnw -pl gateway spring-boot:run
 ```
 
@@ -72,9 +74,11 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `ASSET_DB_URL` | `jdbc:postgresql://localhost:5433/assetdb` | asset |
 | `INGESTION_DB_URL` | `jdbc:postgresql://localhost:5433/ingestiondb` | ingestion |
 | `INFERENCE_DB_URL` | `jdbc:postgresql://localhost:5433/inferencedb` | inference |
+| `ALERT_DB_URL` | `jdbc:postgresql://localhost:5433/alertdb` | alert |
 | `INDUSTRYGUARD_ML_URL` | `http://localhost:8123` | inference |
 | `INDUSTRYGUARD_SEED_PASSWORD` | `Password123!` | identity seeder |
 | `GATEWAY_PORT` / `IDENTITY_PORT` / `ASSET_PORT` / `INGESTION_PORT` / `INFERENCE_PORT` | `9080` / `9081` / `9082` / `9083` / `9084` | matching service |
+| `ALERT_PORT` | `9085` | alert |
 
 ## Demo accounts
 
