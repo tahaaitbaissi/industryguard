@@ -16,10 +16,11 @@ the parts that are needed first, and it bridges to the Python model in
 | `inference-service` | 9084 | Calls the Python model, stores predictions |
 | `alert-service` | 9085 | Rules over predictions, alert lifecycle |
 | `maintenance-service` | 9086 | Work orders created from alerts |
+| `notification-service` | 9087 | Alert fan-out over webhook channels |
 | `common` | — | Shared JWT filter, tenant context, error body |
 
-The remaining services from the architecture dossier (feature, notification, reporting,
-model registry) and Kafka are later milestones; see `../tasks.json`.
+The remaining services from the architecture dossier (feature, reporting, model registry)
+and Kafka are later milestones; see `../tasks.json`.
 
 ## Prerequisites
 
@@ -58,6 +59,7 @@ rest of the platform keeps working.
 ./mvnw -pl inference-service spring-boot:run
 ./mvnw -pl alert-service spring-boot:run
 ./mvnw -pl maintenance-service spring-boot:run
+./mvnw -pl notification-service spring-boot:run
 ./mvnw -pl gateway spring-boot:run
 ```
 
@@ -80,6 +82,7 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `INFERENCE_DB_URL` | `jdbc:postgresql://localhost:5433/inferencedb` | inference |
 | `ALERT_DB_URL` | `jdbc:postgresql://localhost:5433/alertdb` | alert |
 | `MAINTENANCE_DB_URL` | `jdbc:postgresql://localhost:5433/maintenancedb` | maintenance |
+| `NOTIFICATION_DB_URL` | `jdbc:postgresql://localhost:5433/notificationdb` | notification |
 | `INDUSTRYGUARD_ML_URL` | `http://localhost:8123` | inference |
 | `INDUSTRYGUARD_SEED_PASSWORD` | `Password123!` | identity seeder |
 | `ASSET_URL` / `INFERENCE_URL` | `http://localhost:9082` / `http://localhost:9084` | ingestion |
@@ -87,6 +90,7 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `GATEWAY_PORT` / `IDENTITY_PORT` / `ASSET_PORT` / `INGESTION_PORT` / `INFERENCE_PORT` | `9080` / `9081` / `9082` / `9083` / `9084` | matching service |
 | `ALERT_PORT` | `9085` | alert |
 | `MAINTENANCE_PORT` | `9086` | maintenance |
+| `NOTIFICATION_PORT` | `9087` | notification |
 
 ## Demo accounts
 
@@ -151,7 +155,7 @@ inference bridge, WireMock.
   `app/backend/`.
 - `Dockerfile` is a generic runtime image; the JAR is selected with the `JAR_FILE` build
   argument.
-- The `app` compose profile builds and runs PostgreSQL plus the seven services:
+- The `app` compose profile builds and runs PostgreSQL plus the eight services:
 
 ```bash
 ./mvnw -DskipTests package
@@ -176,7 +180,7 @@ docker compose -f ../docker/docker-compose.yml --profile observability up -d
 - Grafana: <http://localhost:3001> (`admin` / `admin`)
 
 The scrape configuration lives in `../docker/observability/prometheus.yml` and targets the
-seven services on the host.
+eight services on the host.
 
 ## Rules and conventions
 

@@ -25,6 +25,7 @@
         <module>inference-service</module>
         <module>alert-service</module>
         <module>maintenance-service</module>
+        <module>notification-service</module>
         <module>gateway</module>
     </modules>
 

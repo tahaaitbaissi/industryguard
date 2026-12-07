@@ -13,3 +13,4 @@ scrape_configs:
           - host.docker.internal:9084
           - host.docker.internal:9085
           - host.docker.internal:9086
+          - host.docker.internal:9087

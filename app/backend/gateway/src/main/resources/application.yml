@@ -33,6 +33,10 @@ spring:
           uri: ${MAINTENANCE_URL:http://localhost:9086}
           predicates:
             - Path=/api/v1/work-orders/**
+        - id: notification
+          uri: ${NOTIFICATION_URL:http://localhost:9087}
+          predicates:
+            - Path=/api/v1/notifications/**
       globalcors:
         cors-configurations:
           '[/**]':
