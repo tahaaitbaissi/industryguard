@@ -149,7 +149,7 @@
       "TASK-P08",
       "TASK-P09"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-P11",

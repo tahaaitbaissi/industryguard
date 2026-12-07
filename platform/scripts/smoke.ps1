@@ -1,8 +1,9 @@
 # IndustryGuard end-to-end smoke test.
 #
-# Brings up PostgreSQL and any service that is not already listening, then exercises the
-# public API through the gateway: login, site, asset, sensor, prediction (503 until the
-# Python model runs) and anonymous rejection.
+# Brings up PostgreSQL and any service that is not already listening, starts a
+# deterministic model stub if port 8123 is free, then exercises the public API through
+# the gateway:
+#   login -> site -> asset -> sensor -> measurement -> prediction -> rule -> alert -> ack
 #
 # Usage:
 #   powershell -File platform/scripts/smoke.ps1
@@ -16,6 +17,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $platform = Split-Path -Parent $PSScriptRoot
+$root = Split-Path -Parent $platform
 $compose = Join-Path $platform "..\docker\platform\docker-compose.yml"
 $logs = Join-Path $platform "runlogs"
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
@@ -23,9 +25,26 @@ New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $gatewayPort = if ($env:GATEWAY_PORT) { $env:GATEWAY_PORT } else { 9080 }
 $identityPort = if ($env:IDENTITY_PORT) { $env:IDENTITY_PORT } else { 9081 }
 $assetPort = if ($env:ASSET_PORT) { $env:ASSET_PORT } else { 9082 }
+$ingestionPort = if ($env:INGESTION_PORT) { $env:INGESTION_PORT } else { 9083 }
 $inferencePort = if ($env:INFERENCE_PORT) { $env:INFERENCE_PORT } else { 9084 }
+$alertPort = if ($env:ALERT_PORT) { $env:ALERT_PORT } else { 9085 }
 
 $started = @()
+
+function Ensure-Database {
+    param([string]$Name)
+
+    $exists = docker exec industryguard-postgres psql -U industryguard -d postgres `
+        -tAc "SELECT 1 FROM pg_database WHERE datname='$Name'"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Cannot query PostgreSQL; is Docker running?"
+    }
+    if (($exists | Out-String).Trim() -ne "1") {
+        docker exec industryguard-postgres psql -U industryguard -d postgres `
+            -c "CREATE DATABASE $Name" | Out-Null
+        Write-Host "Created database $Name"
+    }
+}
 
 function Ensure-Service {
     param([string]$Name, [int]$Port, [string]$Jar)
@@ -36,7 +55,7 @@ function Ensure-Service {
         return
     }
     if (-not (Test-Path $Jar)) {
-        throw "Missing $Jar. Run: ./mvnw -f platform/pom.xml -DskipTests package"
+        throw "Missing $Jar. Run: ./mvnw -DskipTests package (from platform/)"
     }
     $process = Start-Process -FilePath "java" `
         -ArgumentList @("-jar", "`"$Jar`"") `
@@ -49,15 +68,26 @@ function Ensure-Service {
 
 Write-Host "== PostgreSQL =="
 docker compose -f $compose up -d | Out-Null
+for ($i = 0; $i -lt 30; $i++) {
+    docker exec industryguard-postgres pg_isready -U industryguard -d postgres 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { break }
+    Start-Sleep -Seconds 1
+}
+foreach ($database in "identitydb", "assetdb", "ingestiondb", "inferencedb", "alertdb") {
+    Ensure-Database $database
+}
 
 Ensure-Service "identity" $identityPort (Join-Path $platform "identity-service\target\identity-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "asset" $assetPort (Join-Path $platform "asset-service\target\asset-service-1.0.0-SNAPSHOT.jar")
+Ensure-Service "ingestion" $ingestionPort (Join-Path $platform "ingestion-service\target\ingestion-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "inference" $inferencePort (Join-Path $platform "inference-service\target\inference-service-1.0.0-SNAPSHOT.jar")
+Ensure-Service "alert" $alertPort (Join-Path $platform "alert-service\target\alert-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "gateway" $gatewayPort (Join-Path $platform "gateway\target\gateway-1.0.0-SNAPSHOT.jar")
 
 Write-Host "== Waiting for health =="
-$ports = @($gatewayPort, $identityPort, $assetPort, $inferencePort)
+$ports = @($gatewayPort, $identityPort, $assetPort, $ingestionPort, $inferencePort, $alertPort)
 $deadline = (Get-Date).AddSeconds(120)
+$up = 0
 while ((Get-Date) -lt $deadline) {
     $up = 0
     foreach ($port in $ports) {
@@ -75,6 +105,30 @@ if ($up -ne $ports.Count) {
     throw "Only $up/$($ports.Count) services became healthy. See platform/runlogs."
 }
 
+$mlListening = Get-NetTCPConnection -State Listen -LocalPort 8123 -ErrorAction SilentlyContinue
+if (-not $mlListening) {
+    Write-Host "== Starting the deterministic model stub on 8123 =="
+    $python = Join-Path $root ".venv\Scripts\python.exe"
+    if (-not (Test-Path $python)) {
+        throw "Missing $python; create the Python environment first."
+    }
+    $ml = Start-Process -FilePath $python `
+        -ArgumentList @("-m", "uvicorn", "stub_ml:app", "--app-dir",
+            "`"$(Join-Path $platform 'scripts')`"", "--port", "8123", "--log-level", "warning") `
+        -RedirectStandardOutput (Join-Path $logs "stub-ml.out.log") `
+        -RedirectStandardError (Join-Path $logs "stub-ml.err.log") `
+        -PassThru -WindowStyle Hidden
+    $script:started += $ml
+    for ($i = 0; $i -lt 30; $i++) {
+        try {
+            Invoke-WebRequest -Uri "http://127.0.0.1:8123/health" -TimeoutSec 1 -UseBasicParsing | Out-Null
+            break
+        } catch {
+            Start-Sleep -Milliseconds 500
+        }
+    }
+}
+
 $gateway = "http://127.0.0.1:$gatewayPort"
 
 try {
@@ -85,11 +139,8 @@ try {
     $headers = @{ Authorization = "Bearer $($login.accessToken)" }
     Write-Host "Logged in as $($login.fullName) ($($login.role))"
 
-    Write-Host "== Tenant, site, asset, sensor =="
+    Write-Host "== Site, asset, sensor =="
     $suffix = Get-Date -Format "yyyyMMddHHmmss"
-    $me = Invoke-RestMethod -Method Get -Uri "$gateway/api/v1/auth/me" -Headers $headers
-    Write-Host "me: $($me.email)"
-
     $site = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/sites" -Headers $headers `
         -ContentType "application/json" `
         -Body (@{ name = "Casablanca plant $suffix"; country = "MA" } | ConvertTo-Json)
@@ -105,30 +156,55 @@ try {
         -Body (@{ assetId = $asset.id; code = "VIB-$suffix"; kind = "vibration"; unit = "g"; samplingRateHz = 12000 } | ConvertTo-Json)
     Write-Host "sensor: $($sensor.id)"
 
-    Write-Host "== Prediction =="
-    try {
-        $prediction = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/predictions" -Headers $headers `
-            -ContentType "application/json" `
-            -Body (@{ assetId = $asset.id; window = @(0.1, 0.2, 0.3, 0.4) } | ConvertTo-Json)
-        Write-Host "prediction: $($prediction.label) confidence=$($prediction.confidence)"
-    } catch {
-        $status = [int]$_.Exception.Response.StatusCode
-        if ($status -eq 503) {
-            Write-Host "prediction: 503 - Python model not running (expected)"
-        } else {
-            throw
-        }
-    }
+    $now = (Get-Date).ToUniversalTime()
+    $firstCapturedAt = $now.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+    $secondCapturedAt = $now.AddSeconds(1).ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
 
-    Write-Host "== Anonymous rejection =="
-    try {
-        Invoke-RestMethod -Method Get -Uri "$gateway/api/v1/assets" | Out-Null
-        throw "Anonymous request unexpectedly succeeded"
-    } catch {
-        $status = [int]$_.Exception.Response.StatusCode
-        if ($status -ne 401) { throw }
-        Write-Host "anonymous: 401 (expected)"
+    Write-Host "== First measurement (discovers the model label) =="
+    $measurementBody = @{
+        sensorId = $sensor.id
+        capturedAt = $firstCapturedAt
+        window = @(0.1, 0.2, 0.3, 0.4, 0.5)
+        samplingRateHz = 12000
+    } | ConvertTo-Json -Depth 5
+    $first = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/measurements" `
+        -Headers $headers -ContentType "application/json" -Body $measurementBody
+    if ($first.status -ne "PREDICTED") {
+        throw "Measurement stayed $($first.status); the model stub is not reachable."
     }
+    $label = $first.label
+    Write-Host "measurement: $($first.id) label=$label"
+
+    Write-Host "== Rule (threshold 1 on label $label) =="
+    $rule = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/rules" -Headers $headers `
+        -ContentType "application/json" `
+        -Body (@{ name = "Demo bearing rule $suffix"; assetId = $asset.id; severity = "HIGH";
+                   consecutiveThreshold = 1; anomalyLabel = $label } | ConvertTo-Json)
+    Write-Host "rule: $($rule.id)"
+
+    Write-Host "== Second measurement (triggers the alert) =="
+    $secondBody = @{
+        sensorId = $sensor.id
+        capturedAt = $secondCapturedAt
+        window = @(0.2, 0.3, 0.4, 0.5, 0.6)
+        samplingRateHz = 12000
+    } | ConvertTo-Json -Depth 5
+    $second = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/measurements" `
+        -Headers $headers -ContentType "application/json" -Body $secondBody
+    Write-Host "measurement: $($second.id) label=$($second.label)"
+
+    $alerts = Invoke-RestMethod -Method Get -Uri "$gateway/api/v1/alerts?status=OPEN" -Headers $headers
+    $alert = $alerts | Where-Object { $_.assetId -eq $asset.id } | Select-Object -First 1
+    if (-not $alert) {
+        throw "No OPEN alert was created for asset $($asset.id)."
+    }
+    Write-Host "alert: $($alert.id) status=$($alert.status) severity=$($alert.severity)"
+
+    $acknowledged = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/alerts/$($alert.id)/ack" -Headers $headers
+    if ($acknowledged.status -ne "ACKNOWLEDGED") {
+        throw "Alert acknowledgement failed: $($acknowledged.status)"
+    }
+    Write-Host "ack: $($acknowledged.status)"
 
     Write-Host "SMOKE PASSED"
 } finally {

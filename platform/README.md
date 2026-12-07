@@ -77,6 +77,8 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `ALERT_DB_URL` | `jdbc:postgresql://localhost:5433/alertdb` | alert |
 | `INDUSTRYGUARD_ML_URL` | `http://localhost:8123` | inference |
 | `INDUSTRYGUARD_SEED_PASSWORD` | `Password123!` | identity seeder |
+| `ASSET_URL` / `INFERENCE_URL` | `http://localhost:9082` / `http://localhost:9084` | ingestion |
+| `ALERT_URL` | `http://localhost:9085` | inference |
 | `GATEWAY_PORT` / `IDENTITY_PORT` / `ASSET_PORT` / `INGESTION_PORT` / `INFERENCE_PORT` | `9080` / `9081` / `9082` / `9083` / `9084` | matching service |
 | `ALERT_PORT` | `9085` | alert |
 
@@ -112,6 +114,21 @@ curl -s -X POST http://localhost:9080/api/v1/predictions \
   -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
   -d '{"assetId":"ASSET_ID","window":[0.1,0.2,0.3,0.4]}'
 ```
+
+## End-to-end demo
+
+```powershell
+powershell -File scripts/smoke.ps1          # from platform/
+# or from the repository root, stopping what the script started:
+powershell -File platform/scripts/smoke.ps1 -StopAfter
+```
+
+The script brings up PostgreSQL and any missing service, starts
+`platform/scripts/stub_ml.py` if port 8123 is free, then runs the whole loop through the
+gateway: login → site → asset → sensor → measurement → rule → alert → acknowledgement.
+The stub is a deterministic stand-in for the trained model, not a result. If a real ML
+service is already listening on 8123, the script uses it and reads the returned label to
+configure the rule.
 
 ## Tests
 

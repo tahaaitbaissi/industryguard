@@ -6,6 +6,49 @@
 
 ---
 
+## 2026-12-07 — P10 end-to-end demo
+
+### Done
+
+- Added `platform/scripts/stub_ml.py`, a deterministic FastAPI stand-in for the trained
+  model (`POST /predict` returns class 1 with scores `[0.15, 0.85]`).
+- Extended `platform/scripts/smoke.ps1` to start six services, ensure the five databases
+  exist even on an old compose volume, start the stub when port 8123 is free, and run the
+  full loop through the gateway.
+- Demo flow: login → site → asset → sensor → first measurement (discovers the model
+  label) → rule with threshold 1 → second measurement → OPEN alert → ACK.
+- `-StopAfter` stops only the processes the script started.
+
+### Verified
+
+- `SMOKE PASSED` with the composed stack:
+  - measurement `889d9b4d…` label `CLASS_1`
+  - rule `8386da1b…`
+  - alert `1667120a…` status `OPEN`, severity `HIGH`
+  - acknowledgement returned `ACKNOWLEDGED`.
+- The script also created the missing `ingestiondb` and `alertdb` on the existing
+  PostgreSQL volume.
+
+### Decisions
+
+- The stub is explicitly a demo component, never a result source.
+- The script discovers the predicted label instead of hard-coding `CLASS_1`, so it also
+  works against the real model if that is already running.
+- Database creation is idempotent in the script because Docker init scripts only run on a
+  fresh volume.
+
+### Next
+
+- TASK-P11 observability.
+
+### Gotchas
+
+- Port 8123 is shared with the real model; the script only starts the stub when it is
+  free.
+- The stub process must be stopped with the services (`-StopAfter` does this).
+
+---
+
 ## 2026-12-07 — P09 alert service
 
 ### Done
