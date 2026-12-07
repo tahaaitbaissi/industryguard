@@ -29,7 +29,7 @@ function RefreshIcon() {
       <path
         d="M16.2 8.4A6.5 6.5 0 1 0 16 12.4M16.5 4.5v4.1h-4.1"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -42,6 +42,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
   const assets = useRemoteList(listAssets);
   const alerts = useRemoteList(listOpenAlerts);
   const [refreshing, setRefreshing] = useState(false);
+  const [activeSection, setActiveSection] = useState('overview');
 
   async function refreshAll() {
     setRefreshing(true);
@@ -53,153 +54,148 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
   }
 
   const displayName = user.fullName.trim() || user.email;
+  const role = titleCase(user.role) || user.role;
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <Brand compact />
-          <span className="topbar-divider" aria-hidden="true" />
-          <span className="topbar-section">Operations</span>
-
-          <div className="topbar-right">
-            <div className="user-chip">
-              <span className="avatar" aria-hidden="true">
-                {initials(displayName)}
-              </span>
-              <span className="user-copy">
-                <strong>{displayName}</strong>
-                <span>{user.email}</span>
-              </span>
-              <span className="role-badge" title={`Role: ${user.role}`}>
-                {titleCase(user.role) || user.role}
-              </span>
-            </div>
-            <button type="button" className="btn btn-topbar" onClick={onLogout}>
-              Sign out
-            </button>
-          </div>
+      <aside className="sidebar">
+        <div className="sidebar-brand">
+          <Brand />
         </div>
-      </header>
 
-      <main className="app-main">
-        <div className="page-heading">
-          <div>
-            <p className="eyebrow">Tenant {shortId(user.tenantId)}</p>
-            <h1>Operations overview</h1>
-            <p>
-              Sites, equipment and the open alert queue for your tenant, read directly from
-              the IndustryGuard gateway.
-            </p>
-            <p className="page-user-mobile">
-              Signed in as <strong>{displayName}</strong> · {titleCase(user.role) || user.role}
-            </p>
+        <nav className="sidebar-nav" aria-label="Sections">
+          <a
+            className={`nav-link${activeSection === 'overview' ? ' is-active' : ''}`}
+            href="#overview"
+            onClick={() => setActiveSection('overview')}
+          >
+            Overview
+          </a>
+          <a
+            className={`nav-link${activeSection === 'alerts' ? ' is-active' : ''}`}
+            href="#alerts"
+            onClick={() => setActiveSection('alerts')}
+          >
+            Open alerts
+            {alerts.items.length > 0 && <span className="nav-count">{alerts.items.length}</span>}
+          </a>
+          <a
+            className={`nav-link${activeSection === 'sites' ? ' is-active' : ''}`}
+            href="#sites"
+            onClick={() => setActiveSection('sites')}
+          >
+            Sites
+          </a>
+          <a
+            className={`nav-link${activeSection === 'assets' ? ' is-active' : ''}`}
+            href="#assets"
+            onClick={() => setActiveSection('assets')}
+          >
+            Assets
+          </a>
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
+            <span className="avatar" aria-hidden="true">
+              {initials(displayName)}
+            </span>
+            <div className="user-copy">
+              <strong>{displayName}</strong>
+              <span>{role}</span>
+            </div>
+          </div>
+          <button type="button" className="btn btn-ghost btn-block" onClick={onLogout}>
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <div className="app-body">
+        <header className="topbar">
+          <div className="topbar-mobile-brand">
+            <Brand compact />
+          </div>
+          <div className="topbar-context">
+            <span className="topbar-title">Operations</span>
+            <span className="topbar-separator" aria-hidden="true">
+              /
+            </span>
+            <span className="topbar-tenant">Tenant {shortId(user.tenantId)}</span>
           </div>
           <button
             type="button"
-            className="btn btn-secondary"
-            onClick={() => void refreshAll()}
-            disabled={refreshing}
+            className="btn btn-secondary btn-small topbar-signout"
+            onClick={onLogout}
           >
-            {refreshing ? (
-              <>
-                <span className="spinner spinner-dark" aria-hidden="true" />
-                Refreshing…
-              </>
-            ) : (
-              <>
-                <RefreshIcon />
-                Refresh data
-              </>
-            )}
+            Sign out
           </button>
-        </div>
+        </header>
 
-        <div className="summary-grid" aria-label="Tenant summary">
-          <article className="summary-card">
+        <main className="app-main" id="overview">
+          <div className="page-heading">
             <div>
-              <p className="summary-label">Sites</p>
-              <p className="summary-value">
-                {summaryValue(sites.loading, sites.error, sites.items.length)}
+              <h1>Overview</h1>
+              <p>
+                Sites, equipment and open incidents for your tenant. Signed in as{' '}
+                <strong>{displayName}</strong>.
               </p>
             </div>
-            <span className="summary-icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none">
-                <path
-                  d="M3 9.5 10 4l7 5.5V17H3V9.5Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-                <path d="M8 17v-4h4v4" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </span>
-          </article>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => void refreshAll()}
+              disabled={refreshing}
+            >
+              {refreshing ? (
+                <>
+                  <span className="spinner" aria-hidden="true" />
+                  Refreshing
+                </>
+              ) : (
+                <>
+                  <RefreshIcon />
+                  Refresh
+                </>
+              )}
+            </button>
+          </div>
 
-          <article className="summary-card">
-            <div>
-              <p className="summary-label">Assets</p>
-              <p className="summary-value">
-                {summaryValue(assets.loading, assets.error, assets.items.length)}
-              </p>
-            </div>
-            <span className="summary-icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none">
-                <path
-                  d="m10 2 7 4v8l-7 4-7-4V6l7-4Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="m3 6 7 4 7-4M10 10v8"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-          </article>
-
-          <article className="summary-card summary-card-alert">
-            <div>
-              <p className="summary-label">Open alerts</p>
-              <p className="summary-value">
+          <section className="metrics" aria-label="Tenant summary">
+            <article className="metric">
+              <span className="metric-label">Open alerts</span>
+              <strong className="metric-value">
                 {summaryValue(alerts.loading, alerts.error, alerts.items.length)}
-              </p>
-            </div>
-            <span className="summary-icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none">
-                <path
-                  d="M5 14h10l-1.4-2V8a3.6 3.6 0 0 0-7.2 0v4L5 14Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M8.5 16.5a1.6 1.6 0 0 0 3 0"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-          </article>
-        </div>
+              </strong>
+            </article>
+            <article className="metric">
+              <span className="metric-label">Assets</span>
+              <strong className="metric-value">
+                {summaryValue(assets.loading, assets.error, assets.items.length)}
+              </strong>
+            </article>
+            <article className="metric">
+              <span className="metric-label">Sites</span>
+              <strong className="metric-value">
+                {summaryValue(sites.loading, sites.error, sites.items.length)}
+              </strong>
+            </article>
+          </section>
 
-        <div className="dashboard-grid">
-          <AlertsPanel alerts={alerts} assets={assets.items} />
-          <SitesPanel sites={sites} />
-          <AssetsPanel assets={assets} sites={sites.items} />
-        </div>
-      </main>
+          <div className="dashboard-grid">
+            <AlertsPanel alerts={alerts} assets={assets.items} />
+            <SitesPanel sites={sites} />
+            <AssetsPanel assets={assets} sites={sites.items} />
+          </div>
+        </main>
 
-      <footer className="app-footer">
-        <span>IndustryGuard operator console</span>
-        <span>
-          Gateway <code>{API_BASE_URL}</code>
-        </span>
-      </footer>
+        <footer className="app-footer">
+          <span>IndustryGuard</span>
+          <span>
+            Gateway <code>{API_BASE_URL}</code>
+          </span>
+        </footer>
+      </div>
     </div>
   );
 }

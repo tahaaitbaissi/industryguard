@@ -38,7 +38,7 @@ export function AlertsPanel({ alerts, assets }: AlertsPanelProps) {
   }
 
   return (
-    <section className="panel panel-alerts" aria-labelledby="alerts-heading">
+    <section className="panel panel-alerts" id="alerts" aria-labelledby="alerts-heading">
       <header className="panel-header">
         <div>
           <h2 id="alerts-heading">Open alerts</h2>

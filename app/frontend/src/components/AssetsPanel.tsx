@@ -17,7 +17,7 @@ export function AssetsPanel({ assets, sites }: AssetsPanelProps) {
   );
 
   return (
-    <section className="panel panel-assets" aria-labelledby="assets-heading">
+    <section className="panel panel-assets" id="assets" aria-labelledby="assets-heading">
       <header className="panel-header">
         <div>
           <h2 id="assets-heading">Assets</h2>
@@ -53,24 +53,24 @@ export function AssetsPanel({ assets, sites }: AssetsPanelProps) {
               <tbody>
                 {items.map((asset) => (
                   <tr key={asset.id}>
-                    <td>
+                    <td data-label="Asset">
                       <span className="cell-strong">{asset.name}</span>
                       <span className="cell-sub">
                         <code className="inline-code">{asset.code}</code>{' '}
                         {asset.category?.trim() || 'Uncategorised'}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Site">
                       {siteNames.get(asset.siteId) ?? (
                         <span title={asset.siteId}>Site {shortId(asset.siteId)}</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Criticality">
                       <span className={`badge ${toneClass('severity', asset.criticality)}`}>
                         {asset.criticality?.trim() || 'Unset'}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <span
                         className={`status-pill ${asset.active ? 'is-active' : 'is-inactive'}`}
                       >

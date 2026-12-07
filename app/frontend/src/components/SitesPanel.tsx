@@ -46,7 +46,7 @@ export function SitesPanel({ sites }: SitesPanelProps) {
   }
 
   return (
-    <section className="panel panel-sites" aria-labelledby="sites-heading">
+    <section className="panel panel-sites" id="sites" aria-labelledby="sites-heading">
       <header className="panel-header">
         <div>
           <h2 id="sites-heading">Sites</h2>
@@ -145,12 +145,12 @@ export function SitesPanel({ sites }: SitesPanelProps) {
               <tbody>
                 {items.map((site) => (
                   <tr key={site.id}>
-                    <td>
+                    <td data-label="Site">
                       <span className="cell-strong">{site.name}</span>
                       <span className="cell-sub">ID {site.id.slice(0, 8)}</span>
                     </td>
-                    <td>{site.country?.trim() || '—'}</td>
-                    <td>
+                    <td data-label="Country">{site.country?.trim() || '—'}</td>
+                    <td data-label="Status">
                       <span className={`status-pill ${site.active ? 'is-active' : 'is-inactive'}`}>
                         {site.active ? 'Active' : 'Inactive'}
                       </span>

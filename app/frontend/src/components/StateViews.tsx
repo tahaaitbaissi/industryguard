@@ -19,11 +19,8 @@ interface ErrorStateProps {
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <div className="state state-error" role="alert">
-      <span className="state-icon state-icon-error" aria-hidden="true">
-        !
-      </span>
       <div className="state-copy">
-        <h3>Could not load this section</h3>
+        <strong>Could not load this section</strong>
         <p>{message}</p>
       </div>
       <button type="button" className="btn btn-secondary btn-small" onClick={onRetry}>
@@ -42,11 +39,8 @@ interface EmptyStateProps {
 export function EmptyState({ title, hint, positive = false }: EmptyStateProps) {
   return (
     <div className={`state state-empty${positive ? ' state-positive' : ''}`}>
-      <span className="state-icon" aria-hidden="true">
-        {positive ? '✓' : '·'}
-      </span>
       <div className="state-copy">
-        <h3>{title}</h3>
+        <strong>{title}</strong>
         <p>{hint}</p>
       </div>
     </div>

@@ -44,117 +44,84 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
 
   return (
     <div className="login-page">
-      <aside className="login-hero">
+      <main className="login-card">
         <Brand />
 
-        <div className="login-hero-content">
-          <p className="eyebrow">Operations, one pane of glass</p>
-          <h1>
-            Every asset.
-            <br />
-            Every alert.
-            <br />
-            <span>Under control.</span>
-          </h1>
-          <p className="login-lead">
-            Monitor plant sites and critical equipment, then act on incidents before they
-            become downtime.
-          </p>
-          <ul className="hero-points">
-            <li>Tenant-scoped sites and asset inventory</li>
-            <li>Open alerts with one-click acknowledgement</li>
-            <li>Direct access through the IndustryGuard gateway</li>
-          </ul>
+        <div className="login-heading">
+          <h1>Sign in</h1>
+          <p>Open the operator console with your IndustryGuard account.</p>
         </div>
 
-        <p className="login-hero-footer">
-          Predictive maintenance for industrial operations.
-        </p>
-      </aside>
-
-      <main className="login-panel">
-        <div className="login-card">
-          <div className="login-card-heading">
-            <p className="eyebrow">Secure access</p>
-            <h2>Sign in</h2>
-            <p>Use your IndustryGuard account to open the operator console.</p>
+        {notice && (
+          <div className="banner banner-info" role="status">
+            {notice}
           </div>
+        )}
 
-          {notice && (
-            <div className="banner banner-info" role="status">
-              {notice}
-            </div>
-          )}
+        {error && (
+          <div className="banner banner-error" role="alert">
+            {error}
+          </div>
+        )}
 
-          {error && (
-            <div className="banner banner-error" role="alert">
-              {error}
-            </div>
-          )}
-
-          <form className="login-form" onSubmit={handleSubmit} noValidate>
-            <div className="field">
-              <label htmlFor="login-email">Email</label>
-              <input
-                id="login-email"
-                className="input"
-                type="email"
-                name="email"
-                autoComplete="username"
-                placeholder="you@company.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                disabled={submitting}
-                autoFocus
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="login-password">Password</label>
-              <input
-                id="login-password"
-                className="input"
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                placeholder="Your password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                disabled={submitting}
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="btn btn-primary btn-block"
+        <form className="login-form" onSubmit={handleSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="login-email">Email</label>
+            <input
+              id="login-email"
+              className="input"
+              type="email"
+              name="email"
+              autoComplete="username"
+              placeholder="you@company.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               disabled={submitting}
-            >
-              {submitting ? (
-                <>
-                  <span className="spinner" aria-hidden="true" />
-                  Signing in…
-                </>
-              ) : (
-                'Sign in'
-              )}
-            </button>
-          </form>
-
-          <div className="demo-note">
-            <div className="demo-copy">
-              <span className="demo-label">Demo tenant</span>
-              <code>{DEMO_EMAIL}</code>
-              <code>{DEMO_PASSWORD}</code>
-            </div>
-            <button type="button" className="link-button" onClick={useDemoAccount}>
-              Use demo
-            </button>
+              autoFocus
+            />
           </div>
 
-          <p className="login-gateway">
-            Gateway <code>{API_BASE_URL}</code>
-          </p>
+          <div className="field">
+            <label htmlFor="login-password">Password</label>
+            <input
+              id="login-password"
+              className="input"
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              placeholder="Your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={submitting}
+            />
+          </div>
+
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+            {submitting ? (
+              <>
+                <span className="spinner" aria-hidden="true" />
+                Signing in
+              </>
+            ) : (
+              'Sign in'
+            )}
+          </button>
+        </form>
+
+        <div className="demo-note">
+          <div className="demo-copy">
+            <span className="demo-label">Demo account</span>
+            <code>{DEMO_EMAIL}</code>
+            <code>{DEMO_PASSWORD}</code>
+          </div>
+          <button type="button" className="btn btn-secondary btn-small" onClick={useDemoAccount}>
+            Fill demo
+          </button>
         </div>
+
+        <p className="login-gateway">
+          Gateway <code>{API_BASE_URL}</code>
+        </p>
       </main>
     </div>
   );
