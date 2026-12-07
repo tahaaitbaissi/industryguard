@@ -150,5 +150,82 @@
       "TASK-P09"
     ],
     "passes": false
+  },
+  {
+    "id": "TASK-P11",
+    "phase": "observability",
+    "title": "Metrics, health and local observability stack",
+    "description": "Expose Prometheus metrics from every service, add a Prometheus + Grafana compose profile, and verify the scrape targets.",
+    "acceptance": [
+      "Every service exposes /actuator/prometheus",
+      "docker compose --profile observability config is valid",
+      "The smoke script asserts a JVM metric is present"
+    ],
+    "depends_on": [
+      "TASK-P06"
+    ],
+    "passes": false
+  },
+  {
+    "id": "TASK-P12",
+    "phase": "delivery",
+    "title": "CI pipeline and container images",
+    "description": "Add a GitHub Actions workflow that runs the Maven verify on Java 21, a generic runtime Dockerfile, and a compose application profile that runs the services together.",
+    "acceptance": [
+      ".github/workflows/platform.yml runs ./mvnw verify in platform/",
+      "A service image builds from the generic Dockerfile",
+      "The application compose profile starts the services against PostgreSQL"
+    ],
+    "depends_on": [
+      "TASK-P06",
+      "TASK-P07"
+    ],
+    "passes": false
+  },
+  {
+    "id": "TASK-P13",
+    "phase": "maintenance",
+    "title": "Maintenance service",
+    "description": "Work orders created from alerts, assigned to technicians, with status transitions and tenant isolation.",
+    "acceptance": [
+      "POST /api/v1/work-orders creates a work order from an alert",
+      "Status transitions OPEN -> IN_PROGRESS -> DONE are enforced",
+      "Testcontainers tests pass"
+    ],
+    "depends_on": [
+      "TASK-P09"
+    ],
+    "passes": false
+  },
+  {
+    "id": "TASK-P14",
+    "phase": "notification",
+    "title": "Notification service",
+    "description": "Notification fan-out for alerts and work orders over email/webhook adapters with retries.",
+    "acceptance": [
+      "An alert event produces one notification per configured channel",
+      "Failures are retried and recorded",
+      "WireMock tests pass"
+    ],
+    "depends_on": [
+      "TASK-P09"
+    ],
+    "passes": false
+  },
+  {
+    "id": "TASK-P15",
+    "phase": "events",
+    "title": "Kafka event backbone",
+    "description": "Replace the synchronous inference -> alert call with Kafka topics for measurements, predictions and alerts, including consumer groups and retries.",
+    "acceptance": [
+      "predictions topic is consumed by the alert service",
+      "The synchronous fallback is removed",
+      "Testcontainers Kafka integration test passes"
+    ],
+    "depends_on": [
+      "TASK-P08",
+      "TASK-P09"
+    ],
+    "passes": false
   }
 ]
