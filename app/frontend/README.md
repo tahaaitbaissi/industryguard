@@ -11,7 +11,10 @@ Spring Cloud Gateway and covers the first console milestone:
   `POST /api/v1/alerts/{id}/ack` and a list refresh;
 - loading, empty and API error states, and a sign-out action that removes the token.
 
-There is no UI framework; the styling is plain CSS in `src/styles.css`.
+There is no UI framework; the styling is plain CSS in `src/styles.css`, built on the
+repository design system. Read [`../../DESIGN.md`](../../DESIGN.md) and
+[`../../docs/design-system/`](../../docs/design-system/) before changing the UI. Raw
+colors, gradients, emoji and placeholder copy are rejected by `npm run lint:design`.
 
 ## Prerequisites
 
@@ -55,8 +58,9 @@ npm run build
 npm run preview
 ```
 
-`npm run build` type-checks with `tsc --noEmit` and writes the production bundle to
-`dist/`. `npm run preview` serves that bundle at <http://localhost:4173>.
+`npm run build` runs the design lint, type-checks with `tsc --noEmit` and writes the
+production bundle to `dist/`. `npm run preview` serves that bundle at
+<http://localhost:4173>.
 
 Preview note: the gateway only allows `http://localhost:5173` by default. To call the API
 from the preview origin, start the gateway with `INDUSTRYGUARD_CORS_ORIGINS` including
@@ -86,7 +90,8 @@ token and returns the user to the sign-in screen.
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Start the Vite dev server on <http://localhost:5173>. |
-| `npm run build` | Type-check and produce the production build in `dist/`. |
+| `npm run lint:design` | Reject raw colors, gradients, emoji and placeholder copy in `src/`. |
+| `npm run build` | Run the design lint, type-check and produce the production build in `dist/`. |
 | `npm run preview` | Serve the built bundle on <http://localhost:4173>. |
 
 ## Layout
@@ -100,14 +105,18 @@ src/
   hooks/useRemoteList.ts    loading/error/refresh state for list endpoints
   components/
     LoginScreen.tsx         sign-in form and demo-account shortcut
-    Dashboard.tsx           shell, summary cards, data loading
+    Dashboard.tsx           shell, metrics, data loading
     SitesPanel.tsx          site list and create-site form
     AssetsPanel.tsx         asset list
     AlertsPanel.tsx         open alerts and acknowledgement
     Brand.tsx               wordmark
     StateViews.tsx          loading, empty and error states
-  styles.css                all application styling
+  styles.css                application styling; imports the shared tokens
+scripts/check-design.mjs    design-system lint used by the build
 ```
+
+The tokens live in `docs/design-system/tokens.css`; they are the only place raw color
+values are allowed. The UI was visually reviewed at 1440×900 and 390×844.
 
 The gateway remains the only entry point: no service port is called directly and there is
 no second copy of the API base URL in the components.

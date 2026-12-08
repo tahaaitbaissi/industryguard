@@ -1,0 +1,43 @@
+name: frontend
+
+on:
+  push:
+    paths:
+      - "app/frontend/**"
+      - "docs/design-system/**"
+      - "DESIGN.md"
+      - ".github/workflows/frontend.yml"
+  pull_request:
+    paths:
+      - "app/frontend/**"
+      - "docs/design-system/**"
+      - "DESIGN.md"
+      - ".github/workflows/frontend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Design lint and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Design system lint
+        run: npm run lint:design
+
+      - name: Build
+        run: npm run build

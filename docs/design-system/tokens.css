@@ -1,0 +1,100 @@
+/*
+ * IndustryGuard design tokens.
+ *
+ * This is the only file in the frontend allowed to contain raw color values.
+ * Application code must use these semantic tokens; `npm run lint:design` enforces it.
+ */
+
+:root {
+  /* Surfaces and structure */
+  --color-canvas: #f5f5f2;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fafaf7;
+  --color-sidebar: #fbfbf8;
+  --color-hover-surface: #f0f0eb;
+  --color-selected-surface: #eaeae4;
+  --color-disabled-surface: #f1f1ed;
+  --color-row-border: #efefea;
+
+  /* Text */
+  --color-text-primary: #171717;
+  --color-text-secondary: #52524c;
+  --color-text-muted: #8a8a82;
+  --color-text-placeholder: #a3a39b;
+  --color-on-action: #ffffff;
+
+  /* Borders */
+  --color-border: #e4e4de;
+  --color-border-strong: #d2d2ca;
+  --color-border-hover: #bdbdb4;
+
+  /* Action */
+  --color-action: #1c1c1c;
+  --color-action-hover: #000000;
+  --color-focus-ring-soft: rgba(23, 23, 23, 0.07);
+  --color-spinner-track: rgba(255, 255, 255, 0.35);
+
+  /* Feedback */
+  --color-danger: #b42318;
+  --color-danger-strong: #912018;
+  --color-danger-surface: #fef3f2;
+  --color-danger-surface-faint: #fffbfa;
+  --color-danger-border: #f5cdc8;
+  --color-warning: #b54708;
+  --color-warning-surface: #fffaeb;
+  --color-success: #067647;
+  --color-success-strong: #05603a;
+  --color-success-surface: #ecfdf3;
+  --color-success-surface-faint: #f6fef9;
+  --color-success-border: #b7e8ca;
+  --color-info: #175cd3;
+  --color-info-strong: #1849a9;
+  --color-info-surface: #eff8ff;
+  --color-info-border: #c7d7f5;
+
+  /* Status */
+  --status-active: #067647;
+  --status-inactive: #8a8a82;
+
+  /* Severity */
+  --severity-low-text: #175cd3;
+  --severity-low-surface: #eff8ff;
+  --severity-low-border: #d1e3fa;
+  --severity-low-accent: #3b82f6;
+  --severity-medium-text: #b54708;
+  --severity-medium-surface: #fffaeb;
+  --severity-medium-border: #f5e3b3;
+  --severity-medium-accent: #f59e0b;
+  --severity-high-text: #b93815;
+  --severity-high-surface: #fff4ed;
+  --severity-high-border: #f5d5c0;
+  --severity-high-accent: #ea580c;
+  --severity-critical-text: #b42318;
+  --severity-critical-surface: #fef3f2;
+  --severity-critical-border: #f5cdc8;
+  --severity-critical-accent: #d92d20;
+  --severity-unknown-text: #52524c;
+  --severity-unknown-surface: #f4f4f0;
+  --severity-unknown-border: #e4e4de;
+  --severity-unknown-accent: #a3a39b;
+
+  /* Typography */
+  --font-body: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono",
+    Menlo, monospace;
+
+  /* Geometry */
+  --radius-panel: 8px;
+  --radius-control: 6px;
+  --radius-badge: 4px;
+
+  /* Spacing scale (4 px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+}

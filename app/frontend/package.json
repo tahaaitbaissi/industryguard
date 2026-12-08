@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "lint:design": "node scripts/check-design.mjs",
+    "build": "npm run lint:design && tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

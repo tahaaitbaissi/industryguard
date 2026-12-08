@@ -26,6 +26,12 @@ The application gateway runs on <http://localhost:9080>. The backend is document
 `app/backend/README.md`, the application rules in ``, and the ML work in
 `ml/README.md`.
 
+## Design system
+
+UI work starts at [`DESIGN.md`](DESIGN.md) and [`docs/design-system/`](docs/design-system/).
+The frontend uses semantic tokens only; `npm run lint:design` fails on raw colors,
+gradients, emoji or placeholder copy. CI runs it with the production build.
+
 ## Results and deliverables
 
 - `ml/paper2/IndustryGuard_Classical_vs_Deep.pdf` — final paper
