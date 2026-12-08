@@ -73,7 +73,7 @@ XGBoost (v3) & 0.0547 $\pm$ 0.0000 & [0.0432, 0.0665] & 0.2840 & 7.5 & 5 \\
 
 \begin{table*}[t]
 \centering
-\caption{TOST equivalence tests (paired bootstrap on the seed-42 predictions, 90\% interval of the difference). Equivalent when the interval lies inside $(-\delta,+\delta)$; the intervals in Tables~\ref{tab:forda}--\ref{tab:paderborn} combine seed and test variance.}
+\caption{TOST equivalence tests (paired bootstrap on the seed-42 predictions, 90\% interval of the difference). These rows are descriptive: single-seed resampling understates seed variance. The multi-seed FordA check and the CWRU recording-level block bootstrap in Section~\ref{sec:results} are authoritative for the headline claims.}
 \label{tab:tost}
 \small
 \begin{tabular}{@{}llcccc@{}}
@@ -82,7 +82,6 @@ Dataset & Pair & $\delta$ & $\Delta$ & 90\% CI & Verdict \\
 \midrule
 FordA & 1D CNN vs TCN & 0.01 & -0.0053 & [-0.0145, +0.0038] & inconclusive \\
 FordA & 1D CNN vs TCN & 0.02 & -0.0053 & [-0.0145, +0.0038] & equivalent \\
-FordA & LogReg (v3) vs RF (v3) & 0.01 & +0.0015 & [-0.0061, +0.0091] & equivalent \\
 FordA & LogReg (v3) vs RF (v3) & 0.02 & +0.0015 & [-0.0061, +0.0091] & equivalent \\
 FordA & LogReg (v3) vs 1D CNN & 0.01 & +0.0038 & [-0.0067, +0.0144] & inconclusive \\
 FordA & LogReg (v3) vs 1D CNN & 0.02 & +0.0038 & [-0.0067, +0.0144] & equivalent \\
@@ -108,6 +107,11 @@ Paderborn & RF (v3) vs 1D CNN & 0.01 & -0.0072 & [-0.0174, +0.0030] & inconclusi
 Paderborn & RF (v3) vs 1D CNN & 0.02 & -0.0072 & [-0.0174, +0.0030] & equivalent \\
 \bottomrule
 \end{tabular}
+\par\smallskip\footnotesize The FordA LogReg v3--RF v3 row at $\delta=0.01$ is
+omitted because the seed-42 interval is not confirmatory; the multi-seed analysis gives
+$[-0.0060,+0.0106]$ and is inconclusive (Section~3.1). The CWRU and Paderborn rows are
+retained only as seed-42 descriptives; the recording-level bootstrap in Section~3.2 is
+authoritative for CWRU, and Paderborn is not used for ranking.
 \end{table*}
 
 \begin{table*}[t]
@@ -151,22 +155,24 @@ Paderborn & XGBoost (v3) & 4.999 & 0.858 & 2.687 & 0.741 & temperature \\
 
 \begin{table*}[t]
 \centering
-\caption{Cross-dataset test macro-F1 and descriptive average rank over the seven models
-evaluated on all three datasets (three datasets are too few for Friedman/Nemenyi).
-Models with missing cells are listed below the rule and are not ranked.}
+\caption{Cross-dataset test macro-F1. Average rank is computed over FordA and CWRU only
+(the two datasets that carry the ranking); Paderborn is a one-bearing-per-class diagnostic
+and is excluded from the rank (Section~\ref{sec:res-paderborn}). Three datasets are too
+few for a Friedman/Nemenyi test. Models with missing cells are listed below the rule and
+are not ranked.}
 \label{tab:cross}
 \small
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Model & FordA & CWRU & Paderborn & Avg rank \\
+Model & FordA & CWRU & Paderborn (diagnostic) & Avg rank \\
 \midrule
-MiniRocket & 0.9484 & 0.9863 & 0.1674 & 2.3 \\
-LogReg (v3) & 0.9401 & 0.9974 & 0.0567 & 3.0 \\
-ROCKET & 0.9379 & 0.8321 & 0.2146 & 3.7 \\
-1D CNN & 0.9366 & 0.9964 & 0.0891 & 3.7 \\
-TCN & 0.9398 & 0.8025 & 0.1145 & 4.3 \\
-XGBoost (v3) & 0.9394 & 0.9958 & 0.0547 & 5.3 \\
-RF (v3) & 0.9380 & 0.9795 & 0.0581 & 5.7 \\
+LogReg (v3) & 0.9401 & 0.9974 & 0.0567 & 1.5 \\
+MiniRocket & 0.9484 & 0.9863 & 0.1674 & 2.5 \\
+XGBoost (v3) & 0.9394 & 0.9958 & 0.0547 & 3.5 \\
+1D CNN & 0.9366 & 0.9964 & 0.0891 & 4.5 \\
+TCN & 0.9398 & 0.8025 & 0.1145 & 5.0 \\
+RF (v3) & 0.9380 & 0.9795 & 0.0581 & 5.0 \\
+ROCKET & 0.9379 & 0.8321 & 0.2146 & 6.0 \\
 \midrule
 InceptionTime & 0.9518 & -- & -- & -- \\
 SVM (v3) & 0.9394 & -- & -- & -- \\

@@ -53,24 +53,37 @@ reports that deep networks beat classical models. We test that claim under a pro
 designed to remove the usual confounds. Twelve families are compared---logistic
 regression, random forest, XGBoost, SVM and an MLP on features; a 1D CNN, a temporal
 convolutional network (TCN), an LSTM, a GRU, a ResNet1D, InceptionTime, and
-ROCKET/MiniRocket on raw series---on three datasets: FordA (engine sensor, binary),
-CWRU (bearing vibration, four classes, split by fault size before windowing) and
-Paderborn (bearing vibration, three classes, split by bearing so that no test bearing
-was ever seen). The split is fixed; one validation carve-out is used for every tuning
-decision; each family receives up to 20 random-search trials; five seeds are trained; and the
-test set is scored once per final model. Features are designed from training data only,
-and an earlier hand-made descriptor is disclosed as contaminated by round-1 test results
-and is never used as evidence. We report two-source uncertainty (test bootstrap and
-seed), paired-bootstrap TOST at $\delta=0.01$, per-class metrics, and calibration by temperature, Platt and isotonic scaling. The representation dominates: on FordA the automatic v3 descriptor lifts logistic
-regression from 0.694 to 0.940 macro-F1 and the random forest from 0.761 to 0.938, matching
-the 1D CNN (0.937) and TCN (0.940) while InceptionTime reaches 0.952 and MiniRocket 0.948. The architecture ranking
-does not transfer across rigs: CWRU's validation split is saturated because it shares
-bearing identity with training, Paderborn is harder because the test bearings are new,
-and no family wins everywhere. The five v3 classical models lie within 0.002 macro-F1 of each other on FordA (where LogReg v3 is equivalent to RF v3 at $\delta=0.01$ and to 1D CNN at $\delta=0.02$), while on CWRU LogReg v3 (0.997) and 1D CNN (0.996) are equivalent at $\delta=0.01$ and ahead of TCN (0.803). Because the accuracy differences among the
-leading models are small relative to their cost spread, the deployment decision weighs
-accuracy against training and inference cost: InceptionTime (0.952) and MiniRocket (0.948) lead on FordA raw series, whereas LogReg v3 (0.940 on FordA, 0.997 on CWRU) trains four orders of magnitude faster and is equivalent to the 1D CNN within $\delta=0.02$. All code, checkpoints,
-per-seed results, notebooks and figures are released, and every reported number is
-traceable to an output file.
+ROCKET/MiniRocket on raw series---and seven of them are evaluated across all three
+datasets: FordA (engine sensor, binary), CWRU (bearing vibration, four classes, split by
+fault size before windowing) and Paderborn (bearing vibration, three classes, split by
+bearing so that no test bearing was ever seen). The split is fixed; one validation
+carve-out is used for every tuning decision; each family receives up to 20 random-search
+trials; five seeds are trained; and the test set is scored once per final model. Features
+are designed from training data only, and an earlier hand-made descriptor is disclosed as
+contaminated by round-1 test results and is never used as evidence. We report two-source
+uncertainty (test bootstrap and seed), paired-bootstrap TOST at $\delta=0.01$ with a
+sensitivity check at $0.02$, multi-seed and recording-level resampling, per-class metrics,
+and calibration by temperature, Platt and isotonic scaling. The representation dominates
+on FordA: the automatic v3 descriptor lifts logistic regression from 0.694 to 0.940
+macro-F1 and the random forest from 0.761 to 0.938 (with an intermediate 16-band uniform
+FFT ablation reaching 0.835), matching the 1D CNN (0.937) and TCN (0.940) while
+InceptionTime reaches 0.952 and MiniRocket 0.948. The architecture ranking does not
+transfer across rigs: CWRU's original validation split is saturated because it shares
+bearing identity with training, and a follow-up three-rotation disjoint-validation
+protocol yields 0.53--0.57 macro-F1 across the leading models. Paderborn is a failure
+case on a one-bearing-per-class test split and is excluded from the main cross-dataset
+ranking. The five v3 classical models lie within 0.002 macro-F1 of each other on FordA,
+where LogReg v3 is equivalent to RF v3, 1D CNN, TCN and MiniRocket at $\delta=0.02$; the
+LogReg v3--RF v3 pair is inconclusive at $\delta=0.01$. On CWRU LogReg v3 (0.997) and
+1D CNN (0.996) lead the held-out fault-size split ahead of TCN (0.803), although
+recording-level intervals leave most pairwise differences inconclusive. Because the
+macro-F1 differences among the leading models are small relative to their cost spread,
+the deployment decision weighs accuracy against training and inference cost:
+InceptionTime (0.952) and MiniRocket (0.948) lead on FordA raw series, whereas LogReg v3
+(0.940 on FordA, 0.997 on CWRU) trains four orders of magnitude faster and is equivalent
+to the 1D CNN within $\delta=0.02$. All code, checkpoints, per-seed results, notebooks and
+figures are released; every Round-4 number is traceable to an output file, and the
+follow-up sensitivity analyses are reported in Section~3.
 \end{abstract}
 
 \begin{keyword}
@@ -225,7 +238,7 @@ The multilayer perceptron has one or two ReLU hidden layers and is trained with 
 The LSTM~\cite{hochreiter1997} and GRU~\cite{cho2014} read the series in order and keep
 a hidden state; the classifier reads the last hidden state. On this CPU a full-length
 search is prohibitive, so their input is decimated by five and the hidden width is
-fixed at 32 (Section~\ref{sec:design}).
+32 for the GRU and 64 for the LSTM (Section~\ref{sec:design}).
 
 \paragraph{Residual and inception networks.}
 ResNet1D follows Wang et al.~\cite{wang2017}: a stem convolution, three residual blocks
@@ -459,10 +472,10 @@ already recorded, so a long search can be resumed without repeating work.
 
 \paragraph{Final training and evaluation.}
 Each selected configuration is retrained with seeds 42--46. Networks use early stopping
-on validation loss with patience~10 and restore the best weights; the maximum is 20
-epochs on FordA and 30 on CWRU and Paderborn, the budgets that the CPU window allowed. classical models are deterministic given their seed. Each seed is evaluated
-once on the test set. Reported metrics are the mean and standard deviation over the
-five seeds.
+on validation loss with patience~10 and restore the best weights; the maximum is 40
+epochs for every dataset. Classical models are deterministic given their seed. Each seed
+is evaluated once on the test set. Reported metrics are the mean and standard deviation
+over the five seeds.
 
 \paragraph{Metrics and tests.}
 Macro-F1 is the primary metric. We also report accuracy, AUC, per-class precision and
@@ -563,11 +576,13 @@ InceptionTime & $B\times 1\times L$ & $B\times C$ & single network, 3 modules \\
 
 \subsection{Experimental design and statistics}\label{sec:design}
 
-Every model family receives the same tuning budget on every dataset: a random search
-of 20 configurations, scored on the same validation split with macro-F1, with early
-stopping for the networks. Grids smaller than 20 points are enumerated fully. The
-budget actually run is logged per model and dataset. Final models are trained with five
-seeds (42--46); we report mean $\pm$ standard deviation and per-seed tables.
+Every model family receives a random search on the same validation split, scored by
+macro-F1 with early stopping for the networks. The realised search budget is 20
+configurations for the five classical families and the CNN on FordA, 12 for the remaining
+FordA deep families, 10 for the CWRU deep searches and 6 for the Paderborn deep searches;
+grids smaller than the budget are enumerated fully. The budget actually run is logged per
+model and dataset in the tuning CSV files. Final models are trained with five seeds
+(42--46); we report mean $\pm$ standard deviation and per-seed tables.
 
 Uncertainty has two sources, and we report both. The first is test sampling, estimated
 by a percentile bootstrap over test series (10,000 resamples). The second is seed
@@ -585,9 +600,12 @@ outside, and inconclusive otherwise. McNemar's exact test is reported alongside.
 
 \section{Results}\label{sec:results}
 
-Every number in this section is produced by the scripts in the repository from the
-Round-4 result files; the tables are generated, not typed. The test set was scored once
-per final model, and no result in this section was used to choose a configuration.
+Every Round-4 table value in this section is produced by the scripts in the repository
+from the Round-4 result files; the tables are generated, not typed. The follow-up
+ablation, rotation, audit and multi-seed analyses are marked as follow-ups in the text and
+are reported as sensitivity checks rather than as replacements for the pre-registered
+Round-4 tables. The test set was scored once per final model, and no result in this
+section was used to choose a configuration.
 
 \input{tables_round4}
 
@@ -619,15 +637,30 @@ Among the v3 classical models and the convolutional baselines the ordering is ti
 five v3 means lie within 0.002 of each other (0.9378--0.9401), matching the TCN (0.9398)
 and 1D CNN (0.9366), while InceptionTime (0.9518) and MiniRocket (0.9484) edge ahead on
 raw series (with LogReg v3 vs InceptionTime TOST inconclusive at $\delta=0.01$ and $0.02$,
-90\% CI $[-0.0212, -0.0030]$). Table~\ref{tab:tost} reports the paired equivalence tests
-across all three datasets: on FordA, LogReg v3 and RF v3 are equivalent at $\delta = 0.01$,
-and LogReg v3, RF v3, 1D CNN and TCN are pairwise equivalent at $\delta = 0.02$. The seed-to-seed
+90\% CI $[-0.0212, -0.0030]$). Table~\ref{tab:tost} reports the seed-42 paired-bootstrap
+tests as a descriptive check; because single-seed resampling understates seed variance,
+the headline equivalence claims below use the multi-seed nested TOST. The seed-to-seed
 standard deviation is small relative to the test-sampling interval for the classical
 models and larger for the networks, which is expected: a network that stops at a
 different epoch is a different function, while a random forest with 300 trees is nearly
 deterministic. Stratified 5-fold cross-validation on the FordA training file at the final
 training budget confirms the single-split ordering: TCN reaches $0.9419 \pm 0.0054$,
 LogReg v3 $0.9414 \pm 0.0068$, 1D CNN $0.9369 \pm 0.0044$, and RF v3 $0.9361 \pm 0.0096$.
+
+To isolate whether the v3 gain on FordA comes from spectral resolution (16 versus 8
+bands) or from supervised band placement, we ran a controlled ablation with the same
+logistic regression, split and validation rule: v1 reaches 0.6965 test macro-F1 (5-fold
+CV $0.6914 \pm 0.0218$), 16 uniform FFT bands reach 0.8355 (CV $0.8427 \pm 0.0192$,
+$+13.9$ points), and 16 supervised v3 bands reach 0.9393 (CV $0.9324 \pm 0.0212$,
+$+10.4$ points), with v3 band edges re-learned strictly inside each CV training fold.
+Just over half of the total gain therefore comes from increasing spectral resolution, and
+the remainder from placing the bands where the class effect is concentrated.
+
+Multi-seed nested TOST (5 seeds $\times$ 1{,}320 windows) confirms that LogReg v3 is
+equivalent to RF v3, 1D CNN, TCN and MiniRocket at $\delta=0.02$, whereas the LogReg
+v3--RF v3 pair becomes inconclusive at $\delta=0.01$ (90\% CI
+$[-0.0060, +0.0106]$). This is the result we use for the FordA equivalence claims; the
+seed-42 table remains descriptive rather than confirmatory.
 
 \subsection{CWRU: a saturated validation set, a hard test set}\label{sec:res-cwru}
 
@@ -638,10 +671,31 @@ selected configuration is arbitrary among them. We state this rather than presen
 selection as meaningful. The test split holds out an entire fault size, so the model
 must generalise to a damage severity it has never seen. Table~\ref{tab:cwru} reports
 the outcome across all five seeds: LogReg v3 reaches 0.9974, the 1D CNN reaches 0.9964
-(equivalent to LogReg v3 at $\delta=0.01$, Table~\ref{tab:tost}), XGBoost v3 reaches
-0.9958, MiniRocket reaches 0.9863 and RF v3 reaches 0.9795, whereas ROCKET (0.8321) and
-the TCN ($0.8025 \pm 0.1183$ over five seeds) drop sharply due to lower recall on the
-outer-race fault class. Validation saturation therefore did not predict the test ranking.
+(within 0.001 of LogReg v3), XGBoost v3 reaches 0.9958, MiniRocket reaches 0.9863 and
+RF v3 reaches 0.9795, whereas ROCKET (0.8321) and the TCN ($0.8025 \pm 0.1183$ over five
+seeds) drop sharply due to lower recall on the outer-race fault class. Validation
+saturation therefore did not predict the test ranking.
+
+The five-seed numbers above use the original 0.007-inch rotation. To remove validation
+saturation and test all three fault diameters (0.007, 0.014 and 0.021 in) as held-out
+test sets, a follow-up three-rotation protocol assigns one distinct fault size to
+training, one to validation and one to test, with disjoint Normal recordings 97, 98 and
+100. Validation macro-F1 drops to 0.36--0.91, so the search is no longer a tie among
+perfect scores. Mean test macro-F1 across the three rotations is 0.5700 for MiniRocket
+(0.6643, 0.6312, 0.4146), 0.5509 for the 1D CNN (0.6646, 0.6075, 0.3806) and 0.5318 for
+LogReg v3 (0.6359, 0.5682, 0.3913), compared with 0.4553 for LogReg v1. These lower
+scores also change the ordering among the leading models: MiniRocket and the 1D CNN edge
+ahead of LogReg v3 once the held-out fault size changes, which is exactly why we do not
+treat the original CWRU ranking as transferable.
+
+The TCN's instability has a separate cause. Replacing pooling=last with pooling=mean
+restores Normal-class F1 from 0.25--0.66 to 0.80--0.99, but the TCN still exhibits a high
+one-vs-rest AUC (0.871 on 0.007 in) alongside a low macro-F1 (0.451), because the
+decision boundary shifts on the outer-race and inner-race classes. A recording-level
+block-bootstrap TOST ($n_{\mathrm{rec}}=13$) yields wide 90\% intervals and leaves most
+pairwise comparisons inconclusive, except 1D CNN $>$ TCN on 0.014 in
+($[+0.102, +0.428]$). We therefore treat the CWRU ranking as descriptive rather than as a
+set of confirmed pairwise equivalences.
 
 \subsection{Paderborn: what a bearing-wise split can and cannot show}\label{sec:res-paderborn}
 
@@ -667,6 +721,21 @@ models learn a signature that identifies the training bearings, and that signatu
 reverses on a new bearing. The per-window $z$-normalisation removes the amplitude cue
 that would at least separate healthy from damaged, leaving shape differences that are
 dominated by bearing-to-bearing variability.
+
+A dedicated audit confirms that the collapse is not a data-loading bug:
+\texttt{vibration\_1} is the only vibration channel in the \texttt{.mat} files, all
+1{,}200 test windows align with [400, 400, 400] class counts, and all five models
+systematically invert the unseen test bearings. KI05 is predicted as healthy in 399/400
+windows and 80/80 recordings by LogReg v3 and the TCN, and the models score below both
+the constant-class baseline (0.1667) and uniform random (0.3334). Across four balanced
+bearing-wise rotations, baseline macro-F1 averages 0.2842 for LogReg v3, 0.2149 for
+MiniRocket, 0.1828 for the 1D CNN and 0.1844 for the TCN. Adding an IIR anti-aliasing
+filter before the $\times 4$ decimation improves MiniRocket by $+10.9$ points (to 0.3234,
+reaching 0.4498 on Rot2) and the 1D CNN by $+5.9$ points (to 0.2417), whereas adding
+pre-normalisation log-RMS lowers LogReg v3 to 0.2081 because bearing- and load-dependent
+amplitude shifts hurt generalisation. These ablations change the magnitude of the
+failure, not its direction: more bearings per class are required before this split can
+rank models.
 
 We keep Paderborn in the paper because the failure is informative. A random window
 split of the same recordings would report near-perfect accuracy---the standard CWRU
@@ -699,10 +768,12 @@ wider: LogReg v3 (0.9974), the 1D CNN (0.9964), XGBoost v3 (0.9958) and MiniRock
 (0.9863) generalise strongly to the held-out fault size while the TCN reaches 0.8025, and
 the saturated validation score does not predict it. On Paderborn every model is below
 chance on the unseen test bearings, so the dataset contributes a methodological lesson
-and no ranking (Section~\ref{sec:res-paderborn}). Across the three datasets MiniRocket
-(average rank 2.3) and LogReg v3 (average rank 3.0) are the most consistent families
-run on all three benchmarks, confirming that no single deep architecture wins everywhere
-and that the split is a stronger determinant of the score than the architecture.
+and no ranking (Section~\ref{sec:res-paderborn}). Because Paderborn is a one-bearing-per-
+class diagnostic, the average rank is computed over FordA and CWRU only; the Paderborn
+column is shown for completeness but does not enter the rank. LogReg v3 (average rank
+1.5) and MiniRocket (2.5) are the most consistent families over the two ranked datasets,
+confirming that no single deep architecture wins everywhere and that the split is a
+stronger determinant of the score than the architecture.
 Figures~\ref{fig:r4heat} and~\ref{fig:r4tost} show the same comparison as a heatmap and
 as the equivalence tests; the CWRU panel of the forest plot has a different horizontal
 scale because the TCN gap there is an order of magnitude larger than every FordA gap.
@@ -719,9 +790,11 @@ the unseen bearings.}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_r4_tost.png}
-\caption{Paired-bootstrap TOST: difference in macro-F1 with its 90\% interval, by
-dataset. Dotted lines mark $\pm0.01$ and dashed lines $\pm0.02$; a pair is equivalent
-when the interval lies inside the margin. Note the different scale of the CWRU panel.}
+\caption{Seed-42 paired-bootstrap TOST: difference in macro-F1 with its 90\% interval,
+by dataset. Dotted lines mark $\pm0.01$ and dashed lines $\pm0.02$. These single-seed
+intervals are descriptive; the multi-seed FordA check and the CWRU recording-level block
+bootstrap in Section~\ref{sec:results} are authoritative for the headline claims. Note
+the different scale of the CWRU panel.}
 \label{fig:r4tost}
 \end{figure*}
 
@@ -746,9 +819,12 @@ probabilities away from 0 and 1. The convolutional models (1D CNN raw ECE 0.018,
 0.017, InceptionTime 0.018) improve further to 0.008--0.010 with Platt or temperature
 scaling. Table~\ref{tab:thresholds} shows the effect of choosing decision thresholds on
 the FordA validation split for a target recall of 0.95 or asymmetric FN:FP cost ratios
-(1:1, 5:1, 10:1) and applying them once to the test set: under a 5:1 missed-fault cost,
-InceptionTime and TCN reduce test false negatives to 5 (at 105--135 false positives),
-1D CNN to 14, RF v3 to 11, and LogReg v3 to 19 (at 82 false positives).
+(1:1, 5:1, 10:1) and applying them once to the test set. Because FordA does not identify
+which label is the faulty condition, these FN/FP counts are a sensitivity analysis with
+respect to the conventional positive class (label $+1$), not a physical missed-fault
+count. Under a 5:1 cost ratio, InceptionTime and TCN reduce test false negatives to 5 (at
+105--135 false positives), 1D CNN to 14, RF v3 to 11, and LogReg v3 to 19 (at 82 false
+positives).
 Figure~\ref{fig:r4reliability} shows the corresponding reliability diagrams: the CWRU
 models sit close to the diagonal, whereas the Paderborn models are far above it, i.e.\@
 confident and wrong.
@@ -798,9 +874,16 @@ is 0.63\,ms for the 1D CNN, 1.34\,ms for LogReg v3 (including FFT extraction), a
 3.38\,ms for the TCN. Through the FastAPI service endpoint (JSON parsing, Pydantic
 validation, z-normalisation and model forward pass), the 1D CNN achieves p50/p95
 latencies of 0.87/0.95\,ms at concurrency~1, 2.37/4.25\,ms at concurrency~4, and
-9.09/12.10\,ms at concurrency~16, with a cold-start load time of 2.58\,ms.
-Figure~\ref{fig:r4cost} places accuracy against training time: the deep models buy at
-most one point of macro-F1 for two to four orders of magnitude more compute.
+9.09/12.10\,ms at concurrency~16, with a cold-start load time of 2.58\,ms. Under an
+identical single-thread FastAPI benchmark comparing the three core families on the same
+host (200 requests after 30 warm-up requests), the p50/p95 latencies at concurrency~1 are
+3.11/4.05\,ms for the 1D CNN, 3.18/4.32\,ms for LogReg v3 and 3.64/6.19\,ms for
+MiniRocket. At concurrency~4 they are 10.60/24.61\,ms, 11.47/31.11\,ms and
+11.74/27.15\,ms respectively. All three meet a 35\,ms p95 budget at concurrency up to
+four; the 1D CNN has a small edge in the tail, while LogReg v3 avoids loading a deep
+network and retains the calibration advantage. Figure~\ref{fig:r4cost} places accuracy
+against training time: the deep models buy at most one point of macro-F1 for two to four
+orders of magnitude more compute.
 
 \begin{figure}[htbp]
 \centering
@@ -816,31 +899,35 @@ more compute for at most one point of macro-F1.}
 Table~\ref{tab:lit} places the FordA numbers next to published results obtained on the
 same official split. WEASEL reaches 0.9765 and the five-network InceptionTime ensemble
 reaches 0.9689 in the comparison of Barroquero et al.~\cite{barroquero2021}, above our
-single-network InceptionTime (0.9518), MiniRocket (0.9484) and LogReg v3 (0.9401). The
-remaining gap is expected: published benchmarks use a 5-network InceptionTime ensemble
-trained on 100\% of the official training file for 1{,}500 epochs, whereas our protocol
-carves out 20\% of the training file for validation, caps final training at 20 epochs on
-CPU, and evaluates a single network across five seeds without test-set peeking.
+single-network InceptionTime (0.9518 accuracy), MiniRocket (0.9485) and LogReg v3
+(0.9402). The remaining gap is expected: published benchmarks use a 5-network
+InceptionTime ensemble trained on 100\% of the official training file for 1{,}500 epochs,
+whereas our protocol carves out 20\% of the training file for validation, caps final
+training at 40 epochs on CPU, and evaluates a single network across five seeds without
+test-set peeking.
 
 \begin{table}[t]
 \centering
 \caption{FordA test accuracy reported in the literature on the official split, with the
-numbers verified in the cited source. Our entries are the Round-4 five-seed means.}
+numbers verified in the cited source. Our entries report exact test accuracy (five-seed
+means) from Appendix~\ref{app:perseed}.}
 \label{tab:lit}
-\small
+\footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
 Method & Accuracy & Source \\
 \midrule
 WEASEL & 0.9765 & \cite{barroquero2021} \\
 InceptionTime (5-net ensemble) & 0.9689 & \cite{barroquero2021} \\
-This work (InceptionTime, single net) & 0.9518 & Table~\ref{tab:forda} \\
-This work (MiniRocket) & 0.9484 & Table~\ref{tab:forda} \\
-This work (LogReg v3) & 0.9401 & Table~\ref{tab:forda} \\
+This work (InceptionTime, single net) & 0.9518 & Appendix~\ref{app:perseed} \\
+This work (MiniRocket) & 0.9485 & Appendix~\ref{app:perseed} \\
+This work (LogReg v3) & 0.9402 & Appendix~\ref{app:perseed} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \par\smallskip\footnotesize FordA is nearly balanced (681/639), so accuracy and
-macro-F1 differ by less than 0.001; our entries report macro-F1.
+macro-F1 differ by less than 0.001 for the leading models; the three internal rows are
+accuracies, not macro-F1 values.
 \end{table}
 
 \section{Discussion}\label{sec:discussion}
@@ -851,8 +938,10 @@ close on FordA, where the five v3 classical means span 0.9378--0.9401, matching 
 (0.9366) and TCN (0.9398), while single-network InceptionTime reaches 0.9518 and
 MiniRocket 0.9484. The larger effect is the representation: moving from v1 to v3 changes a classical
 model's test macro-F1 by +0.17 to +0.25, far more than moving from a linear model to a
-deep network. On CWRU, LogReg v3 (0.9974) and the 1D CNN (0.9964) are statistically
-equivalent at $\delta=0.01$, while the TCN reaches 0.8025 across the five seeds.
+deep network. On CWRU, LogReg v3 (0.9974) and the 1D CNN (0.9964) both lead the
+held-out fault-size split, while the TCN reaches 0.8025 across the five seeds; the
+recording-level block bootstrap is wide, so we treat this ranking as descriptive rather
+than as a set of confirmed pair equivalences.
 
 \paragraph{RQ2 --- representation versus architecture.}
 The factorial comparison supports a simple statement: with a descriptor that resolves
@@ -870,10 +959,13 @@ CWRU and Paderborn were run with v3 only, so the representation effect is establ
 on one dataset and assumed, not measured, on the other two. The architecture ranking does not survive intact. CWRU's validation split is
 saturated because it shares bearing identity with training, so tuning is a tie among
 perfect scores and the test ranking reflects generalisation to an unseen fault size
-rather than the validation ranking. Paderborn, with unseen bearings, is harder still.
-A study that reported only FordA would have concluded that the families are
-interchangeable; the second and third datasets show that the conclusion is
-dataset-dependent, and that the split, not the model, often decides the score.
+rather than the validation ranking. Paderborn, with unseen bearings, is harder still; a
+dedicated label/channel audit and four balanced rotations confirm that the collapse is a
+bearing-identity confound rather than a loading bug, so the dataset is retained as a
+diagnostic and excluded from the ranking. A study that reported only FordA would have
+concluded that the families are interchangeable; the second and third datasets show that
+the conclusion is dataset-dependent, and that the split, not the model, often decides the
+score.
 
 \paragraph{RQ4 --- calibration.}
 On FordA, the v3 classical models (except Random Forest) and the convolutional networks
@@ -895,7 +987,8 @@ cost is acceptable, InceptionTime (0.9518 on FordA) or MiniRocket (0.9484 on For
 0.9863 on CWRU) is the strongest raw-series classifier; when instant retraining
 (0.02--0.08\,s), interpretability, out-of-the-box probability calibration (ECE 0.011) and
 minimal memory footprint are prioritised, LogReg v3 (0.9401 on FordA, 0.9974 on CWRU,
-equivalent to the 1D CNN within $\delta=0.02$) is the best cost-aware baseline.
+equivalent to the 1D CNN and TCN within $\delta=0.02$ on FordA) is the best cost-aware
+baseline.
 
 \paragraph{What the negative results mean.}
 A null difference is not a claim of equality. The TOST table distinguishes three
@@ -929,12 +1022,16 @@ carve-out used for every tuning decision, up to 20 trials per family, five seeds
 test evaluation per final model, and equivalence tests instead of significance claims.
 The main lesson is that the representation dominates the architecture. A descriptor that
 resolves the part of the spectrum where the classes differ lifts every classical model by
-17 to 25 macro-F1 points on FordA; once that is done, LogReg v3 (0.9401) is statistically
-equivalent to the 1D CNN (0.9366) within $\delta=0.02$, while
-InceptionTime (0.9518) and MiniRocket (0.9484) achieve the highest raw-series scores.
-On CWRU, LogReg v3 (0.9974) and the 1D CNN (0.9964) are equivalent at $\delta=0.01$ on an
-unseen fault size while the TCN reaches 0.8025, and on Paderborn the strict bearing-wise
-split exposes bearing-identity confounding across all families.
+17 to 25 macro-F1 points on FordA; a controlled ablation attributes just over half of the
+total v3 gain to the finer 16-band spectrum and the remainder to supervised band
+placement. Once that is done, LogReg v3 (0.9401) is statistically equivalent to the 1D
+CNN (0.9366) and TCN (0.9398) within $\delta=0.02$, while InceptionTime (0.9518) and
+MiniRocket (0.9484) achieve the highest raw-series scores. On CWRU, LogReg v3 (0.9974)
+and the 1D CNN (0.9964) lead the held-out fault size while the TCN drops to 0.8025; the
+follow-up three-rotation protocol lowers all leading scores to 0.53--0.57, and on
+Paderborn the strict bearing-wise split exposes bearing-identity confounding across all
+families. The cross-dataset ranking is therefore computed on FordA and CWRU only;
+Paderborn is retained as a diagnostic.
 
 For deployment we retain LogReg v3 as the ultra-fast, calibrated feature-based baseline
 (0.02\,s training, 1.34\,ms end-to-end inference, raw ECE 0.011) and 1D CNN /
@@ -1159,7 +1256,7 @@ Conference of the Prognostics and Health Management Society (PHME)}, 2016.
 \section{Selected configurations}
 \input{appendix_configs}
 
-\section{Per-seed results}
+\section{Per-seed results}\label{app:perseed}
 \input{appendix_perseed}
 
 Figure~\ref{fig:r4perseed} summarises the same per-seed results as a strip plot.
