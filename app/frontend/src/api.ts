@@ -2,9 +2,11 @@ import type {
   Alert,
   Asset,
   CreateSiteInput,
+  InferenceHealth,
   LoginResponse,
   Site,
   UserProfile,
+  WorkOrder,
 } from './types';
 
 /**
@@ -142,12 +144,25 @@ async function readErrorMessage(response: Response): Promise<string> {
   try {
     const payload: unknown = await response.json();
     if (payload && typeof payload === 'object') {
-      const error = payload as { message?: unknown; error?: unknown };
-      if (typeof error.message === 'string' && error.message.trim()) {
-        return error.message;
+      const problem = payload as {
+        title?: unknown;
+        detail?: unknown;
+        instance?: unknown;
+        message?: unknown;
+        error?: unknown;
+      };
+      if (typeof problem.detail === 'string' && problem.detail.trim()) {
+        const title =
+          typeof problem.title === 'string' && problem.title.trim()
+            ? `${problem.title.trim()}: `
+            : '';
+        return `${title}${problem.detail.trim()}`;
       }
-      if (typeof error.error === 'string' && error.error.trim()) {
-        return error.error;
+      if (typeof problem.message === 'string' && problem.message.trim()) {
+        return problem.message;
+      }
+      if (typeof problem.error === 'string' && problem.error.trim()) {
+        return problem.error;
       }
     }
   } catch {
@@ -196,8 +211,38 @@ export function listOpenAlerts(): Promise<Alert[]> {
   return request<Alert[]>('/api/v1/alerts?status=OPEN');
 }
 
+export function listAlerts(): Promise<Alert[]> {
+  return request<Alert[]>('/api/v1/alerts');
+}
+
 export function acknowledgeAlert(alertId: string): Promise<Alert> {
   return request<Alert>(`/api/v1/alerts/${encodeURIComponent(alertId)}/ack`, {
     method: 'POST',
   });
+}
+
+export function closeAlert(alertId: string): Promise<Alert> {
+  return request<Alert>(`/api/v1/alerts/${encodeURIComponent(alertId)}/close`, {
+    method: 'POST',
+  });
+}
+
+export function listWorkOrders(): Promise<WorkOrder[]> {
+  return request<WorkOrder[]>('/api/v1/work-orders');
+}
+
+export function startWorkOrder(id: string): Promise<WorkOrder> {
+  return request<WorkOrder>(`/api/v1/work-orders/${encodeURIComponent(id)}/start`, {
+    method: 'POST',
+  });
+}
+
+export function completeWorkOrder(id: string): Promise<WorkOrder> {
+  return request<WorkOrder>(`/api/v1/work-orders/${encodeURIComponent(id)}/complete`, {
+    method: 'POST',
+  });
+}
+
+export function fetchInferenceHealth(): Promise<InferenceHealth> {
+  return request<InferenceHealth>('/api/v1/platform/inference-health', { auth: false });
 }

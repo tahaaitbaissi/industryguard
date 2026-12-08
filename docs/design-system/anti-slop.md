@@ -1,31 +1,28 @@
 # Anti-slop checklist
 
-The design is reviewed visually, not only by reading code.
+Review visually, not only by reading code.
 
 ## Hard bans
 
-- Gradients of any kind, especially purple/blue “AI” gradients.
-- Glassmorphism, glow, neon, blurred blobs, floating cards.
-- Emoji or decorative check marks in the interface.
-- Lorem ipsum, “John Doe”, “Jane Doe”, “Acme Corp”, “foo/bar” as sample copy.
-- Raw hex/rgb/hsl values in `app/frontend/src` outside `docs/design-system/tokens.css`.
-- More than one primary accent; action color is near-black.
-- Excessive pills; badges are 4 px rectangles, status is a dot + text.
+- CSS gradients of any kind (`linear-gradient`, `radial-gradient`, conic).
+- Glassmorphism (`backdrop-blur`), neon glow, blurred blobs, decorative illustrations.
+- Emoji in navigation, badges, table headers or empty states.
+- Purple/blue decorative gradients; accent blue is only a primary action.
+- More than one accent color; status colors are the only other strong color.
+- Color-only status: every state needs dot/border + uppercase mono tag + Lucide icon.
+- Excessive pills; badges are 4 px rectangles, not capsules.
+- Raw hex/rgb/hsl values in `app/frontend/src` outside the token file.
+- Lorem ipsum, `John Doe`, `Acme Corp`, `foo/bar` sample copy.
 - Entrance animations, hover lifts, parallax, shimmer, animated backgrounds.
-- Icons used as decoration; icons only when they clarify an action (e.g. refresh).
+- Duplicate date pickers or filter bars inside KPI cards.
 - Card-inside-card nesting without a structural reason.
 
 ## Review workflow
 
-1. Run `cd app/frontend && npm run lint:design && npm run build`.
+1. `cd app/frontend && npm run lint:design && npm run build`.
 2. Open the app at 1440×900 and 390×844.
-3. Check the login, dashboard, empty state, error state and a narrow table.
-4. Confirm:
-   - the page reads without color (grayscale hierarchy still works);
-   - severity is the only strong color;
-   - headings, body and metadata have distinct sizes;
-   - every control has a clear label and focus state;
-   - no element overflows horizontally;
-   - copy is domain-specific.
-5. Compare the rendered result to `DESIGN.md`. If it diverges, fix the code or update the
-   design system deliberately — never add a one-off style.
+3. Check login, overview, alert queue, sites, assets, work orders, empty state and error
+   state; open an alert drawer.
+4. Confirm grayscale hierarchy still works, status colors are the only strong colors,
+   tables stay dense at 40 px rows, and no content overflows.
+5. Compare against `DESIGN.md`; fix code or update the design system deliberately.

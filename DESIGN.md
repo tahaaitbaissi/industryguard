@@ -1,124 +1,155 @@
-# IndustryGuard design system
+---
+name: IndustryGuard Control Plane Design System
+platform: Web (React + TypeScript + Tailwind CSS + shadcn/ui)
+colors:
+  bg-canvas: "#0B0E14"
+  bg-surface: "#121721"
+  bg-surface-elevated: "#19202E"
+  border-subtle: "#263042"
+  border-strong: "#384661"
+  text-primary: "#F1F5F9"
+  text-secondary: "#94A3B8"
+  text-muted: "#64748B"
+  accent-primary: "#2563EB"
+  accent-primary-hover: "#1D4ED8"
+  status-healthy: "#16A34A"
+  status-warning: "#D97706"
+  status-critical: "#DC2626"
+  status-degraded: "#7C3AED"
+  status-neutral: "#475569"
+typography:
+  sans:
+    fontFamily: "Inter, system-ui, sans-serif"
+    h1: { fontSize: "24px", fontWeight: "600", lineHeight: "32px", letterSpacing: "-0.02em" }
+    h2: { fontSize: "18px", fontWeight: "600", lineHeight: "26px", letterSpacing: "-0.01em" }
+    h3: { fontSize: "14px", fontWeight: "600", lineHeight: "20px", letterSpacing: "0em" }
+    body: { fontSize: "14px", fontWeight: "400", lineHeight: "20px" }
+    label: { fontSize: "12px", fontWeight: "500", lineHeight: "16px", letterSpacing: "0.02em" }
+  mono:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    metric: { fontSize: "20px", fontWeight: "600", lineHeight: "28px", fontVariantNumeric: "tabular-nums" }
+    code: { fontSize: "12px", fontWeight: "400", lineHeight: "18px", fontVariantNumeric: "tabular-nums" }
+spacing:
+  baseUnit: "4px"
+  cardPadding: "16px"
+  sectionGap: "20px"
+  tableRowHeight: "40px"
+rounded:
+  none: "0px"
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+elevation:
+  flat: "none"
+  borderOnly: "1px solid {colors.border-subtle}"
+  popover: "0 4px 12px rgba(0, 0, 0, 0.45)"
+---
 
-> **Status:** provisional. This file defines the current shipped UI. If the project owner
-> supplies a final `DESIGN.md`, that file replaces this one and becomes the single source
-> of truth. Do not keep two competing versions.
+## 1. Overview & Aesthetic Direction
 
-## Aesthetic direction
+IndustryGuard is a high-reliability industrial predictive maintenance platform. The
+interface follows an **Industrial Telemetry Precision** aesthetic inspired by Grafana,
+Linear, and Datadog: dense, high-contrast, utilitarian, and calm under alarm conditions.
+Every pixel exists to help operators, reliability engineers, technicians, and data
+scientists diagnose equipment health (`Site > ProductionLine > Asset > Component > Sensor`)
+without visual fatigue.
 
-**An instrument panel, not a marketing page.** IndustryGuard is used by reliability
-engineers during a shift: the screen should be quiet, dense and predictable. Information
-hierarchy does the work; color is reserved for state. Nothing floats, glows or competes
-with the data.
+## 2. Color Roles & Semantic Constraints
 
-Three adjectives: **industrial, plain-spoken, precise.**
+- **Canvas & Surfaces:** Use `{colors.bg-canvas}` for the global viewport and
+  `{colors.bg-surface}` for cards, sidebars, and data tables. Separate panels using
+  `1px solid {colors.border-subtle}` rather than drop shadows.
+- **Primary Action:** Reserve `{colors.accent-primary}` strictly for primary
+  state-mutating CTAs (`Acknowledge Alert`, `Promote to Production`, `Create Work Order`,
+  `Activate Asset`). Never use it for decorative banners or chart fills.
+- **Domain State Encoding (Never Color-Only):** Every status badge must pair a semantic
+  color dot/border with an explicit uppercase monospace tag and icon:
+  - `HEALTHY` / `ACTIVE` / `PRODUCTION`: `{colors.status-healthy}`
+  - `WARNING` / `ACKNOWLEDGED` / `STAGING` / `PENDING`: `{colors.status-warning}`
+  - `CRITICAL` / `OPEN` / `DRIFT_DETECTED` / `FAILED`: `{colors.status-critical}`
+  - `PENDING_ANALYSIS` (Circuit Breaker Open / Inference Degraded):
+    `{colors.status-degraded}`
+  - `CLOSED` / `ARCHIVED` / `DRAFT`: `{colors.status-neutral}`
 
-## Principles
+## 3. Typography & Telemetry Formatting
 
-1. **Information first.** Every element either carries data or performs an action.
-2. **Neutral by default.** Black, white and warm gray. Severity is the only strong color.
-3. **Flat surfaces.** Borders and spacing create structure. No gradients, glass, glow or
-   decorative shadows.
-4. **One accent.** Primary actions are near-black; there is no brand orange.
-5. **Real content.** Domain language only. No lorem ipsum, "John Doe", "Acme Corp" or
-   emoji used as decoration.
-6. **Restrained motion.** State changes only. No entrance animations, parallax or hover
-   lifts.
+- **Tabular Numerals Everywhere:** All sensor sampling rates (`12,000 Hz`), prediction
+  confidence scores (`0.93`), latencies (`p99 142 ms`), MTBF/MTTR hours, and timestamps
+  (always UTC ISO-8601, e.g., `2026-12-06 10:15:02 UTC`) MUST render in
+  `{typography.mono}` with `tabular-nums`.
+- **Asset & Entity Identifiers:** Display truncated UUIDs (`7f3a...`) and asset codes
+  (`PUMP-L2-04`) in `{typography.mono}` with a one-click copy button.
 
-## Palette
+## 4. Layout & Navigation Architecture
 
-Raw values live only in [`docs/design-system/tokens.css`](docs/design-system/tokens.css).
-Feature code uses the semantic token names.
+- **Shell:** Fixed left navigation rail (`220px`, collapsible to `56px`) grouped by bounded
+  context:
+  1. *Operations:* Live Fleet Overview, Alerts Queue (`OPEN` / `ACKNOWLEDGED`), Work Orders
+  2. *Asset Registry:* Sites & Production Lines Hierarchy, Sensors & DataSources, Asset
+     Onboarding Wizard
+  3. *Analytics & MLOps:* Model Registry (`STAGING` vs `PRODUCTION`), Drift Reports (PSI),
+     Feature Sets
+  4. *Reporting & Admin:* KPIs (MTBF, MTTR, Availability, False Positive Rate), Scheduled
+     Exports, Tenants & RBAC
+- **Top Context Bar (`48px`):** Displays active `Tenant` badge, global `Site / Line` scope
+  filter, UTC system clock, and an explicit health indicator for the inference pipeline
+  (`Inference: Nominal` vs `Degraded — Buffering`).
+- **Detail Inspection:** Clicking an Alert, Asset, Work Order, or Model Version opens a
+  right-hand slide-over drawer (`480px`–`640px`) preserving table scroll position and
+  filter state.
 
-| Token | Value | Job |
-|---|---|---|
-| `--color-canvas` | `#f5f5f2` | page background |
-| `--color-surface` | `#ffffff` | cards, panels, inputs |
-| `--color-surface-subtle` | `#fafaf7` | table headers, inset forms |
-| `--color-sidebar` | `#fbfbf8` | navigation rail |
-| `--color-text-primary` | `#171717` | headings, values |
-| `--color-text-secondary` | `#52524c` | body copy |
-| `--color-text-muted` | `#8a8a82` | labels, metadata |
-| `--color-border` | `#e4e4de` | default divider |
-| `--color-border-strong` | `#d2d2ca` | input and button borders |
-| `--color-action` | `#1c1c1c` | primary button |
-| `--color-danger` | `#b42318` | destructive state |
-| `--color-warning` | `#b54708` | medium severity |
-| `--color-success` | `#067647` | active / all clear |
-| `--color-info` | `#175cd3` | informational state |
+## 5. Core Domain Components
 
-Severity has four token groups (`low`, `medium`, `high`, `critical`) each with `text`,
-`surface`, `border` and `accent`. Use the group, never a raw hue.
+- **Alert Triage Table (`alert-service`):**
+  - Compact `40px` row height. Columns: Severity, Asset (`Code + Line`), Predicted Fault
+    Class (`OUTER_RACE`, `INNER_RACE`), Confidence (`%`), Confirmations (`3/3`), SLA Timer,
+    Status, Primary Action.
+  - Enforce domain state machine in UI: `Close Alert` action is disabled with tooltip
+    `"Must be acknowledged before closing"` (HTTP 422 rule) until status is
+    `ACKNOWLEDGED`.
+- **Technician Feedback Form (`maintenance-service`):**
+  - Required to close a `WorkOrder`. Structured radio group for `Verdict` (`CONFIRMED` vs
+    `FALSE_POSITIVE`), searchable `Root Cause` selector, `Confirmed Label`, and
+    `SparePart` SKU/quantity rows.
+- **Model Promotion Gate (`model-registry-service`):**
+  - Side-by-side metric comparison table (`STAGING` candidate vs current `PRODUCTION`
+    version), SHA-256 artifact checksum verification badge, and explicit confirmation
+    modal for `PLATFORM_ADMIN` promotion.
+- **Asset Onboarding Stepper (`asset-service` + `ingestion-service`):**
+  - 4-step linear wizard (`1. Site & Line` → `2. Asset & Components` → `3. Sensors &
+    Bindings` → `4. Test Measurement Validation`). Step 4 displays live `202 Accepted` /
+    `400 Rejected` payload feedback before enabling `Activate Asset`.
 
-## Typography
+## 6. Interaction States & Resilience UX
 
-- Family: `--font-body` (Inter when available, then the system UI stack).
-- Code and IDs: `--font-code`.
-- Body: 14 px / 1.5.
-- Page title: 24 px, 600, tracking −0.025em.
-- Panel title: 13 px, 600.
-- Table header / metric label: 10 px, 600, uppercase, tracking 0.06em.
-- Table body: 12 px.
-- Metadata: 10–11 px, muted.
-- Numbers use `font-variant-numeric: tabular-nums`.
+- **Graceful Degradation Banner:** When `inference-service` circuit breaker is open,
+  display a non-blocking top banner (`{colors.status-degraded}`) stating: *"Telemetry
+  ingestion active. ML inference delayed — predictions queued for automatic replay."*
+- **Empty & Error States:** Never render blank panels. Empty queues show the exact active
+  filter query and a `Reset Filters` button. API errors parse RFC 7807
+  `application/problem+json` (`title`, `detail`, `instance`) into actionable inline
+  alerts.
 
-## Layout and spacing
+## 7. Strict Anti-Slop Do's & Don'ts
 
-- 4 px base scale, tokens `--space-1` to `--space-7`.
-- App shell: 224 px sidebar + fluid content, max content width 1160 px.
-- Panel radius `--radius-panel` (8 px); controls `--radius-control` (6 px); badges
-  `--radius-badge` (4 px).
-- Desktop: metrics strip, full-width alert queue, then a two-column sites/assets grid.
-- Below 880 px: sidebar becomes a top bar; below 640 px: metrics and tables stack.
+- **DO** use crisp 1px borders, high-density tables, and monochromatic neutral surfaces so
+  red/amber fault states immediately command attention.
+- **DO** implement full keyboard focus rings (`2px solid {colors.accent-primary}`), loading
+  skeletons matching exact table row heights, and disabled states for unauthorized RBAC
+  roles (`VIEWER` vs `OPERATOR`).
+- **DON'T** use any CSS gradients (`linear-gradient`, `radial-gradient`), glassmorphism
+  (`backdrop-blur`), neon glows, or decorative background illustrations.
+- **DON'T** use emojis anywhere in navigation labels, status badges, table headers, or
+  empty states—use Lucide icons (`16px`, `1.5px` stroke) exclusively.
+- **DON'T** duplicate date pickers or filter bars inside individual KPI cards; use one
+  unified page-level filter bar.
 
-## Component patterns
+## 8. Implementation Contract
 
-- **Library:** the shared primitives below are the local component library. Complex
-  overlays/menus use Radix UI or shadcn primitives; do not hand-roll them or add a
-  dependency without a design-system note.
-- **Button:** 36 px high, 6 px radius, 13 px/500. Primary near-black; secondary white with
-  a border; ghost text-only. No shadows.
-- **Input:** 38 px high, 1 px border, focus is a black border plus a 3 px soft ring.
-- **Panel:** white surface, 1 px border, 8 px radius. Header has title, one-line
-  description and a muted count.
-- **Metric:** label above a 26 px tabular value; three cells in one bordered strip.
-- **Table:** 1 px outer border, muted header row, 1 px row dividers, no zebra striping.
-  On phones each row becomes a labeled stack.
-- **Alert row:** 3 px severity bar on the left, severity badge, timestamp, message, asset
-  reference and a secondary Acknowledge button. No card shadow.
-- **Status:** 5 px dot + text. Active is green; inactive is muted.
-- **Login:** one 390 px card on the canvas. Wordmark, heading, two fields, primary button,
-  demo-account block. No hero or illustration.
-
-Detailed class and markup rules: [`docs/design-system/components.md`](docs/design-system/components.md).
-Page recipes: [`docs/design-system/patterns.md`](docs/design-system/patterns.md).
-
-## Motion
-
-- Only the loading spinner animates.
-- Hover, focus and active states are 120 ms color/border transitions.
-- No entrance animations, transforms, parallax, skeleton shimmer or animated gradients.
-
-## Ban list
-
-- Purple/blue gradients; any gradient as decoration.
-- Floating glass cards, glow, neon, blurred blobs.
-- Card-inside-card nesting without a structural reason.
-- Excessive pills; badges are rectangular with a 4 px radius.
-- Emoji as UI or decoration; decorative check marks.
-- Placeholder names (`John Doe`, `Acme Corp`) and lorem ipsum.
-- Raw hex/rgb/hsl colors in `app/frontend/src` outside the token file.
-- More than one accent color for actions.
-
-See [`docs/design-system/anti-slop.md`](docs/design-system/anti-slop.md) for the review
-checklist.
-
-## Enforcement
-
-- `cd app/frontend && npm run lint:design` fails on raw colors, gradients, emoji and
-  placeholder copy in `src/`.
-- `npm run build` runs the design lint before TypeScript and Vite.
-- UI work must be reviewed in a browser at **1440×900** and **390×844**, including empty,
-  error and loading states.
-- `` and `` point every agent at this file and
-  [`docs/design-system/`](docs/design-system/).
+- Tokens: `docs/design-system/tokens.css`, exposed to Tailwind through semantic names.
+- Components: shadcn/ui primitives in `app/frontend/src/components/ui`, composed in
+  feature components. Do not invent one-off buttons, inputs, badges or tables.
+- Enforcement: `cd app/frontend && npm run lint:design && npm run build`. Raw colors,
+  gradients, emoji and placeholder copy fail the build.
+- Review: rendered pages at 1440×900 and 390×844, including empty, loading and error
+  states. `npm run dev` on port 5173.

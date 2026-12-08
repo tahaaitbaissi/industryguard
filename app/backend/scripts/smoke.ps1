@@ -29,6 +29,7 @@ $assetPort = if ($env:ASSET_PORT) { $env:ASSET_PORT } else { 9082 }
 $ingestionPort = if ($env:INGESTION_PORT) { $env:INGESTION_PORT } else { 9083 }
 $inferencePort = if ($env:INFERENCE_PORT) { $env:INFERENCE_PORT } else { 9084 }
 $alertPort = if ($env:ALERT_PORT) { $env:ALERT_PORT } else { 9085 }
+$maintenancePort = if ($env:MAINTENANCE_PORT) { $env:MAINTENANCE_PORT } else { 9086 }
 
 $started = @()
 
@@ -99,10 +100,11 @@ Ensure-Service "asset" $assetPort (Join-Path $platform "asset-service\target\ass
 Ensure-Service "ingestion" $ingestionPort (Join-Path $platform "ingestion-service\target\ingestion-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "inference" $inferencePort (Join-Path $platform "inference-service\target\inference-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "alert" $alertPort (Join-Path $platform "alert-service\target\alert-service-1.0.0-SNAPSHOT.jar")
+Ensure-Service "maintenance" $maintenancePort (Join-Path $platform "maintenance-service\target\maintenance-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "gateway" $gatewayPort (Join-Path $platform "gateway\target\gateway-1.0.0-SNAPSHOT.jar")
 
 Write-Host "== Waiting for health =="
-$ports = @($gatewayPort, $identityPort, $assetPort, $ingestionPort, $inferencePort, $alertPort)
+$ports = @($gatewayPort, $identityPort, $assetPort, $ingestionPort, $inferencePort, $alertPort, $maintenancePort)
 $deadline = (Get-Date).AddSeconds(120)
 $up = 0
 while ((Get-Date) -lt $deadline) {
@@ -246,3 +248,5 @@ try {
         }
     }
 }
+
+exit 0

@@ -1,88 +1,62 @@
 # Components
 
-All components are plain React + CSS. There is no UI framework; primitives are shared
-classes, not per-page inventions. This is the local component library: use it first. For
-overlays, menus, dialogs, popovers or toasts, use Radix UI / shadcn primitives rather than
-hand-rolling; add a design-system note before introducing a dependency.
+The local component library is `app/frontend/src/components/ui`, built shadcn-style on
+Radix primitives. Feature code composes these; it does not invent buttons, inputs, badges,
+tables or drawers.
 
 ## Buttons
 
-```tsx
-<button className="btn btn-primary">Sign in</button>
-<button className="btn btn-secondary btn-small">Acknowledge</button>
-<button className="btn btn-ghost btn-block">Sign out</button>
-```
+`Button` variants: `primary`, `secondary`, `ghost`, `outline`, `destructive`.
+Sizes: `default` (36 px), `sm` (32 px), `icon`, `icon-sm`.
 
-- `.btn` is the base: 36 px, 500 weight, 6 px radius, 120 ms color transition.
-- `.btn-primary` is near-black. There is one primary action per view.
-- `.btn-secondary` is white with a border.
-- `.btn-ghost` is for low-emphasis navigation/utility actions.
-- `.btn-small` is 30 px; `.btn-block` fills its container.
-- Never use an inline color, shadow or gradient on a button.
+- `primary` uses accent blue and is reserved for state-mutating CTAs: Acknowledge, Create
+  site, Complete work order, model promotion.
+- `secondary` is the default table/action button.
+- `ghost` is for navigation and icon actions.
+- Disabled destructive actions carry a `title` explaining the rule (for example
+  `Must be acknowledged before closing`).
+- No shadows, gradients or per-page colors.
 
 ## Inputs
 
-```tsx
-<div className="field">
-  <label htmlFor="site-name">Site name</label>
-  <input id="site-name" className="input" />
-</div>
-```
+`Input` is 36 px high, surface-elevated background, 1 px strong border, accent focus ring.
+Always pair with a visible `<label>`; placeholder is not a label.
 
-- Always pair a label with an input; placeholder is not a label.
-- Focus is a black border + 3 px soft ring. Do not recolor per page.
-- Validation messages use `.form-message` plus `.form-error` or `.form-success`.
+## StatusBadge
 
-## Panels
+Every domain state pairs a colored dot/border, a Lucide icon and an uppercase monospace
+label. Never color alone.
 
-```tsx
-<section className="panel" aria-labelledby="sites-heading">
-  <header className="panel-header">
-    <div>
-      <h2 id="sites-heading">Sites</h2>
-      <p>Physical locations in your tenant.</p>
-    </div>
-    <span className="count-badge">4</span>
-  </header>
-  <div className="panel-body">…</div>
-</section>
-```
-
-- One border, 8 px radius, white surface, no shadow.
-- Header: 13 px title, 11 px muted description, muted count.
-- Do not nest cards inside cards unless the inner element is a form or empty/error state.
-
-## Metrics
-
-- Three cells in one bordered strip. Label is 10 px uppercase muted; value is 26 px
-  tabular. No icons, sparklines or colored tiles.
+- healthy: `HEALTHY`, `ACTIVE`, `PRODUCTION`, `DONE`
+- warning: `WARNING`, `ACKNOWLEDGED`, `STAGING`, `PENDING`, `IN_PROGRESS`
+- critical: `CRITICAL`, `OPEN`, `FAILED`
+- degraded: `PENDING_ANALYSIS`, `DEGRADED`
+- neutral: `CLOSED`, `ARCHIVED`, `DRAFT`, unknown
 
 ## Tables
 
-- `.table-wrap` + `.data-table`. Header is muted and uppercase; rows use 1 px dividers;
-  hover is a surface change only.
-- Every body cell carries `data-label` so the mobile stack can label it.
-- Primary cell: `.cell-strong`; secondary line: `.cell-sub`; IDs use `.inline-code`.
-- Status is a dot + text (`.status-pill`), not a filled pill.
-- Criticality is a rectangular `.badge` (4 px radius) with a severity tone class.
+- `Table` primitives from `components/ui/table`; row height is 40 px.
+- Header is 12 px mono uppercase, muted; no zebra striping.
+- Dense four- to seven-column layouts; use truncation, not wrapping, for messages.
+- Row actions stop propagation so opening the detail drawer is separate from acting.
+- Numeric and timestamp cells use mono + `tabular` (`YYYY-MM-DD HH:mm:ss UTC`).
 
-## Alerts
+## Panel
 
-- `.alert-list` of `.alert-card` rows.
-- A 3 px left bar carries severity; the `.badge` and timestamp sit on the top line.
-- Message is 12 px primary text; metadata is 10 px muted.
-- Action is `.btn-secondary.btn-small`; no shadow or lift on hover.
+`Panel` + `PanelHeader` + `PanelBody`: 1 px border, surface background, 8 px radius, no
+shadow. Header: 14 px title, optional muted count, optional action.
 
-## Feedback and state
+## Sheet
 
-- Banners: `.banner-info`, `.banner-error`, `.banner-success`.
-- Loading: `.state-loading` with the single spinner.
-- Error: `.state-error` with message and a retry button.
-- Empty: `.state-empty` (`.state-positive` for all-clear).
-- No illustrations, emoji or decorative marks.
+`Sheet` is the right-hand inspection drawer (480–640 px). Use it for alert, asset and work
+order detail. It preserves the table behind it and has a close control. Title and
+description are required for accessibility.
 
-## Navigation
+## CopyButton
 
-- Sidebar `.nav-link`; active is `.is-active` with a selected surface, not an accent bar.
-- Counts use `.nav-count`; no notification bubbles or badges with gradients.
-- Mobile uses the top bar with brand and sign-out; the sidebar is hidden below 880 px.
+Identifiers and asset codes render in mono with a one-click copy control. Feedback is a
+check icon for 1.2 s; no toast.
+
+## Icons
+
+Lucide only, 16 px default, 1.5 px stroke. No emoji, no decorative illustrations.

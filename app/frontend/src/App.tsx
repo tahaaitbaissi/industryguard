@@ -6,12 +6,13 @@ import {
   hasStoredSession,
   login,
   logout,
-} from './api';
-import { Brand } from './components/Brand';
-import { Dashboard } from './components/Dashboard';
-import { LoginScreen } from './components/LoginScreen';
-import type { UserProfile } from './types';
-import { describeError } from './utils';
+} from '@/api';
+import { Brand } from '@/components/Brand';
+import { Dashboard } from '@/components/Dashboard';
+import { LoginScreen } from '@/components/LoginScreen';
+import { Button } from '@/components/ui/button';
+import type { UserProfile } from '@/types';
+import { describeError } from '@/utils';
 
 interface SessionRecoveryProps {
   message: string;
@@ -21,24 +22,29 @@ interface SessionRecoveryProps {
 
 function SessionRecovery({ message, onRetry, onSignOut }: SessionRecoveryProps) {
   return (
-    <div className="boot-page">
-      <div className="recovery-card">
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <div className="w-full max-w-[420px] rounded-lg border border-line-subtle bg-surface p-6">
         <Brand />
-        <h1>Session check failed</h1>
-        <p>Your saved session could not be validated against the gateway.</p>
-        <div className="banner banner-error" role="alert">
+        <h1 className="mt-6 text-h2 text-content-primary">Session check failed</h1>
+        <p className="mt-1 text-body text-content-secondary">
+          Your saved session could not be validated against the gateway.
+        </p>
+        <div
+          className="mt-4 rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
+          role="alert"
+        >
           {message}
         </div>
-        <div className="recovery-actions">
-          <button type="button" className="btn btn-primary" onClick={onRetry}>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button type="button" variant="primary" size="sm" onClick={onRetry}>
             Try again
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={onSignOut}>
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={onSignOut}>
             Sign out
-          </button>
+          </Button>
         </div>
-        <p className="login-gateway">
-          Gateway <code>{API_BASE_URL}</code>
+        <p className="mt-4 font-mono text-[10px] text-content-muted">
+          Gateway {API_BASE_URL}
         </p>
       </div>
     </div>
@@ -109,11 +115,8 @@ export default function App() {
 
   if (booting) {
     return (
-      <div className="boot-page" role="status">
-        <div className="boot-content">
-          <span className="spinner spinner-dark spinner-lg" aria-hidden="true" />
-          <p>Restoring secure session…</p>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-canvas" role="status">
+        <p className="font-mono text-code text-content-secondary">Restoring secure session…</p>
       </div>
     );
   }

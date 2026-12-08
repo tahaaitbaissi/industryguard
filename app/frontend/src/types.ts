@@ -53,3 +53,21 @@ export interface Alert {
   closedAt: string | null;
   lastPredictionId: string | null;
 }
+
+export interface WorkOrder {
+  id: string;
+  alertId: string;
+  assetId: string;
+  title: string;
+  description: string | null;
+  assignee: string | null;
+  status: string;
+  priority: string;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+}
+
+export interface InferenceHealth {
+  status: string;
+}

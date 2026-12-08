@@ -9,6 +9,12 @@ spring:
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Origin, RETAIN_UNIQUE
       routes:
+        - id: inference-health
+          uri: ${INFERENCE_URL:http://localhost:9084}
+          predicates:
+            - Path=/api/v1/platform/inference-health
+          filters:
+            - RewritePath=/api/v1/platform/inference-health, /actuator/health
         - id: identity
           uri: ${IDENTITY_URL:http://localhost:9081}
           predicates:

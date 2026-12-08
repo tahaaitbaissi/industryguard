@@ -1,39 +1,56 @@
 # Page patterns
 
+## Control-plane shell
+
+- Fixed left rail: 220 px expanded, 56 px collapsed. Groups: Operations, Asset Registry,
+  Analytics & MLOps, Reporting & Admin.
+- Rail items use Lucide icons and labels; collapsed mode shows icons with `title`.
+  Disabled modules stay visibly disabled; do not fake a page.
+- Top context bar: 48 px; tenant badge, site/line scope filter, UTC clock and inference
+  health. No duplicate filter bars inside cards.
+- Main content uses 16 px card padding, 20 px section gap, max width 1600 px.
+- Mobile: rail becomes an off-canvas menu; the top bar keeps tenant and inference state,
+  and a single scope selector sits above the view. No duplicate filter bars inside cards.
+
 ## Login
 
-- Canvas background, one 390 px white card, 32 px padding.
-- Brand, 28 px gap, `Sign in` heading, one sentence of context.
-- Two fields, primary `Sign in`, demo-account block separated by a 1 px rule, gateway
-  footnote.
-- No hero, illustration, marketing headline or split-screen gradient.
+- Centered 400 px surface card on canvas.
+- Brand, `TENANT ACCESS` label, `Sign in` H1, one sentence, two fields, accent primary
+  button.
+- Demo account block with mono credentials and a copy button; gateway footnote.
+- No hero, illustration, gradient or marketing headline.
 
-## Dashboard
+## Fleet overview
 
-- Left 224 px sidebar: brand, anchors to Overview / Open alerts / Sites / Assets, user at
-  the bottom, ghost sign-out.
-- Top bar: section context and tenant ID; on mobile, brand + sign-out.
-- Main: title + one sentence + Refresh; metrics strip; full-width alert queue; two-column
-  sites/assets grid.
-- Alerts come before inventory because incidents are the operator's first job.
+1. Page heading and refresh.
+2. Four metrics: open alerts, acknowledged, assets, work orders.
+3. Alert queue panel (OPEN + ACKNOWLEDGED, newest first).
+4. Sites and assets panels with `View all`.
+5. Drawer opens on row click.
+
+## Alert queue
+
+- One page-level status filter: Active / Open / Acknowledged / Closed / All; show the exact
+  filter query and row count.
+- Table: Severity, Asset (code + site), Diagnosis, Triggered UTC, Status, Action.
+- Acknowledge on OPEN; Close only on ACKNOWLEDGED. Close is disabled with the domain
+  tooltip until acknowledged. Viewer role gets disabled actions.
+- Row click opens the alert drawer; row action buttons stop propagation.
 
 ## Tables on phones
 
-- Below 640 px, hide the table header and render each row as a labeled stack.
-- Each `td` has `data-label`; labels are 9 px uppercase muted.
-- The first cell is the row title (`.cell-strong` + `.cell-sub`).
-- Never leave a horizontally clipped table; use the stack.
+Below 1024 px, tables become labeled stacked rows: status badges, mono identifiers and
+actions remain visible without horizontal clipping. Row density gives way to touch
+targets; desktop keeps the 40 px table rows.
 
-## Loading, empty and error
+## States
 
-- Loading: one line with spinner; no skeleton shimmer.
-- Empty: plain title + sentence; no illustration.
-- Error: message + `Try again`; preserve the section frame.
-- All-clear alerts: `state-positive`, not a celebratory illustration.
+- Loading: skeleton rows at the exact 40 px row height, no shimmer.
+- Empty: title, one sentence, active filter query, `Reset filters` when relevant.
+- Error: inline critical border, RFC 7807 detail, `Try again`.
+- Inference degraded: non-blocking status badge in the top bar; ingestion stays active.
 
 ## Copy
 
-- Use real domain language: site, asset, sensor, measurement, alert, work order.
-- Dates are localized; IDs are shortened with an ellipsis and available in `title`.
-- Do not write “John Doe”, “Acme Corp”, “Lorem ipsum” or emoji as filler.
-- Buttons are verbs: `Sign in`, `Refresh`, `Create site`, `Acknowledge`.
+Real domain language only: site, asset, sensor, measurement, alert, work order. Buttons are
+verbs. No `John Doe`, `Acme Corp`, lorem ipsum or emoji as filler.

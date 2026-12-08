@@ -11,10 +11,10 @@ Spring Cloud Gateway and covers the first console milestone:
   `POST /api/v1/alerts/{id}/ack` and a list refresh;
 - loading, empty and API error states, and a sign-out action that removes the token.
 
-There is no UI framework; the styling is plain CSS in `src/styles.css`, built on the
-repository design system. Read [`../../DESIGN.md`](../../DESIGN.md) and
-[`../../docs/design-system/`](../../docs/design-system/) before changing the UI. Raw
-colors, gradients, emoji and placeholder copy are rejected by `npm run lint:design`.
+Tailwind CSS + shadcn/ui-style primitives (Radix under the hood) with Lucide icons. The
+visual system is defined in [`../../DESIGN.md`](../../DESIGN.md) and
+[`../../docs/design-system/`](../../docs/design-system/). Raw colors, gradients, emoji and
+placeholder copy are rejected by `npm run lint:design`.
 
 ## Prerequisites
 
@@ -99,19 +99,21 @@ token and returns the user to the sign-in screen.
 ```text
 src/
   api.ts                    gateway calls, token storage, typed API errors
-  App.tsx                   session restore, login/logout, routing between screens
+  App.tsx                   session restore, login/logout, screen routing
   types.ts                  API response shapes
-  utils.ts                  formatting helpers
-  hooks/useRemoteList.ts    loading/error/refresh state for list endpoints
+  utils.ts                  UTC formatting, IDs, initials
+  styles.css                Tailwind entry; imports the shared tokens
+  lib/utils.ts              shadcn cn() helper
   components/
-    LoginScreen.tsx         sign-in form and demo-account shortcut
-    Dashboard.tsx           shell, metrics, data loading
-    SitesPanel.tsx          site list and create-site form
-    AssetsPanel.tsx         asset list
-    AlertsPanel.tsx         open alerts and acknowledgement
+    Dashboard.tsx           control-plane shell, scope, navigation, actions
+    LoginScreen.tsx         sign-in form and demo account
     Brand.tsx               wordmark
-    StateViews.tsx          loading, empty and error states
-  styles.css                application styling; imports the shared tokens
+    page.tsx                page header and metric primitives
+    states.tsx              loading, empty and error states
+    ui/                     button, input, table, panel, sheet, status badge, copy, skeleton
+    tables/                 alert, asset, site and work-order tables
+    sheets/                 alert, asset and create-site drawers
+  views/                    overview, alerts, sites, assets, work orders
 scripts/check-design.mjs    design-system lint used by the build
 ```
 

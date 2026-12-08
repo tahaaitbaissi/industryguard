@@ -261,5 +261,22 @@
       "TASK-P09"
     ],
     "passes": true
+  },
+  {
+    "id": "TASK-P18",
+    "phase": "frontend",
+    "title": "Control Plane UI shell and queues",
+    "description": "Align the console to the owner-supplied DESIGN.md: Tailwind + shadcn primitives, dark telemetry shell, alert/site/asset/work-order tables, drawers, scope filter, inference health and mobile layouts.",
+    "acceptance": [
+      "Design lint and production build pass",
+      "Alert triage, site, asset and work-order views render from the gateway",
+      "Alert drawer and create-site drawer work",
+      "Desktop and mobile visual review passes"
+    ],
+    "depends_on": [
+      "TASK-P16",
+      "TASK-P17"
+    ],
+    "passes": true
   }
 ]

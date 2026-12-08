@@ -8,12 +8,12 @@ export function describeError(error: unknown): string {
   return 'Something went wrong. Please try again.';
 }
 
-const timestampFormatter = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
 
-export function formatTimestamp(value: string | null | undefined): string {
+/** Telemetry timestamps are always UTC in `YYYY-MM-DD HH:mm:ss UTC` form. */
+export function formatUtc(value: string | null | undefined): string {
   if (!value) {
     return '—';
   }
@@ -21,7 +21,10 @@ export function formatTimestamp(value: string | null | undefined): string {
   if (Number.isNaN(date.getTime())) {
     return '—';
   }
-  return timestampFormatter.format(date);
+  return (
+    `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ` +
+    `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())} UTC`
+  );
 }
 
 export function shortId(value: string | null | undefined): string {
@@ -45,12 +48,9 @@ export function titleCase(value: string): string {
   if (!value) {
     return '';
   }
-  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+  return value
+    .toLowerCase()
+    .split('_')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 }
-
-/** Maps a severity or criticality label to a CSS tone class. */
-export function toneClass(prefix: string, value: string | null | undefined): string {
-  const key = (value ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '');
-  return `${prefix}-${key || 'unknown'}`;
-}
-

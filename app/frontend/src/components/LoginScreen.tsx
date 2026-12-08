@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { API_BASE_URL } from '../api';
-import { describeError } from '../utils';
-import { Brand } from './Brand';
+import { API_BASE_URL } from '@/api';
+import { describeError } from '@/utils';
+import { Brand } from '@/components/Brand';
+import { Button } from '@/components/ui/button';
+import { CopyButton } from '@/components/ui/copy-button';
+import { Input } from '@/components/ui/input';
 
 interface LoginScreenProps {
   onLogin: (email: string, password: string) => Promise<void>;
@@ -43,33 +46,45 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
   }
 
   return (
-    <div className="login-page">
-      <main className="login-card">
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <main className="w-full max-w-[400px] rounded-lg border border-line-subtle bg-surface p-6">
         <Brand />
 
-        <div className="login-heading">
-          <h1>Sign in</h1>
-          <p>Open the operator console with your IndustryGuard account.</p>
+        <div className="mt-8">
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+            Tenant access
+          </p>
+          <h1 className="mt-2 text-h1 text-content-primary">Sign in</h1>
+          <p className="mt-1 text-body text-content-secondary">
+            Open the control plane with your IndustryGuard account.
+          </p>
         </div>
 
         {notice && (
-          <div className="banner banner-info" role="status">
+          <div
+            className="mt-4 rounded-md border border-line-subtle bg-surface-elevated px-3 py-2 text-label text-content-secondary"
+            role="status"
+          >
             {notice}
           </div>
         )}
 
         {error && (
-          <div className="banner banner-error" role="alert">
+          <div
+            className="mt-4 rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
+            role="alert"
+          >
             {error}
           </div>
         )}
 
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-          <div className="field">
-            <label htmlFor="login-email">Email</label>
-            <input
+        <form className="mt-5 space-y-4" onSubmit={handleSubmit} noValidate>
+          <div className="space-y-1.5">
+            <label htmlFor="login-email" className="block text-label text-content-secondary">
+              Email
+            </label>
+            <Input
               id="login-email"
-              className="input"
               type="email"
               name="email"
               autoComplete="username"
@@ -81,11 +96,12 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
             />
           </div>
 
-          <div className="field">
-            <label htmlFor="login-password">Password</label>
-            <input
+          <div className="space-y-1.5">
+            <label htmlFor="login-password" className="block text-label text-content-secondary">
+              Password
+            </label>
+            <Input
               id="login-password"
-              className="input"
               type="password"
               name="password"
               autoComplete="current-password"
@@ -96,31 +112,33 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-            {submitting ? (
-              <>
-                <span className="spinner" aria-hidden="true" />
-                Signing in
-              </>
-            ) : (
-              'Sign in'
-            )}
-          </button>
+          <Button type="submit" variant="primary" className="h-10 w-full" disabled={submitting}>
+            {submitting ? 'Signing in…' : 'Sign in'}
+          </Button>
         </form>
 
-        <div className="demo-note">
-          <div className="demo-copy">
-            <span className="demo-label">Demo account</span>
-            <code>{DEMO_EMAIL}</code>
-            <code>{DEMO_PASSWORD}</code>
+        <div className="mt-6 flex items-start justify-between gap-3 border-t border-line-subtle pt-4">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+              Demo account
+            </p>
+            <div className="mt-1 flex items-center gap-1">
+              <code className="truncate font-mono text-code text-content-secondary">
+                {DEMO_EMAIL}
+              </code>
+              <CopyButton value={DEMO_EMAIL} label="Copy demo email" />
+            </div>
+            <code className="mt-0.5 block font-mono text-code text-content-muted">
+              {DEMO_PASSWORD}
+            </code>
           </div>
-          <button type="button" className="btn btn-secondary btn-small" onClick={useDemoAccount}>
+          <Button type="button" variant="secondary" size="sm" onClick={useDemoAccount}>
             Fill demo
-          </button>
+          </Button>
         </div>
 
-        <p className="login-gateway">
-          Gateway <code>{API_BASE_URL}</code>
+        <p className="mt-4 font-mono text-[10px] text-content-muted">
+          Gateway {API_BASE_URL}
         </p>
       </main>
     </div>
