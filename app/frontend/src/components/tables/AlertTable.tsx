@@ -1,5 +1,5 @@
 import type { Alert, Asset, Site } from '@/types';
-import { formatUtc, shortId } from '@/utils';
+import { formatPercent, formatUtc, shortId, slaText } from '@/utils';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -74,6 +74,20 @@ function AlertAction({
   return <span className="font-mono text-code text-content-muted">—</span>;
 }
 
+function slaLines(alert: Alert) {
+  const label = slaText(alert.slaDueAt, alert.status === 'CLOSED');
+  const overdue = label.startsWith('Overdue');
+  return (
+    <span
+      className={`whitespace-nowrap font-mono text-code tabular ${
+        overdue ? 'text-status-critical' : 'text-content-secondary'
+      }`}
+    >
+      {label}
+    </span>
+  );
+}
+
 export function AlertTable({
   alerts,
   assets,
@@ -89,7 +103,7 @@ export function AlertTable({
 
   return (
     <>
-      <div className="divide-y divide-line-subtle lg:hidden">
+      <div className="divide-y divide-line-subtle xl:hidden">
         {alerts.map((alert) => {
           const asset = assetById.get(alert.assetId);
           const site = asset ? siteById.get(asset.siteId) : undefined;
@@ -122,7 +136,22 @@ export function AlertTable({
                   {site?.name ?? 'Unknown site'}
                 </span>
               </div>
-              <p className="mt-1 line-clamp-2 text-label text-content-secondary">{alert.message}</p>
+              <div className="mt-2 grid grid-cols-3 gap-2 font-mono text-[10px] text-content-muted">
+                <span className="truncate">
+                  fault <span className="text-content-secondary">{alert.faultClass ?? '—'}</span>
+                </span>
+                <span className="truncate">
+                  conf{' '}
+                  <span className="text-content-secondary">
+                    {formatPercent(alert.confidence)}
+                  </span>
+                </span>
+                <span className="truncate text-right">
+                  <span className={slaText(alert.slaDueAt, alert.status === 'CLOSED').startsWith('Overdue') ? 'text-status-critical' : 'text-content-secondary'}>
+                    {slaText(alert.slaDueAt, alert.status === 'CLOSED')}
+                  </span>
+                </span>
+              </div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] tabular text-content-muted">
                   {formatUtc(alert.triggeredAt)}
@@ -140,14 +169,15 @@ export function AlertTable({
         })}
       </div>
 
-      <div className="hidden lg:block">
-        <Table className="min-w-[760px] xl:min-w-[980px]">
+      <div className="hidden xl:block">
+        <Table className="min-w-[900px]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="w-[92px]">Severity</TableHead>
+              <TableHead className="w-[90px]">Severity</TableHead>
               <TableHead className="w-[220px]">Asset</TableHead>
-              <TableHead className="hidden w-[240px] xl:table-cell">Diagnosis</TableHead>
-              <TableHead className="w-[180px]">Triggered (UTC)</TableHead>
+              <TableHead className="w-[120px]">Fault class</TableHead>
+              <TableHead className="w-[120px]">Confidence</TableHead>
+              <TableHead className="w-[150px]">SLA</TableHead>
               <TableHead className="w-[128px]">Status</TableHead>
               <TableHead className="w-[112px] text-right">Action</TableHead>
             </TableRow>
@@ -187,19 +217,20 @@ export function AlertTable({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden xl:table-cell">
-                    <span
-                      className="block max-w-[230px] truncate text-body text-content-secondary"
-                      title={alert.message}
-                    >
-                      {alert.message}
+                  <TableCell>
+                    <span className="font-mono text-code text-content-secondary">
+                      {alert.faultClass ?? '—'}
+                    </span>
+                    <span className="ml-1 font-mono text-[10px] text-content-muted">
+                      {alert.confirmations}×
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="whitespace-nowrap font-mono text-code tabular text-content-secondary">
-                      {formatUtc(alert.triggeredAt)}
+                    <span className="font-mono text-code tabular text-content-secondary">
+                      {formatPercent(alert.confidence)}
                     </span>
                   </TableCell>
+                  <TableCell>{slaLines(alert)}</TableCell>
                   <TableCell>
                     <StatusBadge value={alert.status} />
                   </TableCell>

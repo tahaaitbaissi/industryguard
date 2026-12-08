@@ -9,6 +9,7 @@ import com.industryguard.alert.domain.Alert;
 import com.industryguard.alert.domain.AlertRule;
 import com.industryguard.alert.domain.AlertStatus;
 import com.industryguard.alert.domain.RuleState;
+import com.industryguard.alert.domain.Severity;
 import com.industryguard.alert.repository.AlertRepository;
 import com.industryguard.alert.repository.AlertRuleRepository;
 import com.industryguard.alert.repository.RuleStateRepository;
@@ -16,6 +17,8 @@ import com.industryguard.common.security.TenantContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -84,17 +87,28 @@ public class AlertService {
                     tenantId, rule.getId(), request.assetId(),
                     List.of(AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED));
             if (count >= rule.getConsecutiveThreshold() && !alreadyOpen) {
+                Instant now = Instant.now();
                 Alert alert = alerts.save(new Alert(UUID.randomUUID(), tenantId, rule.getId(),
                         request.assetId(), rule.getSeverity(),
                         "Rule '" + rule.getName() + "' matched " + count
                                 + " consecutive '" + rule.getAnomalyLabel() + "' predictions",
-                        request.predictionId()));
+                        request.predictionId(), request.label(), request.confidence(), count,
+                        now.plus(slaFor(rule.getSeverity()))));
                 if (createdAlertId == null) {
                     createdAlertId = alert.getId();
                 }
             }
         }
         return new EvaluationResponse(createdAlertId != null, createdAlertId, highestCount);
+    }
+
+    private Duration slaFor(Severity severity) {
+        return switch (severity) {
+            case CRITICAL -> Duration.ofMinutes(15);
+            case HIGH -> Duration.ofMinutes(30);
+            case MEDIUM -> Duration.ofHours(2);
+            case LOW -> Duration.ofHours(8);
+        };
     }
 
     @Transactional(readOnly = true)

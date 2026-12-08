@@ -47,6 +47,10 @@ spring:
           uri: ${REPORTING_URL:http://localhost:9088}
           predicates:
             - Path=/api/v1/reports/**
+        - id: model-registry
+          uri: ${MODEL_REGISTRY_URL:http://localhost:9089}
+          predicates:
+            - Path=/api/v1/models/**
       globalcors:
         cors-configurations:
           '[/**]':

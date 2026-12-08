@@ -88,12 +88,45 @@ class WorkOrderIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/v1/work-orders/" + id + "/complete").header("Authorization", token))
+                        .post("/api/v1/work-orders/" + id + "/complete")
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"verdict":"CONFIRMED","rootCause":"Bearing wear",
+                                 "confirmedLabel":"CLASS_1","notes":"Replaced bearing",
+                                 "spareParts":[{"sku":"BRG-6205","quantity":2}]}
+                                """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("DONE"));
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.verdict").value("CONFIRMED"))
+                .andExpect(jsonPath("$.rootCause").value("Bearing wear"))
+                .andExpect(jsonPath("$.spareParts[0].sku").value("BRG-6205"))
+                .andExpect(jsonPath("$.spareParts[0].quantity").value(2));
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/v1/work-orders/" + id + "/complete").header("Authorization", token))
+                        .post("/api/v1/work-orders/" + id + "/complete")
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"verdict":"CONFIRMED","rootCause":"Bearing wear",
+                                 "confirmedLabel":"CLASS_1"}
+                                """))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void requiresTechnicianFeedbackToComplete() throws Exception {
+        String token = tokenFor(UUID.randomUUID());
+        String id = createWorkOrder(token).get("id").asText();
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/v1/work-orders/" + id + "/start").header("Authorization", token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/v1/work-orders/" + id + "/complete")
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

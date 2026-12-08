@@ -94,6 +94,12 @@ export function WorkOrderTable({
               </span>
               <StatusBadge value={workOrder.priority} />
             </div>
+            {workOrder.verdict && (
+              <p className="mt-1 text-label text-content-muted">
+                {workOrder.verdict.replace('_', ' ')}
+                {workOrder.rootCause ? ` · ${workOrder.rootCause}` : ''}
+              </p>
+            )}
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="truncate text-label text-content-secondary">
                 {workOrder.assignee?.trim() || 'Unassigned'}
@@ -133,7 +139,9 @@ export function WorkOrderTable({
                       {workOrder.title}
                     </span>
                     <span className="mt-0.5 block font-mono text-[10px] text-content-muted">
-                      {workOrder.id.slice(0, 8)}
+                      {workOrder.verdict
+                        ? `${workOrder.verdict.replace('_', ' ')}${workOrder.rootCause ? ` · ${workOrder.rootCause}` : ''}`
+                        : workOrder.id.slice(0, 8)}
                     </span>
                   </TableCell>
                   <TableCell>

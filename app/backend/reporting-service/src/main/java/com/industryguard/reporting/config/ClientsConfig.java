@@ -32,6 +32,12 @@ public class ClientsConfig {
         return client(properties.assetUrl() == null ? "http://localhost:9082" : properties.assetUrl());
     }
 
+    @Bean
+    @Qualifier("maintenanceRestClient")
+    public RestClient maintenanceRestClient(ReportingProperties properties) {
+        return client(properties.maintenanceUrl() == null ? "http://localhost:9086" : properties.maintenanceUrl());
+    }
+
     private RestClient client(String baseUrl) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(5_000);

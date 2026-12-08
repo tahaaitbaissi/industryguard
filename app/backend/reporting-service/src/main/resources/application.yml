@@ -22,3 +22,4 @@ industryguard:
     alert-url: ${ALERT_URL:http://localhost:9085}
     ingestion-url: ${INGESTION_URL:http://localhost:9083}
     asset-url: ${ASSET_URL:http://localhost:9082}
+    maintenance-url: ${MAINTENANCE_URL:http://localhost:9086}

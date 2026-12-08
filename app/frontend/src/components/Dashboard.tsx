@@ -26,7 +26,7 @@ import {
   startWorkOrder,
 } from '@/api';
 import { useRemoteList } from '@/hooks/useRemoteList';
-import type { Alert, Asset, UserProfile, WorkOrder } from '@/types';
+import type { Alert, Asset, UserProfile, WorkOrder, CompleteWorkOrderInput } from '@/types';
 import { describeError, initials, shortId, titleCase } from '@/utils';
 import { cn } from '@/lib/utils';
 import { Brand } from '@/components/Brand';
@@ -35,13 +35,16 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { AlertSheet } from '@/components/sheets/AlertSheet';
 import { AssetSheet } from '@/components/sheets/AssetSheet';
 import { CreateSiteSheet } from '@/components/sheets/CreateSiteSheet';
+import { WorkOrderFeedbackSheet } from '@/components/sheets/WorkOrderFeedbackSheet';
 import { OverviewView } from '@/views/OverviewView';
 import { AlertsView } from '@/views/AlertsView';
 import { SitesView } from '@/views/SitesView';
 import { AssetsView } from '@/views/AssetsView';
 import { WorkOrdersView } from '@/views/WorkOrdersView';
+import { ModelRegistryView } from '@/views/ModelRegistryView';
+import { KpiView } from '@/views/KpiView';
 
-type ViewId = 'overview' | 'alerts' | 'work-orders' | 'sites' | 'assets';
+type ViewId = 'overview' | 'alerts' | 'work-orders' | 'sites' | 'assets' | 'models' | 'kpis';
 
 interface NavItem {
   id?: ViewId;
@@ -74,14 +77,14 @@ const navGroups: NavGroup[] = [
   {
     label: 'Analytics & MLOps',
     items: [
-      { label: 'Model registry', icon: Activity, disabled: true },
+      { id: 'models', label: 'Model registry', icon: Activity },
       { label: 'Drift reports', icon: ChartNoAxesColumn, disabled: true },
     ],
   },
   {
     label: 'Reporting & Admin',
     items: [
-      { label: 'KPI reports', icon: ChartNoAxesColumn, disabled: true },
+      { id: 'kpis', label: 'KPI reports', icon: ChartNoAxesColumn },
       { label: 'Tenants & RBAC', icon: Shield, disabled: true },
     ],
   },
@@ -116,10 +119,12 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [feedbackWorkOrder, setFeedbackWorkOrder] = useState<WorkOrder | null>(null);
   const [createSiteOpen, setCreateSiteOpen] = useState(false);
 
   const role = user.role.toUpperCase();
   const canOperate = role === 'ADMIN' || role === 'OPERATOR' || role === 'ENGINEER';
+  const isAdmin = role === 'ADMIN';
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(clockUtc(new Date())), 1000);
@@ -251,14 +256,16 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
     }
   }
 
-  async function handleCompleteWorkOrder(workOrder: WorkOrder) {
+  async function handleCompleteWorkOrder(
+    workOrder: WorkOrder,
+    feedback: CompleteWorkOrderInput,
+  ) {
     setBusyId(workOrder.id);
     try {
-      await completeWorkOrder(workOrder.id);
+      await completeWorkOrder(workOrder.id, feedback);
       await workOrders.reload();
+      setFeedbackWorkOrder(null);
       setActionNotice('success', `Work order ${shortId(workOrder.id)} completed.`);
-    } catch (caught) {
-      setActionNotice('error', describeError(caught));
     } finally {
       setBusyId(null);
     }
@@ -586,10 +593,14 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
                 canOperate={canOperate}
                 busyId={busyId}
                 onStart={(order) => void handleStartWorkOrder(order)}
-                onComplete={(order) => void handleCompleteWorkOrder(order)}
+                onComplete={setFeedbackWorkOrder}
                 onReload={() => void workOrders.reload()}
               />
             )}
+
+            {view === 'models' && <ModelRegistryView isAdmin={isAdmin} />}
+
+            {view === 'kpis' && <KpiView />}
           </div>
         </main>
       </div>
@@ -617,6 +628,13 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
         open={createSiteOpen}
         onOpenChange={setCreateSiteOpen}
         onCreate={handleCreateSite}
+      />
+      <WorkOrderFeedbackSheet
+        workOrder={feedbackWorkOrder}
+        onOpenChange={(open) => {
+          if (!open) setFeedbackWorkOrder(null);
+        }}
+        onSubmit={handleCompleteWorkOrder}
       />
     </div>
   );

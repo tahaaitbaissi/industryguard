@@ -5,13 +5,14 @@ One compose file with three profiles:
 | Profile | What it starts |
 |---|---|
 | default | PostgreSQL 16 on host port **5433** and Kafka on **9094**, with one database per service |
-| `app` | PostgreSQL plus the nine Spring Boot services (built from `../backend`) |
+| `app` | PostgreSQL plus the ten Spring Boot services (built from `../backend`) |
 | `observability` | Prometheus on **9091** and Grafana on **3001** |
 
 ## Database
 
-`init/01-databases.sql` creates `identitydb`, `assetdb`, `ingestiondb`, `inferencedb` and
-`alertdb` on a fresh volume. An existing volume does not re-run it; create missing
+`init/01-databases.sql` creates one database per service (`identitydb`, `assetdb`,
+`ingestiondb`, `inferencedb`, `alertdb`, `maintenancedb`, `notificationdb`,
+`modelregistrydb`) on a fresh volume. An existing volume does not re-run it; create missing
 databases or reset the demo volume:
 
 ```bash

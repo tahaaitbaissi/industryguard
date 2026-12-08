@@ -56,6 +56,22 @@ public class WorkOrder {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 24)
+    private Verdict verdict;
+
+    @Column(name = "root_cause", length = 160)
+    private String rootCause;
+
+    @Column(name = "confirmed_label", length = 64)
+    private String confirmedLabel;
+
+    @Column(name = "feedback_notes", length = 1000)
+    private String feedbackNotes;
+
+    @Column(name = "spare_parts", columnDefinition = "text")
+    private String spareParts;
+
     protected WorkOrder() {
     }
 
@@ -79,12 +95,18 @@ public class WorkOrder {
         startedAt = Instant.now();
     }
 
-    public void complete() {
+    public void complete(Verdict verdict, String rootCause, String confirmedLabel,
+                         String feedbackNotes, String spareParts) {
         if (status != WorkOrderStatus.IN_PROGRESS) {
             throw new IllegalStateException("Only an IN_PROGRESS work order can be completed");
         }
-        status = WorkOrderStatus.DONE;
-        completedAt = Instant.now();
+        this.verdict = verdict;
+        this.rootCause = rootCause;
+        this.confirmedLabel = confirmedLabel;
+        this.feedbackNotes = feedbackNotes;
+        this.spareParts = spareParts;
+        this.status = WorkOrderStatus.DONE;
+        this.completedAt = Instant.now();
     }
 
     public UUID getId() {
@@ -133,5 +155,25 @@ public class WorkOrder {
 
     public Instant getCompletedAt() {
         return completedAt;
+    }
+
+    public Verdict getVerdict() {
+        return verdict;
+    }
+
+    public String getRootCause() {
+        return rootCause;
+    }
+
+    public String getConfirmedLabel() {
+        return confirmedLabel;
+    }
+
+    public String getFeedbackNotes() {
+        return feedbackNotes;
+    }
+
+    public String getSpareParts() {
+        return spareParts;
     }
 }

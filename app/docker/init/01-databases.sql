@@ -6,6 +6,7 @@ CREATE DATABASE inferencedb;
 CREATE DATABASE alertdb;
 CREATE DATABASE maintenancedb;
 CREATE DATABASE notificationdb;
+CREATE DATABASE modelregistrydb;
 
 GRANT ALL PRIVILEGES ON DATABASE identitydb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE assetdb TO industryguard;
@@ -14,3 +15,4 @@ GRANT ALL PRIVILEGES ON DATABASE inferencedb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE alertdb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE maintenancedb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE notificationdb TO industryguard;
+GRANT ALL PRIVILEGES ON DATABASE modelregistrydb TO industryguard;

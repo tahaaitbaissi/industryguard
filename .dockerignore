@@ -1,0 +1,16 @@
+.git
+.github
+.venv/
+.venv312/
+ml/
+data/
+outputs/
+paper/
+paper2/
+notebooks/
+docs/architecture/
+app/backend/**/target/
+app/frontend/node_modules/
+app/frontend/dist/
+app/frontend/runlogs/
+*.log

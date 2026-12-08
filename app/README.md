@@ -26,6 +26,7 @@ The application area contains the running platform and its delivery material:
 | maintenance | 9086 | Work orders from alerts |
 | notification | 9087 | Alert fan-out over webhook channels |
 | reporting | 9088 | Read-only tenant summary |
+| model registry | 9089 | Model versions and promotion |
 
 ## Commands
 
@@ -43,5 +44,16 @@ docker compose -f docker/docker-compose.yml --profile app up -d --build
 # monitoring
 docker compose -f docker/docker-compose.yml --profile observability up -d
 ```
+
+Kubernetes deployment, with Docker Desktop Kubernetes enabled:
+
+```powershell
+powershell -File k8s/build-images.ps1
+powershell -File k8s/apply.ps1
+powershell -File k8s/port-forward.ps1   # then http://localhost:30081
+```
+
+See `k8s/README.md`. The cluster runs PostgreSQL, Kafka, the ML stub, all ten Spring
+services, the gateway and the Nginx frontend.
 
 See `backend/README.md` for API examples and environment variables.

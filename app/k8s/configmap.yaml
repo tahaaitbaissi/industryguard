@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: industryguard-config
+  namespace: industryguard
+data:
+  POSTGRES_USER: industryguard
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  IDENTITY_URL: http://identity:9081
+  ASSET_URL: http://asset:9082
+  INGESTION_URL: http://ingestion:9083
+  INFERENCE_URL: http://inference:9084
+  ALERT_URL: http://alert:9085
+  MAINTENANCE_URL: http://maintenance:9086
+  NOTIFICATION_URL: http://notification:9087
+  REPORTING_URL: http://reporting:9088
+  MODEL_REGISTRY_URL: http://model-registry:9089
+  INDUSTRYGUARD_ML_URL: http://ml:8123
+  INDUSTRYGUARD_CORS_ORIGINS: http://localhost:30081,http://localhost:5173
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "1"
+  IDENTITY_DB_URL: jdbc:postgresql://postgres:5432/identitydb
+  ASSET_DB_URL: jdbc:postgresql://postgres:5432/assetdb
+  INGESTION_DB_URL: jdbc:postgresql://postgres:5432/ingestiondb
+  INFERENCE_DB_URL: jdbc:postgresql://postgres:5432/inferencedb
+  ALERT_DB_URL: jdbc:postgresql://postgres:5432/alertdb
+  MAINTENANCE_DB_URL: jdbc:postgresql://postgres:5432/maintenancedb
+  NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/notificationdb
+  MODEL_REGISTRY_DB_URL: jdbc:postgresql://postgres:5432/modelregistrydb

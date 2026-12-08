@@ -28,5 +28,6 @@ abstract class AbstractIntegrationTest {
         registry.add("industryguard.services.alert-url", SERVICES::baseUrl);
         registry.add("industryguard.services.ingestion-url", SERVICES::baseUrl);
         registry.add("industryguard.services.asset-url", SERVICES::baseUrl);
+        registry.add("industryguard.services.maintenance-url", SERVICES::baseUrl);
     }
 }

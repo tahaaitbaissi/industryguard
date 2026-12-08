@@ -1,0 +1,111 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: industryguard
+data:
+  01-databases.sql: |
+    CREATE DATABASE identitydb;
+    CREATE DATABASE assetdb;
+    CREATE DATABASE ingestiondb;
+    CREATE DATABASE inferencedb;
+    CREATE DATABASE alertdb;
+    CREATE DATABASE maintenancedb;
+    CREATE DATABASE notificationdb;
+    CREATE DATABASE modelregistrydb;
+    GRANT ALL PRIVILEGES ON DATABASE identitydb TO industryguard;
+    GRANT ALL PRIVILEGES ON DATABASE assetdb TO industryguard;
+    GRANT ALL PRIVILEGES ON DATABASE ingestiondb TO industryguard;
+    GRANT ALL PRIVILEGES ON DATABASE inferencedb TO industryguard;
+    GRANT ALL PRIVILEGES ON DATABASE alertdb TO industryguard;
+    GRANT ALL PRIVILEGES ON DATABASE maintenancedb TO industryguard;
+    GRANT ALL PRIVILEGES ON DATABASE notificationdb TO industryguard;
+    GRANT ALL PRIVILEGES ON DATABASE modelregistrydb TO industryguard;
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: industryguard
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: industryguard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: industryguard-config
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: industryguard-secrets
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              value: postgres
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "industryguard", "-d", "postgres"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "industryguard", "-d", "postgres"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
+        - name: init
+          configMap:
+            name: postgres-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: industryguard
+spec:
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432

@@ -30,6 +30,8 @@ $ingestionPort = if ($env:INGESTION_PORT) { $env:INGESTION_PORT } else { 9083 }
 $inferencePort = if ($env:INFERENCE_PORT) { $env:INFERENCE_PORT } else { 9084 }
 $alertPort = if ($env:ALERT_PORT) { $env:ALERT_PORT } else { 9085 }
 $maintenancePort = if ($env:MAINTENANCE_PORT) { $env:MAINTENANCE_PORT } else { 9086 }
+$reportingPort = if ($env:REPORTING_PORT) { $env:REPORTING_PORT } else { 9088 }
+$modelRegistryPort = if ($env:MODEL_REGISTRY_PORT) { $env:MODEL_REGISTRY_PORT } else { 9089 }
 
 $started = @()
 
@@ -91,7 +93,7 @@ if ($kafkaHealth -ne "healthy") {
     throw "Kafka did not become healthy (status: $kafkaHealth)."
 }
 
-foreach ($database in "identitydb", "assetdb", "ingestiondb", "inferencedb", "alertdb", "maintenancedb", "notificationdb") {
+foreach ($database in "identitydb", "assetdb", "ingestiondb", "inferencedb", "alertdb", "maintenancedb", "notificationdb", "modelregistrydb") {
     Ensure-Database $database
 }
 
@@ -101,10 +103,12 @@ Ensure-Service "ingestion" $ingestionPort (Join-Path $platform "ingestion-servic
 Ensure-Service "inference" $inferencePort (Join-Path $platform "inference-service\target\inference-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "alert" $alertPort (Join-Path $platform "alert-service\target\alert-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "maintenance" $maintenancePort (Join-Path $platform "maintenance-service\target\maintenance-service-1.0.0-SNAPSHOT.jar")
+Ensure-Service "reporting" $reportingPort (Join-Path $platform "reporting-service\target\reporting-service-1.0.0-SNAPSHOT.jar")
+Ensure-Service "model-registry" $modelRegistryPort (Join-Path $platform "model-registry-service\target\model-registry-service-1.0.0-SNAPSHOT.jar")
 Ensure-Service "gateway" $gatewayPort (Join-Path $platform "gateway\target\gateway-1.0.0-SNAPSHOT.jar")
 
 Write-Host "== Waiting for health =="
-$ports = @($gatewayPort, $identityPort, $assetPort, $ingestionPort, $inferencePort, $alertPort, $maintenancePort)
+$ports = @($gatewayPort, $identityPort, $assetPort, $ingestionPort, $inferencePort, $alertPort, $maintenancePort, $reportingPort, $modelRegistryPort)
 $deadline = (Get-Date).AddSeconds(120)
 $up = 0
 while ((Get-Date) -lt $deadline) {
@@ -232,12 +236,66 @@ try {
         throw "No OPEN alert was created for asset $($asset.id)."
     }
     Write-Host "alert: $($alert.id) status=$($alert.status) severity=$($alert.severity)"
+    if (-not $alert.faultClass -or $null -eq $alert.confidence -or -not $alert.slaDueAt) {
+        throw "Alert triage telemetry is missing (faultClass/confidence/slaDueAt)."
+    }
+    Write-Host "alert telemetry: fault=$($alert.faultClass) confidence=$($alert.confidence) confirmations=$($alert.confirmations)"
 
     $acknowledged = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/alerts/$($alert.id)/ack" -Headers $headers
     if ($acknowledged.status -ne "ACKNOWLEDGED") {
         throw "Alert acknowledgement failed: $($acknowledged.status)"
     }
     Write-Host "ack: $($acknowledged.status)"
+
+    Write-Host "== Work-order feedback =="
+    $workOrderBody = @{
+        alertId = $alert.id
+        title = "Smoke work order"
+        assignee = "smoke-tech"
+        priority = "HIGH"
+    } | ConvertTo-Json
+    $workOrder = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/work-orders" `
+        -Headers $headers -ContentType "application/json" -Body $workOrderBody
+    $workOrderStarted = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/work-orders/$($workOrder.id)/start" -Headers $headers
+    if ($workOrderStarted.status -ne "IN_PROGRESS") {
+        throw "Work-order start failed: $($workOrderStarted.status)"
+    }
+    $completeBody = @{
+        verdict = "CONFIRMED"
+        rootCause = "Smoke root cause"
+        confirmedLabel = $alert.faultClass
+        notes = "Smoke feedback"
+        spareParts = @(@{ sku = "SMOKE-01"; quantity = 1 })
+    } | ConvertTo-Json -Depth 5
+    $completed = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/work-orders/$($workOrder.id)/complete" `
+        -Headers $headers -ContentType "application/json" -Body $completeBody
+    if ($completed.status -ne "DONE" -or $completed.verdict -ne "CONFIRMED" -or $completed.spareParts.Count -ne 1) {
+        throw "Work-order feedback was not persisted."
+    }
+    Write-Host "work order: $($completed.id) status=$($completed.status) verdict=$($completed.verdict)"
+
+    Write-Host "== Model registry =="
+    $stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddHHmmss")
+    $modelBody = @{
+        name = "smoke-cnn"
+        version = "1.0.$stamp"
+        artifactChecksum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        metrics = @{ macroF1 = 0.9; latencyP99Ms = 40.0 }
+    } | ConvertTo-Json
+    $model = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/models" `
+        -Headers $headers -ContentType "application/json" -Body $modelBody
+    $promoted = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/models/$($model.id)/promote" -Headers $headers
+    if ($promoted.stage -ne "PRODUCTION") {
+        throw "Model promotion failed: $($promoted.stage)"
+    }
+    Write-Host "model: $($promoted.name) $($promoted.version) stage=$($promoted.stage)"
+
+    Write-Host "== KPI summary =="
+    $summary = Invoke-RestMethod -Method Get -Uri "$gateway/api/v1/reports/summary" -Headers $headers
+    if ($summary.assets -lt 1 -or $summary.completedWorkOrders -lt 1 -or $null -eq $summary.acknowledgementRate) {
+        throw "KPI summary is incomplete."
+    }
+    Write-Host "kpi: assets=$($summary.assets) openAlerts=$($summary.openAlerts) completedWorkOrders=$($summary.completedWorkOrders) mttr=$($summary.meanTimeToRepairHours)"
 
     Write-Host "SMOKE PASSED"
 } finally {

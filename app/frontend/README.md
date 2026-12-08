@@ -5,10 +5,13 @@ Spring Cloud Gateway and covers the first console milestone:
 
 - email/password sign-in against `POST /api/v1/auth/login`;
 - the signed-in profile from `GET /api/v1/auth/me`;
-- tenant-scoped sites from `GET /api/v1/sites`, plus a small create-site form;
-- assets from `GET /api/v1/assets`;
-- open alerts from `GET /api/v1/alerts?status=OPEN`, with acknowledgement through
-  `POST /api/v1/alerts/{id}/ack` and a list refresh;
+- fleet metrics and an alert triage table with severity, fault class, confidence, SLA,
+  status and a detail drawer;
+- tenant-scoped sites from `GET /api/v1/sites`, plus a create-site drawer;
+- assets from `GET /api/v1/assets`, with detail drawer;
+- work orders from `GET /api/v1/work-orders`, with start and feedback-driven completion;
+- model registry with staging/production promotion;
+- executive KPIs from `GET /api/v1/reports/summary`;
 - loading, empty and API error states, and a sign-out action that removes the token.
 
 Tailwind CSS + shadcn/ui-style primitives (Radix under the hood) with Lucide icons. The
@@ -113,7 +116,7 @@ src/
     ui/                     button, input, table, panel, sheet, status badge, copy, skeleton
     tables/                 alert, asset, site and work-order tables
     sheets/                 alert, asset and create-site drawers
-  views/                    overview, alerts, sites, assets, work orders
+  views/                    overview, alerts, sites, assets, work orders, model registry, KPIs
 scripts/check-design.mjs    design-system lint used by the build
 ```
 

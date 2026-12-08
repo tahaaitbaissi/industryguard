@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml
+  namespace: industryguard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ml
+  template:
+    metadata:
+      labels:
+        app: ml
+    spec:
+      containers:
+        - name: ml
+          image: industryguard/ml-stub:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8123
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8123
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8123
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ml
+  namespace: industryguard
+spec:
+  selector:
+    app: ml
+  ports:
+    - name: http
+      port: 8123
+      targetPort: 8123

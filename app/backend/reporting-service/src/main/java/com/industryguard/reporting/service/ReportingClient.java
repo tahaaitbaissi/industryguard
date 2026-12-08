@@ -10,7 +10,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Counts rows exposed by the downstream services, forwarding the caller's token.
+ * Reads the tenant data exposed by the downstream services, forwarding the caller's token.
  */
 @Component
 public class ReportingClient {
@@ -18,35 +18,42 @@ public class ReportingClient {
     private final RestClient alerts;
     private final RestClient measurements;
     private final RestClient assets;
+    private final RestClient workOrders;
 
     public ReportingClient(@Qualifier("alertRestClient") RestClient alerts,
                            @Qualifier("ingestionRestClient") RestClient measurements,
-                           @Qualifier("assetRestClient") RestClient assets) {
+                           @Qualifier("assetRestClient") RestClient assets,
+                           @Qualifier("maintenanceRestClient") RestClient workOrders) {
         this.alerts = alerts;
         this.measurements = measurements;
         this.assets = assets;
+        this.workOrders = workOrders;
     }
 
-    public int openAlerts(String authorization) {
-        return count(alerts, "/api/v1/alerts?status=OPEN", authorization);
+    public JsonNode alerts(String authorization) {
+        return get(alerts, "/api/v1/alerts", authorization);
     }
 
     public int measurements(String authorization) {
-        return count(measurements, "/api/v1/measurements", authorization);
+        return get(measurements, "/api/v1/measurements", authorization).size();
     }
 
     public int assets(String authorization) {
-        return count(assets, "/api/v1/assets", authorization);
+        return get(assets, "/api/v1/assets", authorization).size();
     }
 
-    private int count(RestClient client, String uri, String authorization) {
+    public JsonNode workOrders(String authorization) {
+        return get(workOrders, "/api/v1/work-orders", authorization);
+    }
+
+    private JsonNode get(RestClient client, String uri, String authorization) {
         try {
             JsonNode body = client.get()
                     .uri(uri)
                     .header(HttpHeaders.AUTHORIZATION, authorization)
                     .retrieve()
                     .body(JsonNode.class);
-            return body == null ? 0 : body.size();
+            return body == null ? com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode() : body;
         } catch (RestClientException failure) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Reporting dependency unavailable", failure);

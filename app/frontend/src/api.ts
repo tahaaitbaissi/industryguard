@@ -1,9 +1,13 @@
 import type {
   Alert,
   Asset,
+  CompleteWorkOrderInput,
+  CreateModelInput,
   CreateSiteInput,
   InferenceHealth,
   LoginResponse,
+  ModelVersion,
+  ReportSummary,
   Site,
   UserProfile,
   WorkOrder,
@@ -16,8 +20,13 @@ import type {
  * session expiry are handled consistently across the console.
  */
 
-const configuredBaseUrl = import.meta.env.VITE_API_URL?.trim();
-export const API_BASE_URL = (configuredBaseUrl || 'http://localhost:9080').replace(/\/+$/, '');
+const configuredBaseUrl = import.meta.env.VITE_API_URL;
+const runtimeOrigin = typeof window === 'undefined' ? 'http://localhost:9080' : window.location.origin;
+export const API_BASE_URL = (
+  configuredBaseUrl === undefined
+    ? 'http://localhost:9080'
+    : configuredBaseUrl.trim() || runtimeOrigin
+).replace(/\/+$/, '');
 
 const ACCESS_TOKEN_KEY = 'accessToken';
 export const AUTH_EXPIRED_EVENT = 'industryguard:auth-expired';
@@ -237,12 +246,34 @@ export function startWorkOrder(id: string): Promise<WorkOrder> {
   });
 }
 
-export function completeWorkOrder(id: string): Promise<WorkOrder> {
+export function completeWorkOrder(
+  id: string,
+  feedback: CompleteWorkOrderInput,
+): Promise<WorkOrder> {
   return request<WorkOrder>(`/api/v1/work-orders/${encodeURIComponent(id)}/complete`, {
     method: 'POST',
+    body: feedback,
   });
 }
 
 export function fetchInferenceHealth(): Promise<InferenceHealth> {
   return request<InferenceHealth>('/api/v1/platform/inference-health', { auth: false });
+}
+
+export function listModels(): Promise<ModelVersion[]> {
+  return request<ModelVersion[]>('/api/v1/models');
+}
+
+export function createModel(input: CreateModelInput): Promise<ModelVersion> {
+  return request<ModelVersion>('/api/v1/models', { method: 'POST', body: input });
+}
+
+export function promoteModel(id: string): Promise<ModelVersion> {
+  return request<ModelVersion>(`/api/v1/models/${encodeURIComponent(id)}/promote`, {
+    method: 'POST',
+  });
+}
+
+export function fetchReportSummary(): Promise<ReportSummary> {
+  return request<ReportSummary>('/api/v1/reports/summary');
 }

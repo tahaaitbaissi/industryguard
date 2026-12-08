@@ -278,5 +278,104 @@
       "TASK-P17"
     ],
     "passes": true
+  },
+  {
+    "id": "TASK-P19",
+    "phase": "alerts",
+    "title": "Alert triage telemetry",
+    "description": "Persist fault class, confidence, confirmation count and SLA due time on alerts; expose them in the API and triage UI.",
+    "acceptance": [
+      "AlertResponse includes faultClass, confidence, confirmations and slaDueAt",
+      "A Flyway V2 migration applies cleanly",
+      "Alert tests cover the new fields and SLA calculation",
+      "Triage table shows confidence, fault class and SLA"
+    ],
+    "depends_on": [
+      "TASK-P09"
+    ],
+    "passes": true
+  },
+  {
+    "id": "TASK-P20",
+    "phase": "maintenance",
+    "title": "Work-order feedback loop",
+    "description": "Complete a work order with verdict, root cause, confirmed label and optional spare parts; expose the feedback in the API and UI.",
+    "acceptance": [
+      "Complete work order requires a verdict and root cause",
+      "Feedback persists and is returned by the API",
+      "Flyway V2 migration applies cleanly",
+      "UI completion drawer submits feedback"
+    ],
+    "depends_on": [
+      "TASK-P13"
+    ],
+    "passes": true
+  },
+  {
+    "id": "TASK-P21",
+    "phase": "mlops",
+    "title": "Model registry service",
+    "description": "New model-registry service tracking model versions, stages, metrics and artifact checksums with a single production version per model name.",
+    "acceptance": [
+      "Create and list model versions",
+      "Promote archives the previous production version and sets the new one",
+      "Tenant isolation and ADMIN-only promotion tests pass",
+      "Gateway and compose wiring updated"
+    ],
+    "depends_on": [
+      "TASK-P06"
+    ],
+    "passes": true
+  },
+  {
+    "id": "TASK-P22",
+    "phase": "reporting",
+    "title": "Executive KPI reporting",
+    "description": "Extend reporting with work-order counts, completed work orders, mean time to repair and alert acknowledgement rate, plus a KPI page.",
+    "acceptance": [
+      "Summary includes operational KPIs with real data from services",
+      "WireMock tests cover the aggregation",
+      "KPI page renders the metrics and source freshness"
+    ],
+    "depends_on": [
+      "TASK-P17",
+      "TASK-P20"
+    ],
+    "passes": true
+  },
+  {
+    "id": "TASK-P23",
+    "phase": "platform",
+    "title": "Docker Desktop Kubernetes deployment",
+    "description": "Enable Kubernetes in Docker Desktop and add production-shaped manifests for PostgreSQL, Kafka, all services, gateway and frontend with probes, resources, config and secrets.",
+    "acceptance": [
+      "Docker Desktop Kubernetes node is Ready",
+      "Images build and load into the cluster",
+      "All workloads become Ready and the UI is reachable through the documented local entry point",
+      "A repeatable apply/delete script is committed"
+    ],
+    "depends_on": [
+      "TASK-P12"
+    ],
+    "passes": true
+  },
+  {
+    "id": "TASK-P24",
+    "phase": "frontend",
+    "title": "Telemetry, MLOps and KPI console",
+    "description": "Surface alert confidence/fault/SLA, technician feedback, model registry promotion and executive KPIs in the control plane.",
+    "acceptance": [
+      "Alert triage shows fault class, confidence and SLA",
+      "Work-order completion requires feedback with verdict, root cause and spare parts",
+      "Model registry lists versions and promotes as ADMIN",
+      "KPI page renders real aggregate values"
+    ],
+    "depends_on": [
+      "TASK-P19",
+      "TASK-P20",
+      "TASK-P21",
+      "TASK-P22"
+    ],
+    "passes": true
   }
 ]

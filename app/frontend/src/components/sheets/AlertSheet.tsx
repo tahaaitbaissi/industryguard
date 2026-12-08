@@ -1,5 +1,5 @@
 import type { Alert, Asset, Site } from '@/types';
-import { formatUtc, shortId } from '@/utils';
+import { formatPercent, formatUtc, shortId, slaText } from '@/utils';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
@@ -78,6 +78,10 @@ export function AlertSheet({
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-x-4">
+            <DetailRow label="Fault class">{alert.faultClass ?? '—'}</DetailRow>
+            <DetailRow label="Confidence">{formatPercent(alert.confidence)}</DetailRow>
+            <DetailRow label="Confirmations">{alert.confirmations}</DetailRow>
+            <DetailRow label="SLA">{slaText(alert.slaDueAt, alert.status === 'CLOSED')}</DetailRow>
             <DetailRow label="Triggered (UTC)">{formatUtc(alert.triggeredAt)}</DetailRow>
             <DetailRow label="Acknowledged (UTC)">
               {formatUtc(alert.acknowledgedAt)}

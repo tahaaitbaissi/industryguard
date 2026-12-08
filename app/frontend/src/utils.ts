@@ -34,6 +34,41 @@ export function shortId(value: string | null | undefined): string {
   return value.length > 10 ? `${value.slice(0, 8)}…` : value;
 }
 
+function durationText(milliseconds: number): string {
+  const minutes = Math.max(0, Math.floor(milliseconds / 60_000));
+  if (minutes >= 1440) {
+    return `${Math.floor(minutes / 1440)}d ${Math.floor((minutes % 1440) / 60)}h`;
+  }
+  if (minutes >= 60) {
+    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  }
+  return `${minutes}m`;
+}
+
+/** SLA label for an alert; no fabricated target when the API does not provide one. */
+export function slaText(
+  dueAt: string | null | undefined,
+  closed: boolean,
+  now = Date.now(),
+): string {
+  if (!dueAt) {
+    return '—';
+  }
+  const due = new Date(dueAt).getTime();
+  if (Number.isNaN(due)) {
+    return '—';
+  }
+  if (closed) {
+    return 'Met';
+  }
+  const delta = due - now;
+  return delta < 0 ? `Overdue ${durationText(Math.abs(delta))}` : `${durationText(delta)} left`;
+}
+
+export function formatPercent(value: number | null | undefined): string {
+  return value === null || value === undefined ? '—' : `${(value * 100).toFixed(1)}%`;
+}
+
 export function initials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) {

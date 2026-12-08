@@ -1,6 +1,7 @@
 package com.industryguard.maintenance.api;
 
 import com.industryguard.maintenance.api.dto.CreateWorkOrderRequest;
+import com.industryguard.maintenance.api.dto.CompleteWorkOrderRequest;
 import com.industryguard.maintenance.api.dto.WorkOrderResponse;
 import com.industryguard.maintenance.service.WorkOrderService;
 import jakarta.validation.Valid;
@@ -46,7 +47,8 @@ public class WorkOrderController {
     }
 
     @PostMapping("/{id}/complete")
-    public WorkOrderResponse complete(@PathVariable UUID id) {
-        return workOrderService.complete(id);
+    public WorkOrderResponse complete(@PathVariable UUID id,
+                                      @Valid @RequestBody CompleteWorkOrderRequest request) {
+        return workOrderService.complete(id, request);
     }
 }

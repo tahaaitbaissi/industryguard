@@ -254,6 +254,7 @@ services:
       ALERT_URL: http://alert:9085
       INGESTION_URL: http://ingestion:9083
       ASSET_URL: http://asset:9082
+      MAINTENANCE_URL: http://maintenance:9086
     ports:
       - "9088:9088"
     healthcheck:
@@ -267,6 +268,33 @@ services:
       ingestion:
         condition: service_healthy
       asset:
+        condition: service_healthy
+      maintenance:
+        condition: service_healthy
+
+  model-registry:
+    profiles: ["app"]
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: model-registry-service/target/model-registry-service-1.0.0-SNAPSHOT.jar
+    container_name: industryguard-model-registry
+    environment:
+      MODEL_REGISTRY_PORT: 9089
+      MODEL_REGISTRY_DB_URL: jdbc:postgresql://postgres:5432/modelregistrydb
+      POSTGRES_USER: industryguard
+      POSTGRES_PASSWORD: industryguard
+      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+    ports:
+      - "9089:9089"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9089/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    depends_on:
+      postgres:
         condition: service_healthy
 
   gateway:
@@ -287,6 +315,7 @@ services:
       MAINTENANCE_URL: http://maintenance:9086
       NOTIFICATION_URL: http://notification:9087
       REPORTING_URL: http://reporting:9088
+      MODEL_REGISTRY_URL: http://model-registry:9089
     ports:
       - "9080:9080"
     healthcheck:
@@ -310,6 +339,8 @@ services:
       notification:
         condition: service_healthy
       reporting:
+        condition: service_healthy
+      model-registry:
         condition: service_healthy
 
   prometheus:

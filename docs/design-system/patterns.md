@@ -43,6 +43,20 @@ Below 1024 px, tables become labeled stacked rows: status badges, mono identifie
 actions remain visible without horizontal clipping. Row density gives way to touch
 targets; desktop keeps the 40 px table rows.
 
+## Model registry
+
+- Side-by-side version list with stage, SHA-256 checksum, metrics and registration time.
+- ADMIN-only promotion to `PRODUCTION`; the previous production version is archived.
+- Register a new STAGING version from a drawer; application version tags are immutable.
+
+## Executive KPIs
+
+- Tenant-wide operational summary: open/acknowledged/closed alerts, SLA breaches,
+  acknowledgement rate, work orders, completed work orders, MTTR, measurements and assets.
+- Values come from live service data; null metrics render as `—`, never a synthesized
+  number.
+- One page-level refresh, no per-card filters.
+
 ## States
 
 - Loading: skeleton rows at the exact 40 px row height, no shimmer.

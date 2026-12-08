@@ -52,11 +52,24 @@ public class Alert {
     @Column(name = "last_prediction_id")
     private UUID lastPredictionId;
 
+    @Column(name = "fault_class", length = 64)
+    private String faultClass;
+
+    @Column
+    private Double confidence;
+
+    @Column(nullable = false)
+    private int confirmations;
+
+    @Column(name = "sla_due_at")
+    private Instant slaDueAt;
+
     protected Alert() {
     }
 
     public Alert(UUID id, UUID tenantId, UUID ruleId, UUID assetId, Severity severity,
-                 String message, UUID lastPredictionId) {
+                 String message, UUID lastPredictionId, String faultClass, double confidence,
+                 int confirmations, Instant slaDueAt) {
         this.id = id;
         this.tenantId = tenantId;
         this.ruleId = ruleId;
@@ -64,6 +77,10 @@ public class Alert {
         this.severity = severity;
         this.message = message;
         this.lastPredictionId = lastPredictionId;
+        this.faultClass = faultClass;
+        this.confidence = confidence;
+        this.confirmations = confirmations;
+        this.slaDueAt = slaDueAt;
     }
 
     public void acknowledge() {
@@ -124,5 +141,21 @@ public class Alert {
 
     public UUID getLastPredictionId() {
         return lastPredictionId;
+    }
+
+    public String getFaultClass() {
+        return faultClass;
+    }
+
+    public Double getConfidence() {
+        return confidence;
+    }
+
+    public int getConfirmations() {
+        return confirmations;
+    }
+
+    public Instant getSlaDueAt() {
+        return slaDueAt;
     }
 }

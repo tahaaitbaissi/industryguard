@@ -84,6 +84,14 @@ class AlertIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(second.get("alertId").asText()));
+
+        mockMvc.perform(get("/api/v1/alerts/" + second.get("alertId").asText())
+                        .header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.faultClass").value("CLASS_1"))
+                .andExpect(jsonPath("$.confidence").value(0.9))
+                .andExpect(jsonPath("$.confirmations").value(2))
+                .andExpect(jsonPath("$.slaDueAt").isNotEmpty());
     }
 
     @Test
