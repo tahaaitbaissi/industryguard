@@ -24,3 +24,10 @@ Read [`../../DESIGN.md`](../../DESIGN.md) first. This folder implements it.
 
 The token file is imported by `app/frontend/src/styles.css`. Do not copy values into
 feature CSS; add a semantic token instead.
+
+## Figma MCP and visual review
+
+No Figma MCP server is configured in this workspace. When the owner supplies a Figma
+file or MCP connection, read it before writing UI code, map its decisions to semantic
+tokens here, and compare the rendered page with Playwright screenshots at 1440×900 and
+390×844. Do not import Figma values directly into feature code.
