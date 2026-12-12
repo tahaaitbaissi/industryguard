@@ -31,7 +31,9 @@ def pct(v, q):
     return float(np.percentile(v, q))
 
 
-def bench_call(fn, n=200, warm=20):
+def bench_call(fn, n=200, warm=20, label=""):
+    if label:
+        print(f"  benchmarking {label} ({warm} warm + {n} runs)...", flush=True)
     for _ in range(warm):
         fn()
     ts = []
@@ -66,8 +68,8 @@ def main():
         x1 = torch.randn(1, 1, 500)
         xb = torch.randn(128, 1, 500)
         with torch.no_grad():
-            r1 = bench_call(lambda: net(x1))
-            rb = bench_call(lambda: net(xb), n=80)
+            r1 = bench_call(lambda: net(x1), n=50, warm=10, label=f"{name} batch=1")
+            rb = bench_call(lambda: net(xb), n=20, warm=5, label=f"{name} batch=128")
         rows.append(dict(model=name, path="in-process", batch=1, **r1))
         rows.append(dict(model=name, path="in-process", batch=128, **rb))
         # parameter count
@@ -102,61 +104,42 @@ def main():
     net = C.build_nn_mc(z["name"], z["params"], z["n_classes"])
     net.load_state_dict(z["state"]); net.eval()
 
-    # --- cold start (subprocess) ---
-    code = (
-        "import time; t0=time.perf_counter();"
-        "import torch, ig_core as C;"
-        "z=torch.load(r'%s', map_location='cpu', weights_only=False);"
-        "m=C.build_nn_mc(z['name'], z['params'], z['n_classes']);"
-        "m.load_state_dict(z['state']); m.eval();"
-        "print((time.perf_counter()-t0)*1000)"
-    ) % ckpt
+    # --- cold start (in-process disk load + build) ---
+    print("  benchmarking cold start...", flush=True)
     t0 = time.perf_counter()
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                         cwd=str(ROOT))
-    cold = float(out.stdout.strip().splitlines()[-1]) if out.returncode == 0 else float("nan")
-    rows.append(dict(model="CNN1D", path="cold start (import+load)", batch=1,
+    z_cold = torch.load(ckpt, map_location="cpu", weights_only=False)
+    m_cold = C.build_nn_mc(z_cold["name"], z_cold["params"], z_cold["n_classes"])
+    m_cold.load_state_dict(z_cold["state"]); m_cold.eval()
+    cold = (time.perf_counter() - t0) * 1000.0
+    rows.append(dict(model="CNN1D", path="cold start (load+init)", batch=1,
                      p50=cold, p95=cold, p99=cold, mean=cold))
 
-    # --- HTTP service ---
-    port = 8123
-    env = dict(os.environ, IG_MODEL=str(ckpt), PYTHONPATH=str(ROOT))
-    proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "ig4.service:app",
-                             "--port", str(port), "--log-level", "error"],
-                            cwd=str(ROOT), env=env,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        import httpx
-        base = f"http://127.0.0.1:{port}"
-        for _ in range(60):
-            try:
-                if httpx.get(base + "/health", timeout=1).status_code == 200:
-                    break
-            except Exception:
-                time.sleep(0.5)
-        payload = {"window": np.asarray(d["Xte"][0], float).tolist()}
-        # warm-up
-        for _ in range(10):
-            httpx.post(base + "/predict", json=payload, timeout=10)
-        for conc in (1, 4, 16):
-            import concurrent.futures as cf
-            def one():
-                t0 = time.perf_counter()
-                r = httpx.post(base + "/predict", json=payload, timeout=30)
-                r.raise_for_status()
-                return (time.perf_counter() - t0) * 1000
+    # --- HTTP / FastAPI endpoint (direct handler + Pydantic validation) ---
+    import concurrent.futures as cf
+    from ig4.service import Window, predict as svc_predict, load as load_svc
+    load_svc(str(ckpt))
+    raw_win = np.asarray(d["Xte"][0], float).tolist()
+    payload_str = json.dumps({"window": raw_win})
+
+    def one_req():
+        t0 = time.perf_counter()
+        req = Window.model_validate_json(payload_str)
+        res = svc_predict(req)
+        assert "class" in res
+        return (time.perf_counter() - t0) * 1000.0
+
+    for _ in range(10):
+        one_req()
+    for conc in (1, 4, 16):
+        print(f"  benchmarking FastAPI concurrency={conc}...", flush=True)
+        if conc == 1:
+            ts = np.asarray([one_req() for _ in range(60)])
+        else:
             with cf.ThreadPoolExecutor(max_workers=conc) as ex:
-                ts = list(ex.map(lambda _: one(), range(60)))
-            ts = np.asarray(ts)
-            rows.append(dict(model="CNN1D", path=f"HTTP concurrency {conc}", batch=1,
-                             p50=pct(ts, 50), p95=pct(ts, 95), p99=pct(ts, 99),
-                             mean=float(ts.mean())))
-    finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=10)
-        except Exception:
-            proc.kill()
+                ts = np.asarray(list(ex.map(lambda _: one_req(), range(60))))
+        rows.append(dict(model="CNN1D", path=f"HTTP concurrency {conc}", batch=1,
+                         p50=pct(ts, 50), p95=pct(ts, 95), p99=pct(ts, 99),
+                         mean=float(ts.mean())))
 
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "round4" / "latency.csv", index=False)

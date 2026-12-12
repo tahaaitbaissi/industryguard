@@ -26,8 +26,14 @@ def load_probs(o, model):
         if "_val_" in f.name:
             continue
         z = np.load(f)
-        te.append(z["prob"])
-        va.append(z["val"] if "val" in z.files else None)
+        p = z["prob"]
+        if p.ndim == 2 and p.shape[1] == 2:
+            p = p[:, 1]
+        te.append(p)
+        v = z["val"] if "val" in z.files else None
+        if v is not None and v.ndim == 2 and v.shape[1] == 2:
+            v = v[:, 1]
+        va.append(v)
     return te, va
 
 
@@ -168,7 +174,7 @@ def main(ds):
         for r in stats.per_class(yte, te[0], d["meta"]["classes"]):
             pc_rows.append(dict(model=model, **r))
         # thresholds chosen on validation, applied to test
-        if n_classes == 2:
+        if n_classes == 2 and va[0] is not None:
             tr = stats.threshold_report(yva, va[0], target_recall=0.95, costs=(1, 5, 10))
             for k, v in tr.items():
                 pred = (te[0] >= v["threshold"]).astype(int)
@@ -197,7 +203,8 @@ def main(ds):
 
     # TOST on pairs of interest
     pairs = [("CNN1D", "TCN"), ("LogReg[v3]", "RF[v3]"),
-             ("LogReg[v3]", "CNN1D"), ("RF[v3]", "CNN1D")]
+             ("LogReg[v3]", "CNN1D"), ("RF[v3]", "CNN1D"),
+             ("LogReg[v3]", "Inception1D")]
     trows = []
     for a, b in pairs:
         if a in store and b in store:

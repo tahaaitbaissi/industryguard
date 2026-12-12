@@ -230,6 +230,14 @@ def final_classical(name, repr_name, params, F, d, o, n_classes):
     rows = []
     Ftr, Fva, Fte = F
     for s in SEEDS:
+        pfile = o / f"probs_{name}_{repr_name}_seed{s}.npz"
+        if pfile.exists():
+            z = np.load(pfile)
+            pte = z["prob"]
+            fit = float(z["train_s"]) if "train_s" in z.files else np.nan
+            m = C.classification_metrics(d["yte"], pte, n_classes=n_classes)
+            rows.append(dict(model=f"{name}[{repr_name}]", seed=s, **m, train_s=fit))
+            continue
         clf = classical.build_classical(name, params, s, n_classes)
         t0 = time.perf_counter()
         clf.fit(Ftr, d["ytr"])
@@ -238,7 +246,7 @@ def final_classical(name, repr_name, params, F, d, o, n_classes):
         pva = clf.predict_proba(Fva)
         m = C.classification_metrics(d["yte"], pte, n_classes=n_classes)
         rows.append(dict(model=f"{name}[{repr_name}]", seed=s, **m, train_s=fit))
-        np.savez_compressed(o / f"probs_{name}_{repr_name}_seed{s}.npz", prob=pte, val=pva)
+        np.savez_compressed(pfile, prob=pte, val=pva, train_s=fit)
     return rows
 
 
@@ -249,6 +257,15 @@ def final_deep(name, params, d, o, n_classes):
     cw = cnt.sum() / (n_classes * np.maximum(cnt, 1)) if n_classes > 2 else None
     pw = float(cw[1] / cw[0]) if (n_classes == 2 and cw is not None) else None
     for s in SEEDS:
+        pfile = o / f"probs_{name}_seed{s}.npz"
+        if pfile.exists():
+            z = np.load(pfile)
+            pte = z["prob"]
+            fit = float(z["train_s"]) if "train_s" in z.files else np.nan
+            m = C.classification_metrics(d["yte"], pte, n_classes=n_classes)
+            rows.append(dict(model=name, seed=s, **m, train_s=fit))
+            print(f"  [{name}] seed {s} (cached): F1 {m['f1_macro']:.4f}", flush=True)
+            continue
         f = DOWNSAMPLE.get(name, 1)
         model, hist, info = C.train_nn(name, params,
                                        (d["Xtr"][:, ::f], d["ytr"], d["Xva"][:, ::f], d["yva"]),
@@ -260,8 +277,8 @@ def final_deep(name, params, d, o, n_classes):
         m = C.classification_metrics(d["yte"], pte, n_classes=n_classes)
         rows.append(dict(model=name, seed=s, **m, train_s=info["train_time_s"],
                          epochs=info["n_epochs_run"], n_params=C.count_params(model)))
-        np.savez_compressed(o / f"probs_{name}_seed{s}.npz", prob=pte, val=pva)
-        print(f"  [{name}] seed {s}: F1 {m['f1_macro']:.4f}", flush=True)
+        np.savez_compressed(pfile, prob=pte, val=pva, train_s=info["train_time_s"])
+        print(f"  [{name}] seed {s}: F1 {m['f1_macro']:.4f} ({info['train_time_s']:.1f}s)", flush=True)
     return rows
 
 
@@ -290,6 +307,11 @@ def main():
     rocket_names = [n for n in ("ROCKET", "MiniRocket") if not want or n in want]
 
     best = {}
+    if (o / "best_configs.json").exists():
+        try:
+            best = json.loads((o / "best_configs.json").read_text(encoding="utf-8"))
+        except Exception:
+            best = {}
     if args.stage in ("tune", "all"):
         for name in cls_names:
             for r in reprs:
@@ -303,14 +325,39 @@ def main():
         (o / "best_configs.json").write_text(json.dumps(best, indent=2, default=str))
 
     if args.stage in ("final", "all"):
+        for name in cls_names:
+            for r in reprs:
+                k = f"{name}|{r}"
+                p = o / f"tuning_{name}_{r}.csv"
+                if k not in best and p.exists():
+                    df = pd.read_csv(p)
+                    if len(df):
+                        b = df.sort_values(["val_f1", "val_auc"], ascending=False).iloc[0]
+                        best[k] = (json.loads(b["params"]), float(b["val_f1"]))
+        for name in deep_names:
+            p = o / f"tuning_{name}.csv"
+            if name not in best and p.exists():
+                df = pd.read_csv(p)
+                if len(df):
+                    b = df.sort_values(["val_f1", "val_auc"], ascending=False).iloc[0]
+                    best[name] = (json.loads(b["params"]), float(b["val_f1"]))
+        for m in rocket_names:
+            p = o / f"rocket_tune_{m}.npz"
+            if m not in best and p.exists():
+                z = np.load(p)
+                b = int(np.argmax(z["val_f1"]))
+                best[m] = (dict(n_kernels=int(z["n_kernels"][b])), float(z["val_f1"][b]))
+        (o / "best_configs.json").write_text(json.dumps(best, indent=2, default=str))
         rows = []
         for name in cls_names:
             for r in reprs:
-                params, _ = best[f"{name}|{r}"]
-                rows += final_classical(name, r, params, F[r], d, o, n_classes)
+                if f"{name}|{r}" in best:
+                    params, _ = best[f"{name}|{r}"]
+                    rows += final_classical(name, r, params, F[r], d, o, n_classes)
         for name in deep_names:
-            params, _ = best[name]
-            rows += final_deep(name, params, d, o, n_classes)
+            if name in best:
+                params, _ = best[name]
+                rows += final_deep(name, params, d, o, n_classes)
         for m in rocket_names:
             if m in best:
                 rows += final_rocket(m, best[m][0], d, o, n_classes)

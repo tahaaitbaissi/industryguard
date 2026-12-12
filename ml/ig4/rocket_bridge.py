@@ -9,6 +9,8 @@ Two modes, so that the test set is never touched during tuning:
 """
 import json
 import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / ".venv312" / "Lib" / "site-packages"))
 import numpy as np
 from sklearn.metrics import f1_score, roc_auc_score
 from aeon.classification.convolution_based import RocketClassifier, MiniRocketClassifier

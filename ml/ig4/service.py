@@ -67,8 +67,8 @@ def predict(req: Window):
     x = _prep(req.window)
     with torch.no_grad():
         logits = STATE["model"](x)
-        if logits.shape[1] == 1:
-            p1 = torch.sigmoid(logits)[0, 0].item()
+        if logits.dim() == 1 or logits.shape[-1] == 1:
+            p1 = torch.sigmoid(logits.reshape(-1))[0].item()
             scores = [1 - p1, p1]
         else:
             scores = torch.softmax(logits, dim=1)[0].tolist()

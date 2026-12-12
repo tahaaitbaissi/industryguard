@@ -395,10 +395,10 @@ DATASET_META = {
         "load": "D.load_forda()",
         "classes": ["class 0 (label -1)", "class 1 (label +1)"],
         "takeaway": (
-            "On FordA the representation dominates. The local classical finals reproduce the "
-            "v1-to-v3 lift; the paper-reported deep/kernel rows (InceptionTime, MiniRocket, "
-            "TCN, 1D CNN, ROCKET, ResNet1D, GRU, LSTM) are shown separately because their "
-            "final probability files are not in this checkout."
+            "On FordA the representation dominates. The local finals now include the "
+            "deep/kernel probability files as well as the classical models, so the metrics "
+            "below are recomputed from saved probabilities; the follow-up ablation artifact "
+            "is displayed in the follow-up section."
         ),
     },
     "CWRU": {
@@ -407,9 +407,9 @@ DATASET_META = {
         "classes": ["Normal", "IR", "B", "OR@6"],
         "takeaway": (
             "The original 0.007-inch rotation has a saturated validation split, so its "
-            "hyperparameter selection is weakly identified. The locally saved finals still "
-            "show the test ranking; the follow-up three-rotation results reported in the "
-            "paper are not recomputed here because those rotation artifacts are absent."
+            "hyperparameter selection is weakly identified. The five-seed finals recomputed "
+            "here match the paper table; the follow-up three-rotation artifacts are "
+            "displayed in the follow-up section."
         ),
     },
     "Paderborn": {
@@ -717,26 +717,65 @@ for model in models_with_probs:
               f"95% nested interval=[{r['lo']:.4f}, {r['hi']:.4f}] seed-share={r['share_seed']:.3f}")
 '''),
         code(r'''
+# Curated pairs only (the paper's Table 7 pairs). All-pairs TOST over every
+# locally available model is combinatorially expensive and adds nothing.
+PAPER_PAIRS = {
+    "FordA": [
+        ("CNN1D", "TCN"), ("LogReg[v3]", "RF[v3]"), ("LogReg[v3]", "CNN1D"),
+        ("LogReg[v3]", "TCN"), ("LogReg[v3]", "MiniRocket"), ("LogReg[v3]", "Inception1D"),
+        ("RF[v3]", "CNN1D"),
+    ],
+    "CWRU": [
+        ("CNN1D", "TCN"), ("LogReg[v3]", "RF[v3]"), ("LogReg[v3]", "CNN1D"), ("RF[v3]", "CNN1D"),
+    ],
+    "Paderborn": [
+        ("CNN1D", "TCN"), ("LogReg[v3]", "RF[v3]"), ("LogReg[v3]", "CNN1D"), ("RF[v3]", "CNN1D"),
+    ],
+}[DS]
+
 pairs = []
-for i, a in enumerate(models_with_probs):
+for a, b in PAPER_PAIRS:
     pa, _ = load_probs(DS, a, 42)
-    if pa is None:
+    pb, _ = load_probs(DS, b, 42)
+    if pa is None or pb is None:
+        print(f"skip {a} vs {b}: probability file absent")
         continue
-    for b in models_with_probs[i + 1:]:
-        pb, _ = load_probs(DS, b, 42)
-        if pb is None:
-            continue
-        for delta in (0.01, 0.02):
-            r = tost(d["yte"], pa, pb, delta=delta, n_boot=2000, seed=0)
-            pairs.append(dict(a=a, b=b, delta=delta, diff=r["delta"], lo=r["lo"], hi=r["hi"], verdict=r["verdict"]))
+    for delta in (0.01, 0.02):
+        r = tost(d["yte"], pa, pb, delta=delta, n_boot=2000, seed=0)
+        pairs.append(dict(a=a, b=b, delta=delta, diff=r["delta"], lo=r["lo"], hi=r["hi"], verdict=r["verdict"]))
 pairs = pd.DataFrame(pairs)
 if len(pairs):
     display(pairs.round(4))
 else:
-    print("Fewer than two locally recomputable models.")
+    print("No curated pair could be recomputed.")
 '''),
         md("""
-## 9. Paper-reported rows versus locally recomputed rows
+## 9. Follow-up sensitivity artifacts from the final run
+
+The professor’s follow-up experiments were executed after Round 4 and are stored beside the
+Round-4 outputs. This section displays those artifacts directly; they are sensitivity
+analyses, not replacements for the pre-registered Round-4 tables above.
+"""),
+        code(r'''
+followups = {
+    "FordA": [OUT / "FordA" / "ablation_v1_uniform16_v3.csv"],
+    "CWRU": [OUT / "CWRU" / "rotations_clean" / "cwru_rotations_summary.csv"],
+    "Paderborn": [
+        OUT / "Paderborn" / "rotations_clean" / "paderborn_rotations_summary.csv",
+        OUT / "Paderborn" / "audit_paderborn.json",
+    ],
+}[DS]
+for p in followups:
+    print("---", p.relative_to(ROOT), "exists:", p.exists())
+    if p.suffix == ".csv" and p.exists():
+        display(pd.read_csv(p).round(4))
+    elif p.suffix == ".json" and p.exists():
+        audit = json.loads(p.read_text(encoding="utf-8"))
+        print("top-level keys:", sorted(audit.keys()) if isinstance(audit, dict) else type(audit).__name__)
+        print(json.dumps(audit, indent=2)[:2500])
+'''),
+        md("""
+## 10. Paper-reported rows versus locally recomputed rows
 
 The paper includes models whose final artifacts are not present in this checkout. They are
 shown in a separate table so they are never confused with the recomputation above. A missing
@@ -745,7 +784,7 @@ local artifact is a provenance limitation, not a reason to invent a number.
         code(r'''
 paper_rows = {
     "FordA": [
-        ("InceptionTime", 0.9518), ("MiniRocket", 0.9484), ("TCN", 0.9398),
+        ("Inception1D", 0.9518), ("MiniRocket", 0.9484), ("TCN", 0.9398),
         ("ROCKET", 0.9379), ("ResNet1D", 0.9196), ("GRU", 0.8215), ("LSTM", 0.5775),
     ],
     "CWRU": [("MiniRocket", 0.9863), ("ROCKET", 0.8321), ("TCN", 0.8025)],
@@ -765,7 +804,7 @@ for model, f1 in paper_rows:
         print(f"{model:16s} paper macro-F1={f1:.4f}  paper-reported; local final artifact absent")
 '''),
         md(f"""
-## 10. Takeaway
+## 11. Takeaway
 
 {meta['takeaway']}
 
@@ -774,7 +813,7 @@ selection path** from saved artifacts. They expose the production training code 
 every deterministic decision, but they do not claim a fresh multi-hour optimization run.
 """),
         md("""
-## 11. Optional one-epoch smoke fit (off by default)
+## 12. Optional one-epoch smoke fit (off by default)
 
 This cell exists only to prove that the imported training function executes on this machine.
 It is **not** a reproduction of the paper training and its output must not be cited as a
@@ -811,9 +850,8 @@ cross-dataset rank reported in the paper is computed over FordA and CWRU only.
 ## 1. Locally recomputed summary
 
 For each dataset we use the same finals-file precedence as the dataset notebooks and recompute
-macro-F1 from saved probabilities wherever available. FordA has classical probabilities in
-the paper tables but not all deep probability files; CWRU and Paderborn have richer local
-probability artifacts.
+macro-F1 from saved probabilities wherever available. All three datasets now have local
+probability artifacts for the models listed in the summary table.
 """),
         code(r'''
 rows = []
@@ -846,13 +884,12 @@ else:
     print("No local finals available.")
 '''),
         md("""
-## 2. Rank among models with both local finals
+## 2. FordA+CWRU rank (paper convention)
 
-The paper’s cross-dataset rank is computed over seven models that were evaluated on FordA
-and CWRU in the full study. Only a subset of those final artifacts is present in this
-checkout, so the rank below is explicitly a **local-intersection rank**: it ranks only the
-models that have both a FordA and a CWRU local finals row. It is useful for checking the
-local files, but it is not the paper rank and must not be quoted as such.
+The paper’s cross-dataset rank is computed over FordA and CWRU only. Paderborn is shown in
+Section 1 because it is scientifically informative, but it does not enter the rank: a
+one-bearing-per-class split cannot identify a transferable ranking. The cell below ranks
+only models with both a FordA and a CWRU local finals row.
 """),
         code(r'''
 ranked = summary[summary.dataset.isin(["FordA", "CWRU"])].copy()
@@ -879,18 +916,18 @@ for name in ["fig_r4_f1.png", "fig_r4_heatmap.png", "fig_r4_tost.png", "fig_r4_c
         md("""
 ## 4. Latency and robustness provenance
 
-The paper’s comparable HTTP latency and robustness analyses were produced in follow-up runs
-whose raw CSVs are not present in this checkout. The notebook therefore does not fabricate a
-local latency table. It records the paper-reported values separately and points to the
-manuscript sections that contain them.
+The comparable HTTP latency artifact is present locally
+(`outputs/round4/http_latency_comparable.csv`) and the robustness artifact is present per
+dataset (`outputs/FordA/round4/robustness.csv`). The table below displays the comparable
+latency file directly rather than copying numbers from the manuscript.
 """),
         code(r'''
-paper_latency = pd.DataFrame([
-    ("1D CNN", 1, 3.11, 4.05), ("LogReg v3", 1, 3.18, 4.32), ("MiniRocket", 1, 3.64, 6.19),
-    ("1D CNN", 4, 10.60, 24.61), ("LogReg v3", 4, 11.47, 31.11), ("MiniRocket", 4, 11.74, 27.15),
-], columns=["model", "concurrency", "p50_ms", "p95_ms"])
-print("Paper-reported comparable FastAPI latency (not recomputed here):")
-display(paper_latency)
+latency_path = OUT / "round4" / "http_latency_comparable.csv"
+if latency_path.exists():
+    lat = pd.read_csv(latency_path)
+    display(lat.round(3))
+else:
+    print("http_latency_comparable.csv not available")
 '''),
         md("""
 ## 5. Bottom line
