@@ -23,8 +23,7 @@ powershell -File app/backend/scripts/smoke.ps1 -StopAfter
 ```
 
 The application gateway runs on <http://localhost:9080>. The backend is documented in
-`app/backend/README.md`, the application rules in ``, and the ML work in
-`ml/README.md`.
+`app/backend/README.md` and the ML work in `ml/README.md`.
 
 ## Design system
 

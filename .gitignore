@@ -38,3 +38,13 @@ app/docs/architecture/tools/*.jar
 .DS_Store
 .idea/
 .vscode/
+
+# Local agent working files (never tracked)
+
+
+.opencode/
+.claude/
+app/docs/agent/
+
+ml/
+

@@ -1,8 +1,7 @@
 # PAPER_SPEC — IndustryGuard Smart (SAI-5): from Étape 1 results to an academic paper
 
-> **Audience:** the local AI agent (or the students) who must turn the finished Étape 1 experiments into a full academic paper in the style of the professor's reference article.
+> **Audience:** the students who must turn the finished experiments into a full academic paper in the style of the professor's reference article.
 > **Reference article (structure to imitate):** Raouhi, Lachgar, Hrimech, Kartit, *"Optimization techniques in deep convolutional neural networks applied to olive diseases classification"*, Artificial Intelligence in Agriculture 6 (2022) 77–89, DOI 10.1016/j.aiia.2022.06.001. (Its 2nd author, M. Lachgar, also appears in the project catalogue; if he is the grader he knows this structure well.)
-> **Companion file:** `.md` (protocol rules for the experiments: they still apply to anything you re-run).
 > **Golden rule:** every number, figure and citation in the paper must be traceable to an output file or a verified source. Never invent, never "round into" a better story.
 
 ---

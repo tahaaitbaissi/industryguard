@@ -9,9 +9,7 @@ The application area contains the running platform and its delivery material:
 | `docker/` | PostgreSQL, Prometheus/Grafana and the containerized `app` profile |
 | `docs/architecture/` | Sprint 1/2 architecture dossiers, UML and BPMN sources |
 | `docs/adr/` | Architecture decision records |
-| `` | Handoff log |
 | `tasks.json` | Backlog and pass flags |
-| `` | Binding engineering rules |
 
 ## Services
 

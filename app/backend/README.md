@@ -195,6 +195,6 @@ ten services on the host.
 
 ## Rules and conventions
 
-See [`../`](../). In short: controller → service → repository, DTOs are
+In short: controller → service → repository, DTOs are
 records, every entity is tenant-scoped, every schema change is a Flyway migration, and a
 task is done only when `./mvnw verify` is green.

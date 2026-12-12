@@ -36,8 +36,7 @@ powershell -File app/backend/scripts/smoke.ps1 -StopAfter
 
 The inference service calls the FastAPI model in `ig4/service.py` over HTTP, so no model
 is loaded in the JVM. Ports, environment variables and API examples:
-`../app/backend/README.md`. Working rules: `../`; task log:
-`../`.
+`../app/backend/README.md`.
 
 ## Datasets
 
