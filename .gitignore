@@ -40,11 +40,12 @@ app/docs/architecture/tools/*.jar
 .vscode/
 
 # Local agent working files (never tracked)
-
-
+AGENTS.md
+CLAUDE.md
 .opencode/
 .claude/
 app/docs/agent/
-
-ml/
+ml/AGENT_SPEC.md
+ml/HANDOFF_PROMPT.md
+ml/TEACHER_REQUIREMENTS_SPEC.md
 
