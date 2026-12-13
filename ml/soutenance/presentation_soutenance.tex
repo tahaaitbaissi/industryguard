@@ -192,7 +192,7 @@ pour les éviter. La flèche rouge du schéma de workflow (diapo suivante) racon
 \begin{frame}{Workflow : la flèche rouge que nous avons divulguée}
 \begin{figure}
 \centering
-\includegraphics[width=0.86\textwidth]{fig01_workflow.png}
+\includegraphics[width=0.86\textwidth,height=0.60\textheight,keepaspectratio]{fig01_workflow.png}
 \caption{Round~1 avec le descripteur simple ; le test du Round~1 a servi à créer le descripteur manuel \texttt{v2} (flèche rouge, divulguée). Le Round~4 remplace \texttt{v2} par \texttt{v3}, automatique et appris du train seul.}
 \end{figure}
 \note{Le schéma date de l'étape intermédiaire Round 2. Le protocole final est le Round 4 :
@@ -229,7 +229,7 @@ le placement supervisé vaut +10 points. Et les bandes sont réapprises dans cha
 \begin{frame}{Pourquoi les fréquences ? L'exploration FordA}
 \begin{figure}
 \centering
-\includegraphics[width=0.9\textwidth]{fig03_eda.png}
+\includegraphics[width=0.9\textwidth,height=0.60\textheight,keepaspectratio]{fig03_eda.png}
 \caption{(a) Dans le temps, les deux classes se ressemblent. (b) Spectres moyens presque superposés, sauf dans les bins bas. (c) L'effet de classe par bin est concentré entre les bins $\approx$10 et 70 : 97,4\,\% de l'information utile est dans les bins 1--64 (train seul).}
 \end{figure}
 \note{Geste : panneau (a) « à l'œil, on ne voit rien » ; panneau (c) « en fréquences, tout est là, en bas ».
@@ -266,7 +266,7 @@ Insister sur les deux entrées : features contre signal brut — c'est le cœur 
 \begin{frame}{Les deux convolutionnels de référence : CNN 1D et TCN}
 \begin{figure}
 \centering
-\includegraphics[width=0.9\textwidth]{fig02_architectures.png}
+\includegraphics[width=0.9\textwidth,height=0.58\textheight,keepaspectratio]{fig02_architectures.png}
 \caption{(a) CNN~1D : 3 blocs Conv--BatchNorm--ReLU (64 filtres), moyenne sur tout le temps, tête linéaire.
 (b) TCN : blocs résiduels à dilatation $1, 2, \dots, 64$ ; champ de vision $R = 1 + 2(k-1)(2^n-1)$, soit 509 pour $k{=}3, n{=}7$ ; décision au dernier pas.}
 \end{figure}
@@ -279,7 +279,7 @@ Le CNN ignore la position (moyenne), le TCN ne voit que la fin : à retenir pour
 \begin{frame}{5. Résultats FordA : changer les données d'entrée change tout}
 \begin{figure}
 \centering
-\includegraphics[width=0.94\textwidth]{fig_r4_f1.png}
+\includegraphics[width=0.94\textwidth,height=0.62\textheight,keepaspectratio]{fig_r4_f1.png}
 \caption{Macro-F1 de test (moyenne 5 graines, traits = $\pm$1 écart-type). FordA en haut à gauche : bloc \texttt{v1} vers 0,69--0,77, bloc dense \texttt{v3} et profonds vers 0,94--0,95.}
 \end{figure}
 \note{Lire les blocs, pas les valeurs au millième. FordA : l'écart v1→v3 écrase tous les autres écarts.
@@ -344,7 +344,7 @@ généraliser à une taille de défaut nouvelle fait tomber les scores vers 0,53
 \begin{frame}{Où sont les erreurs ? Les matrices de confusion}
 \begin{figure}
 \centering
-\includegraphics[width=0.92\textwidth]{fig_r4_confusion.png}
+\includegraphics[width=0.92\textwidth,height=0.62\textheight,keepaspectratio]{fig_r4_confusion.png}
 \caption{Confusions normalisées par ligne (graine 42). CWRU : le TCN perd la classe OR au profit de IR ($0{,}79$). Paderborn : le vrai défaut interne est presque toujours prédit « sain ».}
 \end{figure}
 \note{Lire ligne par ligne. CWRU : une seule classe cassée explique le TCN.
@@ -373,7 +373,7 @@ La leçon est méthodologique : avec 4 roulements par classe, classe et identit�
 \begin{frame}{Synthèse : aucun modèle ne gagne partout}
 \begin{figure}
 \centering
-\includegraphics[width=0.5\textwidth]{fig_r4_heatmap.png}
+\includegraphics[width=0.5\textwidth,height=0.48\textheight,keepaspectratio]{fig_r4_heatmap.png}
 \caption{Macro-F1 par jeu. Le rang du papier est calculé sur FordA + CWRU seulement ; Paderborn est affiché mais exclu du rang.}
 \end{figure}
 \vspace{2pt}
@@ -388,7 +388,7 @@ La leçon est méthodologique : avec 4 roulements par classe, classe et identit�
 \begin{frame}{Les scores sont-ils fiables ? La calibration}
 \begin{figure}
 \centering
-\includegraphics[width=0.86\textwidth]{fig_r4_reliability.png}
+\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{fig_r4_reliability.png}
 \caption{Diagonale = calibration parfaite. CWRU (haut) colle à la diagonale ; Paderborn (bas) est très confiant et très faux (ECE 0,55 à 0,86).}
 \end{figure}
 \note{FordA : LogReg v3 ECE brut 0,011 ; RF corrigé par température 0,063 → 0,020.
@@ -402,7 +402,7 @@ Un modèle peut être juste mais mal calibré — le TCN CWRU en est l'exemple.}
 \column{0.55\textwidth}
 \begin{figure}
 \centering
-\includegraphics[width=\textwidth]{fig_r4_cost2.png}
+\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{fig_r4_cost2.png}
 \caption{Précision \emph{contre} temps d'entraînement (échelle log).}
 \end{figure}
 \column{0.45\textwidth}
@@ -425,7 +425,7 @@ répondent en quelques millisecondes. Le coût qui sépare, c'est l'entraînemen
 \begin{frame}{Robustesse : qui tient quand le signal se dégrade ?}
 \begin{figure}
 \centering
-\includegraphics[width=0.8\textwidth]{fig_r4_robust.png}
+\includegraphics[width=0.8\textwidth,height=0.62\textheight,keepaspectratio]{fig_r4_robust.png}
 \caption{Bruit gaussien croissant (entraînement propre, test abîmé). FordA à 10~dB : TCN 0,881, LogReg 0,534. CWRU à 10~dB : RF 0,871, CNN 0,734, LogReg 0,170.}
 \end{figure}
 \note{Citer uniquement CNN/TCN/RF pour la robustesse au bruit.
