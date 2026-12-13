@@ -1,0 +1,220 @@
+\section{Vue d'ensemble : de quoi parle le projet, en une page}
+
+\subsection{Le problème industriel}
+
+Une machine en rotation (moteur, pompe, roulement) émet des signaux vibratoires ou
+acoustiques dont la forme trahit son état : sain, ou porteur d'un défaut localisé
+(bille, bague interne, bague externe). La tâche de classification de séries temporelles
+consiste à décider, pour une fenêtre de signal de longueur fixe, dans quelle classe
+l'état se trouve. IndustryGuard Smart est la plateforme logicielle construite autour de
+cette décision : un service reçoit une fenêtre, le modèle renvoie une classe et un score,
+et la plateforme stocke l'alerte avec ce score (\texttt{ml/ig4/service.py} expose
+\texttt{POST /predict} $\rightarrow$ \texttt{\{class, scores\}}).
+
+La question d'ingénierie qui structure tout le papier est simple :
+\textbf{quel classifieur mettre derrière cette interface ?}
+Et la question scientifique derrière elle : le résultat habituel de la littérature —
+« les réseaux profonds battent les modèles classiques » — survit-il quand on retire les
+confondants habituels (représentation inégale, budgets de réglage inégaux, consultation
+du test pendant la sélection, absence d'incertitude) et quand on change de banc d'essai ?
+
+\subsection{Les cinq questions de recherche}
+
+\begin{itemize}
+\item \textbf{RQ1.} Sous un protocole unique et sans fuite, comment les modèles
+classiques, les méthodes à noyaux et les réseaux profonds se comparent-ils ?
+\item \textbf{RQ2.} La représentation (les features) domine-t-elle l'architecture, et de combien ?
+\item \textbf{RQ3.} La réponse survit-elle à un changement de domaine et de banc
+(moteur automobile \emph{vs} deux bancs de roulements) ?
+\item \textbf{RQ4.} Les scores sont-ils bien calibrés, avant et après recalibration ajustée sur validation ?
+\item \textbf{RQ5.} Quel est le compromis précision/coût, en temps d'entraînement CPU ?
+\end{itemize}
+
+\subsection{La réponse en trois phrases (à savoir réciter)}
+
+\begin{keybox}
+\textbf{1.} Sur FordA, remplacer le descripteur générique \texttt{v1} par le descripteur
+fréquentiel appris automatiquement \texttt{v3} fait passer la régression logistique de
+$0{,}694$ à $0{,}940$ de macro-F1 (\textbf{+24,6 points}) ; l'ablation contrôlée montre que
+juste la moitié du gain vient de la résolution spectrale ($8 \to 16$ bandes) et l'autre
+moitié du placement supervisé des bandes.\\
+\textbf{2.} Le classement des architectures ne se transfère pas d'un banc à l'autre :
+sur CWRU, la validation d'origine est saturée à $1{,}000$ ; sur Paderborn, tous les
+modèles s'effondrent sous le hasard sur des roulements jamais vus.\\
+\textbf{3.} Pour le déploiement, la régression logistique \texttt{v3} (entraînement
+$\approx 0{,}02$~s, latence HTTP comparable aux réseaux profonds) est le baseline
+raisonnable ; InceptionTime et MiniRocket dominent en précision brute sur série temporelle.
+\end{keybox}
+
+\subsection{Les six contributions revendiquées}
+
+\begin{enumerate}
+\item Un protocole sans fuite et sensible au coût, commun aux trois jeux :
+un split fixe par jeu, une seule découpe de validation pour toutes les décisions de
+réglage, jusqu'à 20 essais de recherche aléatoire par famille, cinq graines finales,
+une seule évaluation du test par modèle final.
+\item Une étude de représentation avec contamination \emph{divulguée} : le descripteur
+\texttt{v3} est appris du fichier d'entraînement seul ; le descripteur manuel \texttt{v2},
+conçu après avoir vu les résultats de test du Round~1, n'est rapporté que comme référence
+contaminée, jamais comme preuve.
+\item La comparaison de \textbf{ douze familles } de modèles (dont LSTM, GRU, ResNet1D,
+InceptionTime et les implémentations de référence ROCKET/MiniRocket), pas seulement les
+deux CNN du premier round.
+\item L'\textbf{équivalence} plutôt que la seule significativité : TOST bootstrap apparié
+à $\delta = 0{,}01$ (sensibilité $0{,}02$), incertitude à deux sources séparant graine et
+échantillonnage du test, métriques par classe.
+\item La \textbf{calibration} dans la même étude : température, Platt et isotonique ajustés
+sur validation, appliqués au test.
+\item Un artefact reproductible : code, fichiers de résultats par graine, tables générées,
+notebooks exécutés et journal des déviations ; chaque nombre du papier est traçable
+jusqu'à un fichier de sortie.
+\end{enumerate}
+
+\subsection{Le pipeline expérimental en une phrase}
+
+Pour chaque jeu : \emph{split figé} $\rightarrow$ \emph{features apprises sur train seul}
+($\rightarrow$ modèles classiques) ou \emph{série brute} ($\rightarrow$ modèles profonds)
+$\rightarrow$ \emph{réglage sur validation seule} $\rightarrow$ \emph{5 graines finales}
+$\rightarrow$ \emph{test évalué une fois} $\rightarrow$ \emph{intervalles, équivalence,
+calibration, coût}. Tout l'article tient dans cette chaîne ; si le jury vous demande
+« où est le piège ? », la réponse est presque toujours l'un des maillons de cette chaîne.
+
+\section{Les données : trois bancs, trois unités de split}
+
+\subsection{Critères de sélection (pourquoi ces trois jeux)}
+
+Les trois jeux ont été fixés \emph{avant} tout résultat, selon cinq critères :
+\textbf{C1} pertinence pour la surveillance industrielle ;
+\textbf{C2} publics, citables, avec split officiel ou protocole sans fuite documenté ;
+\textbf{C3} diversité par rapport à FordA (capteur, longueur, nombre de classes, équilibre) ;
+\textbf{C4} faisabilité sur un portable CPU uniquement (étude complète en environ un jour) ;
+\textbf{C5} usage établi dans la littérature, pour pouvoir contrôler nos chiffres.
+Un pilote n'utilisant que train+validation a vérifié C4 et que la tâche n'est pas
+trivialement saturée en validation ; le test n'a pas été ouvert pour le pilote.
+
+\begin{table}[htbp]
+\centering
+\caption{Les trois jeux de données. Le point crucial est l'\emph{unité de split} :
+série (FordA), enregistrement (CWRU), roulement (Paderborn).}
+\label{tab:bancs}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & FordA & CWRU & Paderborn \\
+\midrule
+Domaine & moteur automobile & vibration roulements & vibration roulements \\
+Capteur & bruit moteur & accéléromètre DE 12~kHz & vibration 64~kHz \\
+Tâche & binaire & 4 classes & 3 classes \\
+Longueur & 500 & 1024 (fenêtre) & 1024 (fenêtre) \\
+Split & officiel UCR & taille de défaut tenue à part & par code roulement \\
+Train/val/test & 2880/721/1320 & 2373/1183/1898 fenêtres & 2400/1200/1200 fenêtres \\
+Rôle & baseline moteur & multi-classes, sensible aux fuites & second banc, roulements inédits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{FordA : le jeu « propre » qui sert de baseline}
+
+FordA vient de l'archive UCR/UEA. Chaque série est une fenêtre de bruit moteur de
+500~points ; il faut décider si un problème moteur précis est présent.
+Le split officiel donne 3601 séries d'entraînement et 1320 de test.
+Le fichier d'entraînement contient 1846 séries de classe~0 (label $-1$) et 1755 de
+classe~1 (label $+1$) ; le test en contient 681 et 639 : le jeu est quasi équilibré.
+Les séries sont déjà $z$-normalisées (moyenne par série dans $[-0{,}000;\,0{,}000]$,
+écart-type dans $[0{,}999;\,0{,}999]$, mesuré sur le train).
+Contrôles d'intégrité : aucune valeur manquante, aucun doublon exact dans le train,
+aucune série de test présente dans le train.
+
+\textbf{Split Round~4.} Le split officiel est conservé ; $20\,\%$ du fichier
+d'entraînement officiel est prélevé de façon stratifiée (graine 42) pour la validation,
+soit 2880 train / 721 validation, réutilisés par \emph{tous} les modèles.
+
+\textbf{Deux limites à connaître par cœur :}
+(i) FordA ne documente \emph{pas} quel label est la condition fautive, et ne contient
+aucun identifiant de moteur : on ne peut donc pas exclure une corrélation entre séries
+d'un même moteur, et on ne fait aucune affirmation physique sur les classes ;
+(ii) l'équilibre quasi parfait rend accuracy $\approx$ macro-F1 (écart $< 0{,}001$ pour
+les meilleurs modèles) — utile pour le tableau littérature (Section~\ref{sec:lit}).
+
+\subsection{CWRU : le jeu célèbre, et le piège de la fuite par fenêtres}
+
+Le CWRU Bearing Data Center fournit des enregistrements accélérométriques à 12~kHz
+(extrémité menante) pour un roulement sain et pour des défauts de bague interne (IR),
+de bille (B) et de bague externe (OR@6), à trois diamètres de défaut
+(0.007, 0.014, 0.021~pouces) et quatre charges moteur (0--3~hp).
+Nous utilisons 39 enregistrements : 3 fichiers normaux et 12 par type de défaut.
+Le $40^{\mathrm{e}}$ fichier normal (99.mat) est un doublon octet-à-octet du 98.mat
+(même SHA-256 du signal) ; il est \textbf{exclu} pour ne jamais placer le même
+enregistrement dans deux splits. Il ne reste que trois enregistrements normaux
+distincts (97, 98, 100), assignés train/validation/test respectivement dans le
+protocole de rotation : c'est la seule attribution sans fuite possible.
+
+\textbf{Fenêtrage.} Chaque enregistrement est découpé en fenêtres non chevauchantes
+de 1024 échantillons ($\approx 85$~ms), $z$-normalisées par fenêtre. Quatre classes :
+Normal, IR, B, OR. Le point méthodologique central : \textbf{le split se fait par
+enregistrement, avant tout fenêtrage}, parce que des fenêtres issues d'un même
+enregistrement sont quasi-dupliquées ; un split aléatoire par fenêtre gonflerait
+artificiellement les scores (c'est le résultat « standard » de la littérature CWRU).
+
+\textbf{Rotation principale (Round~4).} La taille 0.007~in est tenue à part pour le test
+(tous les enregistrements IR/B/OR de cette taille, toutes charges, + le normal en
+charge~3, fichier 100). Le train contient les deux autres tailles aux charges 0, 1, 3
++ le normal 97 ; la validation contient les \emph{mêmes tailles que le train} à la
+charge~2 + le normal 98. Conséquence assumée et discutée : la validation partage
+l'identité des roulements/tailles avec le train et sature à $1{,}000$.
+
+\textbf{Déséquilibre normal.} Le train ne contient que 238 fenêtres normales contre
+$\approx 710$ par classe de défaut (8,4\,\% seulement), alors que la validation et le
+test ont des parts normales différentes (40\,\% et 25\,\%). C'est un héritage du
+protocole sans fuite ; on y répond par des poids de classes et par le macro-F1
+(qui pondère les classes également), pas en rééquilibrant artificiellement.
+
+\subsection{Paderborn : le second banc, où le split décide du score}
+
+Le KAt de Paderborn fournit des vibrations à 64~kHz, 32 roulements, enregistrements de
+4~secondes sous quatre conditions de fonctionnement (vitesse, couple, force radiale :
+le nom de fichier encode \texttt{N15\_M07\_F10} etc.).
+Nous retenons 12 roulements, 4 par classe :
+K001--K004 (sains), KI01/KI03/KI04/KI05 (dommage interne artificiel),
+KA01/KA03/KA04/KA05 (dommage externe artificiel).
+L'affectation composant est prise de Lessmeier \emph{et al.} (Tables 4--5), pas déduite
+du préfixe de code. Les roulements à dommage mixte (KB23/24/27) sont exclus.
+Le dérivé UCR \texttt{FaultDetectionA} est volontairement écarté : sa documentation
+avoue ne pas savoir si les enregistrements d'origine ont été séparés entre train et
+test, donc son split n'est pas par roulement.
+
+\textbf{Split par roulement, décidé avant tout résultat :}
+train K001/K002, KI01/KI03, KA01/KA03 ; validation K003, KI04, KA04 ;
+test K004, KI05, KA05. Aucun roulement n'apparaît dans deux splits.
+
+\textbf{Fenêtrage.} Fenêtres de 4096 échantillons (64~ms), au plus 5 par enregistrement
+(sélection déterministe équi-espacée), $z$-normalisées par fenêtre, puis décimées par
+un facteur 4 ($\texttt{::4}$, \emph{sans} filtre anti-repliement en Round~4) vers 1024.
+Résultat : 2400 train / 1200 validation / 1200 test, 400 par classe en test.
+Notez le piège : la $z$-normalisation par fenêtre supprime l'indice d'amplitude
+(RMS) qui séparerait au moins sain \emph{vs} endommagé ; il ne reste que la forme,
+dominée par la variabilité propre à chaque roulement.
+
+\subsection{La taxonomie des fuites (à réciter si on vous demande « c'est quoi la fuite ? »)}
+
+\begin{itemize}
+\item \textbf{Fuite par fenêtres} (CWRU mal fait) : découper d'abord, splitter ensuite
+pretend que des fenêtres voisines du même enregistrement sont indépendantes. Scores
+gonflés.
+\item \textbf{Fuite par identité de roulement} (CWRU Round~4, validation) : la
+validation partage tailles/roulements avec le train $\rightarrow$ validation saturée,
+sélection d'hyperparamètres arbitraire parmi les ex æquo à $1{,}000$.
+\item \textbf{Fuite par conception après test} (le descripteur \texttt{v2}) : concevoir
+les features après avoir vu les erreurs de test contourne l'indépendance du test.
+Divulguée, jamais utilisée comme preuve.
+\item \textbf{Confusion d'identité} (Paderborn) : avec un roulement de test par classe,
+« classe » et « identité du roulement » sont indiscernables ; le modèle apprend une
+signature de roulement qui s'inverse sur un roulement nouveau.
+\end{itemize}
+
+\begin{keybox}
+\textbf{Formule à retenir :} l'unité de généralisation dicte l'unité de split.
+FordA généralise à de nouvelles séries $\rightarrow$ split par série.
+CWRU généralise à une nouvelle taille de défaut $\rightarrow$ split par enregistrement/taille.
+Paderborn généralise à de nouveaux roulements $\rightarrow$ split par roulement.
+\end{keybox}

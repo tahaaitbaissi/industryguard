@@ -1,0 +1,241 @@
+\section{Représentations : les features \texttt{v1}, \texttt{v2} et \texttt{v3}}
+
+\subsection{Le bloc temporel commun (10 statistiques)}
+
+Tous les descripteurs classiques partagent le même bloc temporel
+(\texttt{ig4/design.py}) : max, min, étendue crête-à-crête, RMS, asymétrie (skew),
+kurtosis, nombre de franchissements de zéro, moyenne des différences absolues,
+écart-type des différences, autocorrélation au lag~1. Ce bloc seul ne suffit pas :
+c'est toute la leçon du papier.
+
+\subsection{\texttt{v1} : le descripteur générique pré-enregistré}
+
+\texttt{v1} = bloc temporel (10) + centroïde spectral + étalement spectral +
+énergie relative dans \textbf{8 bandes spectrales égales} (sur les bins FFT $1..250$
+pour FordA) $= 20$ features. Il est fixe, sans apprentissage. Sur FordA il échoue parce
+que l'information discriminante est concentrée dans les bins bas (voir
+\figref{fig:eda}) : compressée dans une ou deux features, elle devient irrécupérable
+pour \emph{n'importe quel} classifieur.
+
+\subsection{\texttt{v2} : le descripteur manuel, contaminé (et pourquoi on le dit)}
+
+\texttt{v2} (92 features) = bloc temporel + log-magnitude des bins FFT 1--64 +
+16 bandes relatives internes à cette plage + centroïde/étalement.
+Analyse sur le train seul : $97{,}4\,\%$ de la masse d'effet standardisé est dans les
+bins 1--64 (dont $64{,}3\,\%$ dans les bins 33--64). Le descripteur a donc été conçu
+\emph{après} avoir vu les résultats de test du Round~1 (erreurs de test + spectre
+d'entraînement) : sur FordA, le test officiel n'est plus indépendant pour \texttt{v2}.
+C'est irréparable ; la conduite honnête est de le rapporter comme \emph{référence
+contaminée} et de ne l'utiliser pour aucune conclusion. \texttt{v3} est le design
+« propre » qui remplace \texttt{v2}.
+
+\subsection{\texttt{v3} : bandes fréquentielles supervisées, apprises du train seul}
+
+L'algorithme (\texttt{design\_v3} dans \texttt{ig4/design.py}) :
+\begin{enumerate}
+\item Calculer, \textbf{sur le fichier d'entraînement uniquement}, le profil d'effet par
+bin FFT : le rapport de corrélation $\eta^2$ = variance inter-classes / variance totale
+par bin (bin DC exclu).
+\item Regrouper les bins en bandes d'égale masse d'effet cumulée (16 bandes visées,
+largeur minimale de 2 bins pour éviter les bandes dégénérées).
+\item Pour chaque bande : $\log(1 + 16 \cdot E_{\text{bande}} / E_{\text{totale}})$ comme feature,
+plus centroïde et étalement spectral ($+ $ bloc temporel).
+% dims: FordA/Paderborn 28; CWRU 36 with envelope
+\end{enumerate}
+Dimensions : FordA et Paderborn $28 = 10 + 16 + 2$ ; CWRU $36 = 28 + 8$ bandes
+d'enveloppe de Hilbert (représentation enveloppe classique pour la vibration roulement).
+
+\textbf{Bandes FordA apprises} (bins FFT) :
+$[1,11], [11,14], [14,20], [20,26], [26,32], [32,40], [40,43], [43,46], [46,48],
+[48,50], [50,52], [52,54], [54,56], [56,58], [58,61], [61,251]$.
+Lecture : les bandes sont \emph{étroites} là où l'effet de classe est dense (bins bas)
+et la dernière bande avale tout le reste sans information ($61$--$251$). C'est exactement
+l'inverse du découpage uniforme de \texttt{v1}. Part des 4 bins les plus informatifs :
+$12{,}5\,\%$ (FordA), $3{,}1\,\%$ (CWRU), $2{,}3\,\%$ (Paderborn) — d'où la faiblesse de
+\texttt{v1} partout, pas seulement sur FordA.
+
+\textbf{Anti-fuite vérifiable :} aucun bord de bande n'est choisi à la main, et la
+procédure ne voit ni validation ni test. En validation croisée 5 plis, les bandes sont
+\emph{réapprises à l'intérieur de chaque pli d'entraînement} — c'est ce qui rend la
+confirmation CV crédible.
+
+\subsection{L'ablation qui isole l'effet \texttt{v3} (réponse à la remarque du professeur)}
+
+Même régression logistique, mêmes partitions, même règle de sélection ; \texttt{v1} gardé
+dans sa définition initiale ; 16 bandes dans les deux variantes FFT :
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Descripteur & Test macro-F1 & CV5 (train seul) \\
+\midrule
+\texttt{v1} (8 bandes uniformes) & 0,6965 & $0{,}6914 \pm 0{,}0218$ \\
+FFT 16 bandes uniformes & 0,8355 & $0{,}8427 \pm 0{,}0192$ \quad ($+13{,}9$ pts) \\
+FFT 16 bandes supervisées \texttt{v3} & 0,9393 & $0{,}9324 \pm 0{,}0212$ \quad ($+10{,}4$ pts) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Donc, sur le gain total $\approx +24$ points : un peu plus de la moitié vient de la
+résolution ($8 \to 16$ bandes, échelle log-énergie), le reste du \emph{placement}
+supervisé. C'est la réponse quantitative à « est-ce la résolution ou le placement ? ».
+
+\section{Les modèles : douze familles, deux entrées}
+
+Les modèles classiques consomment des features ($B \times d$) ; les modèles profonds et
+à noyaux consomment la série brute ($B \times 1 \times L$). $B$ = taille de lot,
+$L$ = longueur, $C$ = nombre de classes (1 logit en binaire).
+
+\subsection{Classiques sur features}
+
+\begin{itemize}
+\item \textbf{Régression logistique} : $\sigma(\mathbf{w}^\top \mathbf{f} + b)$, $C$ réglé,
+poids de classes équilibrés, toujours dans un pipeline avec \texttt{StandardScaler}
+ajusté sur le train seul — le scaling ne voit jamais le test.
+\item \textbf{Random Forest} : arbres sur échantillons bootstrap, invariant aux
+transformations monotones (pas besoin de scaling en théorie, pipeline conservé).
+\item \textbf{XGBoost} : arbres boostés, fonction objectif régularisée.
+\item \textbf{SVM} : noyau RBF $K(\mathbf{x},\mathbf{x}') = e^{-\gamma\lVert\mathbf{x}-\mathbf{x}'\rVert^2}$,
+probabilités par scaling de Platt interne.
+\item \textbf{MLP} : 1--2 couches cachées ReLU, Adam, arrêt précoce interne.
+\end{itemize}
+Grilles (\texttt{ig4/classical.py}) : LogReg $C \in \{0{,}01; 0{,}1; 1; 10; 100\}$ (5 points,
+énumérés) ; RF $300$--$500$ arbres, profondeur $\{\text{None},10,20\}$, feuille min $\{1,2\}$
+(12 combos) ; XGBoost $\{200,400\}$ arbres, profondeur $\{3,5,7\}$, lr $\{0{,}05;0{,}1\}$ (12) ;
+SVM $C \in \{0{,}1;1;10\}$, $\gamma \in \{\text{scale}, 0{,}01\}$ (6) ;
+MLP couches $\{(64),(128),(64,32)\}$, $\alpha \in \{10^{-4},10^{-2}\}$ (6).
+
+\subsection{Profonds sur série brute}
+
+\textbf{CNN 1D.} Trois blocs Conv1d(64 filtres, noyau $k$) $\rightarrow$ BatchNorm
+$\rightarrow$ ReLU, puis \emph{global average pooling} (moyenne sur le temps) et une tête
+linéaire. Chaque filtre apprend un motif local de longueur $k$ :
+$h_\ell(t) = \mathrm{ReLU}\big(\sum_i w_i\, h_{\ell-1}(t+i-\frac{k}{2})\big)$.
+Le pooling global rend la tête indépendante de la longueur et garde le modèle petit.
+$k$, dropout et taux d'apprentissage sont réglés ($k$ retenu sur FordA : 11).
+
+\textbf{TCN.} Blocs résiduels de deux convolutions causales dilatées
+($y_t = \sum_i w_i x_{t-d\cdot i}$, dilatation $d = 2^\ell$), avec normalisation de poids,
+ReLU, dropout, connexion résiduelle $1\times1$ et \emph{chomp} (retrait à droite pour la
+causalité). Champ réceptif pour 2 convolutions/bloc :
+$R = 1 + 2(k-1)(2^{n}-1)$. Exemples : $k{=}3, n{=}7 \Rightarrow R = 509$ (couvre la
+fenêtre FordA de 500) ; $k{=}5, n{=}6 \Rightarrow 505$ ; $k{=}3, n{=}8 \Rightarrow 1021$.
+La tête Round~4 lit le \emph{dernier} pas de temps (\texttt{pooling=last}) — c'est ce
+choix qui sera diagnostiqué sur CWRU. Canaux fixés à 16 (coupe documentée : 32 canaux
+coûtaient deux fois plus cher, le champ réceptif ne dépend que de $k$ et $n$).
+
+\textbf{LSTM / GRU.} Réseaux récurrents lisant la série dans l'ordre, tête sur le dernier
+état caché. Sur CPU, une recherche pleine longueur est prohibitive : entrée
+\textbf{décimée par 5} (500 $\rightarrow$ 100 pas ; 1024 $\rightarrow$ 205), une couche,
+largeurs retenues GRU 32 / LSTM 64 (grille jusqu'à 128). À citer sans complexe :
+c'est une coupe budgétaire documentée, pas un choix scientifique.
+
+\textbf{ResNet1D.} Stem + blocs résiduels avec raccourcis (style Wang \emph{et al.}),
+pooling global, tête linéaire.
+
+\textbf{InceptionTime.} Modules inception (bottleneck $1\times1$ + convolutions parallèles
+de noyaux 9/19/39 + branche max-pool) concaténées ; \textbf{un seul} réseau, pas
+l'ensemble de 5 de la publication d'origine — la comparaison reste par modèle.
+
+\textbf{ROCKET / MiniRocket.} Banque de noyaux convolutifs aléatoires (longueur,
+dilatation, padding, poids tirés au hasard) $\rightarrow$ features PPV/max $\rightarrow$
+classifieur linéaire ; MiniRocket fige un ensemble déterministe de noyaux.
+Exécutés via l'implémentation de référence \texttt{aeon} dans un environnement Python~3.12
+séparé (\texttt{.venv312}), car aucun build \texttt{aeon} n'existe pour Python~3.15.
+Le mode \emph{tuning} du bridge n'écrit que train+validation : le test n'est même pas
+écrit sur disque pendant la sélection.
+
+\subsection{Entraînement : ce qui est identique partout}
+
+\begin{itemize}
+\item Optimiseur \textbf{Adam} ; perte = entropie croisée binaire (logits) sur FordA,
+catégorielle ailleurs :
+$\mathcal{L} = -\frac{1}{N}\sum_i [y_i \log\sigma(z_i) + (1-y_i)\log(1-\sigma(z_i))]$.
+\item \textbf{Poids de classes} équilibrés ($w_c = N/(C\,n_c)$ ; \texttt{pos\_weight} en binaire).
+\item \textbf{ReduceLROnPlateau} sur la perte de validation ; \textbf{early stopping}
+$patience = 6$ en tuning, $10$ en final, avec restauration des meilleurs poids.
+\item Budget : tuning 20 époques, final 40 époques ; lot de 64.
+\item \textbf{5 graines finales 42--46} pour chaque configuration retenue ; métriques
+rapportées en moyenne $\pm$ écart-type sur les 5 graines.
+\item Checkpointing : une ligne CSV par essai de tuning, un fichier \texttt{.npz} de
+probabilités par graine finale — un redémarrage saute ce qui est déjà enregistré.
+\item Matériel : portable i7-1365U, 32~Go RAM, CPU uniquement, 8 threads PyTorch.
+\end{itemize}
+
+\textbf{Budgets réellement exécutés} (comptés dans les CSV de tuning, à réciter si le jury
+demande « combien d'essais ? ») : FordA — CNN 20, TCN 12, ResNet 12, Inception 7,
+LSTM 10, GRU 8 ; classiques LogReg 5 (grille énumérée), RF 12, XGBoost 12, SVM 6, MLP 6 ;
+CWRU profonds $\le 10$ ; Paderborn profonds $6$. La règle annoncée « jusqu'à 20 » est un
+plafond ; le réalisé est journalisé par modèle et par jeu.
+
+\section{Évaluation : métriques, incertitude, équivalence, calibration}
+
+\subsection{Métriques}
+
+Le \textbf{macro-F1} est la métrique primaire : moyenne des F1 par classe, donc chaque
+classe compte également quelle que soit sa fréquence — indispensable sur CWRU où la
+classe Normal est minoritaire en train. On rapporte aussi accuracy, AUC (one-vs-rest
+macro en multiclasses), PR-AUC, et précision/rappel par classe.
+Formule : $F1 = 2PR/(P+R)$ par classe, moyenné sur les classes.
+
+\subsection{Incertitude à deux sources}
+
+Deux sources de variabilité, rapportées séparément puis combinées :
+\begin{enumerate}
+\item \textbf{Échantillonnage du test} : bootstrap percentile (10\,000 rééchantillonnages)
+sur les séries de test.
+\item \textbf{Variabilité de graine} : écart-type des 5 runs finaux.
+\end{enumerate}
+Le rééchantillonnage \emph{imbriqué} tire une graine puis bootstrappe le test avec ses
+prédictions, donnant un intervalle combiné et une décomposition de variance
+(part graine \emph{vs} part test). Pour CWRU/Paderborn, le bootstrap est au niveau
+enregistrement/roulement quand c'est possible, car les fenêtres d'un même enregistrement
+sont corrélées — bootstraper au niveau fenêtre sous-estimerait l'incertitude.
+
+\subsection{TOST : tester l'équivalence, pas seulement la différence}
+
+Pour chaque paire d'intérêt : bootstrap apparié (mêmes indices pour les deux modèles)
+de $\Delta = F1_A - F1_B$ ; IC à 90\,\% de $\Delta$. Verdict à marge $\delta$ :
+\textbf{équivalent} si l'IC entier tient dans $(-\delta, +\delta)$ ;
+\textbf{non équivalent} s'il est entièrement dehors ;
+\textbf{inconclusive} sinon. Marges : $\delta = 0{,}01$ principale, $0{,}02$ en sensibilité.
+Le test exact de McNemar (paires discordantes) est rapporté à côté.
+Point de méthode à défendre : « non significatif » $\neq$ « équivalent » ;
+« inconclusive » est un résultat honnête quand 5 graines et $\approx$1300 séries ne
+permettent pas de trancher un écart d'un point.
+
+\subsection{Calibration}
+
+Trois métriques sur le test : \textbf{NLL} (perte log), \textbf{Brier} (erreur quadratique
+des probabilités), \textbf{ECE} en 15 bins (écart absolu moyen, pondéré, entre confiance
+annoncée et précision empirique dans chaque bin). Recalibrages ajustés \emph{sur la
+validation uniquement}, appliqués une fois au test :
+\begin{itemize}
+\item \textbf{Température} : $q = \mathrm{softmax}(z/T)$, $T$ borné à $[0{,}5;\,2]$ ;
+si l'ECE de validation $< 0{,}02$, on garde $T{=}1$ (garde-fou anti-dégradation).
+\item \textbf{Platt} : régression logistique sur le logit (binaire seulement).
+\item \textbf{Isotonique} : régression monotone par classe (one-vs-rest), renormalisée.
+\end{itemize}
+
+\subsection{Seuils décisionnels (FordA)}
+
+Les seuils sont choisis sur la validation (rappel cible $0{,}95$, ou coûts asymétriques
+FN:FP $1{:}1$, $5{:}1$, $10{:}1$) puis appliqués une fois au test.
+\textbf{Caveat à réciter :} FordA ne documentant pas quelle étiquette est fautive, les
+comptes FN/FP sont une analyse de sensibilité par rapport à la classe positive
+conventionnelle (label $+1$), \emph{pas} un comptage physique de « pannes manquées ».
+
+\subsection{Robustesse et latence : deux protocoles à ne pas confondre}
+
+\textbf{Robustesse} (\texttt{ig4/robustness.py}) : les modèles sont réentraînés une fois en
+propre (graine 42, les finals ne persistent pas les poids), puis évalués sur le test
+\emph{perturbé uniquement} : bruit gaussien SNR 30$\rightarrow$0~dB, impulsions
+(1--20\,\% des échantillons), points manquants (1--20\,\% mis à zéro), échelle
+($\times 0{,}5$--$2{,}0$), offsets DC.
+\textbf{Latence} : d'abord \emph{in-process} (batch 1 et 128, prétraitement et extraction
+FFT \texttt{v3} inclus) ; ensuite via le service FastAPI. Enfin, pour comparer à budget
+égal de protocole, un benchmark FastAPI monothread identique (200 requêtes, 30 de
+chauffage, concurrences 1 et 4) sur CNN1D, LogReg~\texttt{v3} et MiniRocket.
+Les deux chiffres HTTP diffèrent parce que les piles diffèrent (serveur réel
+multi-thread \emph{vs} handler direct monothread) — ne jamais les mélanger.

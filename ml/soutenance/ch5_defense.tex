@@ -1,0 +1,183 @@
+\section{Limites honnêtes (à assumer avant que le jury ne les trouve)}
+
+\begin{enumerate}
+\item \textbf{FordA sans identifiant moteur} : la découpe de validation ne peut pas exclure
+une corrélation entre séries d'un même moteur ; la polarité des labels n'est pas documentée,
+donc aucune affirmation physique sur « la panne ».
+\item \textbf{CWRU validation saturée} : en Round~4, le réglage est faiblement identifié
+(tie à $1{,}000$) ; le protocole follow-up à validation disjointe corrige le diagnostic,
+mais ses scores ($0{,}53$--$0{,}57$) reposent sur une seule taille/vue par rôle.
+\item \textbf{Paderborn à 3 roulements de test} : un bootstrap par roulement n'a que
+3 unités ; les IC sont fragiles, et aucun classement n'est possible sur les roulements inédits.
+\item \textbf{Coupes de calcul} : récurrents décimés $\times 5$ avec recherche plafonnée,
+TCN à 16 canaux ; le budget CPU a dicté ces choix, documentés plutôt que cachés.
+\item \textbf{Trois jeux seulement} : pas de test de Friedman/Nemenyi (recommandé pour
+beaucoup de jeux) ; comparaisons appariées par jeu et rangs descriptifs à la place.
+\item \textbf{Descripteur \texttt{v2} contaminé} : jamais utilisé comme preuve.
+\item \textbf{Courbe de robustesse LogReg} : artefact du script (perturbation dans
+l'espace des features pour les classiques) ; la conclusion de robustesse ne porte
+solidement que sur CNN/TCN/RF (\figref{fig:robust}).
+\item \textbf{Schémas hérités} : le workflow (Round~2 libellé « final ») et les
+architectures (TCN 32 canaux affichés) sont des schémas du round précédent ;
+texte, code et Tableaux A1--A3 (16 canaux) font foi.
+\end{enumerate}
+
+\section{Questions probables du jury (avec la réponse courte)}
+
+\begin{description}[style=nextline, leftmargin=0pt]
+\item[« Pourquoi le macro-F1 plutôt que l'accuracy ? »]
+Parce que CWRU est déséquilibré (Normal = 8,4\,\% du train) : l'accuracy récompenserait
+un modèle qui ignore la classe rare. Le macro-F1 pondère chaque classe également ;
+l'accuracy est rapportée à côté, et sur FordA équilibré les deux coïncident à $<0{,}001$.
+\item[« Votre \texttt{v3} n'est pas une fuite ? Vous utilisez les labels pour faire les bandes. »]
+Les labels utilisés sont ceux du \emph{train seul}. Les bords de bande sont appris après
+retrait de la validation, et réappris à l'intérieur de chaque pli en CV 5 plis
+($0{,}9324$ en CV \emph{vs} $0{,}9393$ en test) : si c'était une fuite, le CV interne
+s'effondrerait. De plus, \texttt{v3} ne fait que regrouper des bins ; aucun seuil n'est
+optimisé sur le test.
+\item[« Comment un modèle peut-il être \emph{sous} le hasard sur Paderborn ? »]
+Parce qu'il a appris une signature de roulement qui s'\emph{inverse} sur les roulements
+inédits : KI05 est prédit sain à $99{,}75\,\%$ alors que son spectre est plus proche des
+sains vus. Sous le hasard $\neq$ bug : l'audit vérifie canal, mapping et alignement
+(1200 fenêtres $= [400,400,400]$), et les baselines naïves explicites (constante
+$0{,}1667$, uniforme $0{,}3334$) cadrent l'interprétation.
+\item[« Pourquoi la validation CWRU vaut exactement 1,000 ? C'est suspect. »]
+Parce qu'elle partage tailles et roulements avec le train (charge~2 des mêmes tailles).
+C'est précisément le défaut que le professeur a signalé ; nous l'assumons, puis le
+protocole follow-up à validation disjointe fait tomber la validation à $0{,}36$--$0{,}91$.
+\item[« TCN : AUC 0,99 mais F1 0,80 — contradiction ? »]
+Non : l'AUC mesure l'ordre des scores, le F1 la décision. Sur CWRU, TCN classe bien les
+séries mais sa frontière déplace OR vers IR (matrice de confusion : 79\,\% des OR prédits
+IR en graine~42). Le diagnostic \texttt{pooling=mean} restaure la classe Normal sans
+restaurer le macro-F1 : le problème est la décision, pas le rang.
+\item[« LSTM 32 ou 64 unités ? Votre annexe dit les deux. »]
+La grille allait jusqu'à 128 ; les configurations \emph{retenues} sont GRU=32 et LSTM=64
+(Tableau~A1), avec entrée décimée par 5. Le texte corrigé dit « 32 pour le GRU, 64 pour
+le LSTM », aligné sur l'appendice.
+\item[« Combien d'essais de tuning, exactement ? »]
+Journalisés dans les CSV : FordA CNN~20, profonds restants 12 ou moins (LSTM~10, GRU~8,
+Inception~7), classiques 5--12 selon la taille de grille ; CWRU profonds $\le 10$ ;
+Paderborn profonds 6. Le « jusqu'à 20 » du résumé est un plafond, pas le réalisé.
+\item[« Pourquoi un TOST plutôt qu'un test de significativité ? »]
+Parce que la question n'est pas « différent ? » mais « assez proche pour être interchangeable
+en déploiement ? ». Le TOST avec marge pré-déclarée distingue équivalent / non équivalent /
+inconclusive ; un $p$ non significatif ne prouve jamais l'égalité.
+\item[« Vous appelez ça des pannes manquées (FN) sur FordA ? »]
+Non, et c'est corrigé : FordA ne disant pas quelle étiquette est fautive, nos FN/FP sont
+une analyse de sensibilité à la classe positive conventionnelle ($+1$). Sur CWRU/Paderborn,
+classes nommées, on utilise F1 par classe et matrices de confusion.
+\item[« Deux chiffres de latence HTTP différents pour le CNN (0,87 ms et 3,11 ms) ? »]
+Ce ne sont pas les mêmes piles : $0{,}87$~ms = service FastAPI réel (serveur, JSON, validation) ;
+$3{,}11$~ms = benchmark comparable monothread appliqué identiquement aux trois familles
+pour la comparaison. Le comparatif honnête est le second ; le premier décrit le service réel.
+\item[« Pourquoi pas un test de Friedman sur les trois jeux ? »]
+Trois jeux sont trop peu pour un test de rangs omnibus (la recommandation UCR vise des
+dizaines de jeux). Nous faisons des tests appariés par jeu + rangs descriptifs explicites.
+\item[« Reproductibilité : deux environnements Python, pourquoi ? »]
+Python~3.15 + PyTorch pour l'essentiel ; \texttt{aeon} n'a pas de build pour 3.15, donc
+ROCKET/MiniRocket tournent sous Python~3.12 (\texttt{.venv312}) via un bridge qui, en tuning,
+n'écrit même pas les arrays du test sur disque.
+\item[« Et si vous aviez le temps de tout refaire ? »]
+Confirmation sur des données restées intactes (ex. FordB, absent ici), davantage de
+roulements par classe pour Paderborn, rotations CWRU complétées par classe, et une étude
+prospective où les alertes du service sont auditées contre les registres de maintenance.
+\end{description}
+
+\section{Fiche chiffres clés (à réciter)}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+FordA & Macro-F1 & Note \\
+\midrule
+InceptionTime (unique) & 0,9518 & meilleur série brute \\
+MiniRocket & 0,9484 & \\
+LogReg \texttt{v3} & 0,9401 & $\approx$ 0,02~s/graine \\
+TCN / CNN~1D & 0,9398 / 0,9366 & équivalents à LogReg à $\delta{=}0{,}02$ \\
+LogReg \texttt{v1} & 0,6939 & ablation : 0,6965 \\
+Ablation uniforme-16 & 0,8355 & +13,9 pts \emph{vs} \texttt{v1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+CWRU & Rotation principale & Rotations follow-up (moy.) \\
+\midrule
+LogReg \texttt{v3} & 0,9974 & 0,5318 \\
+CNN~1D & 0,9964 & 0,5509 \\
+MiniRocket & 0,9863 & 0,5700 \\
+TCN & 0,8025 $\pm$ 0,1183 & pooling à diagnostiquer \\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paderborn & Validation & Test \\
+\midrule
+TCN & 0,903 & 0,1145 \\
+LogReg \texttt{v3} & 0,690 & 0,0567 \\
+ROCKET (meilleur test) & 0,458 & 0,2146 \\
+Hasard uniforme & -- & 0,3334 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Glossaire express}
+
+\begin{description}[style=nextline, leftmargin=0pt]
+\item[Fenêtre] Segment de longueur fixe découpé dans un enregistrement long.
+\item[Décimation] Sous-échantillonnage $\texttt{::k}$ des points ; sans filtre
+anti-repliement, les hautes fréquences se replient (aliasing) dans les basses.
+\item[Macro-F1] Moyenne des F1 de chaque classe (poids égaux par classe).
+\item[OvR AUC] Aire sous la courbe ROC one-vs-rest, moyennée sur les classes.
+\item[ECE] Erreur de calibration attendue : écart confiance--précision par bin, pondéré.
+\item[TOST] Test d'équivalence en deux tests unilatéraux ; verdicts
+équivalent / non équivalent / inconclusive.
+\item[Bootstrap apparié] Rééchantillonnages indices communs aux deux modèles comparés.
+\item[Bootstrap par blocs] Rééchantillonnage d'enregistrements/roulements entiers
+(les fenêtres d'un même enregistrement sont corrélées).
+\item[\texttt{eta}$^2$] Rapport de corrélation : part de variance spectrale expliquée
+par la classe, par bin FFT.
+\item[Seed] Graine aléatoire d'initialisation/échantillonnage ; 42--46 ici.
+\item[Checkpointing] Écriture incrémentale des résultats (CSV par essai, NPZ par graine)
+permettant reprise sans réentraînement.
+\end{description}
+
+\subsection{Remarques du professeur $\rightarrow$ où c'est traité}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Remarque & Traitement dans ce guide / le papier \\
+\midrule
+1.1 Audit Paderborn & Audit complet (canal, alignements, confusions par roulement,
+inversions, baselines naïves) ; Paderborn exclu du rang. Sections Paderborn + \figref{fig:confusion}. \\
+1.2 CWRU validation saturée & Rotations follow-up à validation disjointe, scores par
+taille et par classe ; diagnostic TCN (\texttt{last} \emph{vs} \texttt{mean}, AUC \emph{vs} F1). \\
+1.3 Statut descripteur \texttt{v3} & Bandes réapprises du train seul + réapprises dans
+chaque pli CV ; décisions post-test divulguées (flèche rouge, \figref{fig:workflow}). \\
+2.1 Isoler l'effet des bandes & Ablation \texttt{v1} / uniforme-16 / supervisée-16,
+même LogReg/split/sélection. \\
+2.2 Rotations roulements inédits & 4 rotations Paderborn équilibrées ; anti-repliement
+et RMS testés séparément, même split. \\
+2.3 Stats et déploiement & TOST multi-graines + bootstrap par enregistrement ;
+latences HTTP comparables (même service, concurrences 1/4, p50/p95) ;
+FN/FP FordA reformulés en sensibilité à la classe $+1$. \\
+4. Rédaction & Résumé 12 \emph{vs} 7 familles ; budgets d'essais réalisés ;
+décimation $\times 5$ et largeurs récurrentes explicitées ; Tableau~12 en accuracy exacte. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{keybox}
+\textbf{La phrase de conclusion à avoir prête :} « Sous un protocole qui retire les
+confondants habituels, c'est la représentation — pas l'architecture — qui explique
+l'essentiel des écarts ; et quand le split change d'unité (taille de défaut, roulement),
+le classement change avec lui. Le choix de déploiement devient alors un arbitrage
+précision/coût explicite, pas un réflexe "deep learning d'abord". »
+\end{keybox}

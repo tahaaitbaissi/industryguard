@@ -1,0 +1,269 @@
+\section{Résultats FordA : la représentation bouge en premier}
+
+\subsection{Le tableau qui porte le papier}
+
+Sur FordA (test macro-F1, moyenne $\pm$ écart-type sur 5 graines) :
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Modèle & Macro-F1 & Entraînement/graine \\
+\midrule
+InceptionTime (réseau unique) & $0{,}9518 \pm 0{,}0025$ & 479~s \\
+MiniRocket & $0{,}9484 \pm 0{,}0027$ & -- \\
+LogReg (\texttt{v3}) & $0{,}9401 \pm 0{,}0000$ & $\approx 0{,}02$~s \\
+TCN & $0{,}9398 \pm 0{,}0021$ & 483~s \\
+SVM / XGBoost (\texttt{v3}) & $0{,}9394$ & 0,4~s \\
+Random Forest (\texttt{v3}) & $0{,}9380 \pm 0{,}0015$ & 1,6~s \\
+ROCKET & $0{,}9379 \pm 0{,}0044$ & -- \\
+MLP (\texttt{v3}) & $0{,}9378 \pm 0{,}0022$ & 0,3~s \\
+CNN 1D & $0{,}9366 \pm 0{,}0019$ & 119~s \\
+ResNet1D & $0{,}9196 \pm 0{,}0042$ & 492~s \\
+GRU & $0{,}8215 \pm 0{,}1410$ & 55~s \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Et les mêmes 5 classiques entraînés sur \texttt{v1} : LogReg $0{,}6939$, MLP $0{,}7269$,
+SVM $0{,}7454$, RF $0{,}7607$, XGBoost $0{,}7659$ ; LSTM $0{,}5775 \pm 0{,}1200$.
+
+\subsection{L'ordre de grandeur qui compte}
+
+Le passage \texttt{v1} $\rightarrow$ \texttt{v3} vaut \textbf{+0,17 à +0,25} de macro-F1
+pour chaque classique (LogReg $0{,}694 \to 0{,}940$ ; RF $0{,}761 \to 0{,}938$ ;
+XGBoost $0{,}766 \to 0{,}939$ ; SVM $0{,}745 \to 0{,}939$ ; MLP $0{,}727 \to 0{,}938$).
+L'écart entre les cinq classiques \texttt{v3} tient en \textbf{0,002} au total
+($0{,}9378$--$0{,}9401$) — deux ordres de grandeur de moins que l'effet représentation.
+Message défendable en une phrase : \emph{changer de descripteur déplace un modèle dix
+fois plus que changer de classifieur à descripteur fixé}.
+
+\subsection{Équivalence multi-graines (le résultat à citer à la place du tableau seed-42)}
+
+Le TOST apparié sur la seule graine 42 (Tableau~7 du papier) est \textbf{descriptif} :
+il sous-estime la variance de graine. Le test décisif est le TOST \emph{imbriqué}
+5 graines $\times$ 1320 fenêtres : LogReg~\texttt{v3} est \textbf{équivalent} à
+RF~\texttt{v3}, CNN~1D, TCN et MiniRocket à $\delta = 0{,}02$ ; la paire
+LogReg~\texttt{v3}--RF~\texttt{v3} devient \textbf{inconclusive} à $\delta = 0{,}01$
+(IC90 $[-0{,}0060;\,+0{,}0106]$). InceptionTime reste devant en moyenne, mais
+LogReg~\texttt{v3} \emph{vs} InceptionTime est inconclusive aux deux marges
+(IC90 $[-0{,}0212;\,-0{,}0030]$).
+Validation croisée stratifiée 5 plis sur le fichier d'entraînement (jamais le test) :
+TCN $0{,}9419 \pm 0{,}0054$, LogReg~\texttt{v3} $0{,}9414 \pm 0{,}0068$,
+CNN~1D $0{,}9369 \pm 0{,}0044$, RF~\texttt{v3} $0{,}9361 \pm 0{,}0096$ — même ordre.
+
+\section{Résultats CWRU : validation saturée, test difficile}
+
+\subsection{Pourquoi la validation vaut 1,000 (et pourquoi ce n'est pas un bug)}
+
+La validation Round~4 prend la charge~2 des \emph{mêmes tailles de défaut} que le train :
+chaque configuration quasi parfaite y atteint $1{,}000$. La recherche est alors un
+ex æquo parfait, et le choix « gagnant » est arbitraire parmi les ex æquo. Le papier le
+dit explicitement plutôt que de présenter la sélection comme significative.
+Le test, lui, tient à part une \emph{taille de défaut entière} : il faut généraliser à
+une sévérité de dommage jamais vue.
+
+\subsection{Résultats sur la rotation 0.007 in}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Modèle & Validation & Test macro-F1 \\
+\midrule
+LogReg (\texttt{v3}) & 1,0000 & $0{,}9974 \pm 0{,}0000$ \\
+CNN 1D & 1,0000 & $0{,}9964 \pm 0{,}0059$ \\
+XGBoost (\texttt{v3}) & 0,9989 & $0{,}9958 \pm 0{,}0000$ \\
+MiniRocket & -- & $0{,}9863 \pm 0{,}0130$ \\
+RF (\texttt{v3}) & 1,0000 & $0{,}9795 \pm 0{,}0123$ \\
+ROCKET & -- & $0{,}8321 \pm 0{,}1564$ \\
+TCN & 0,9989 & $0{,}8025 \pm 0{,}1183$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La saturation de validation \textbf{n'a pas prédit} le classement de test : TCN s'effondre
+sur la classe OR (rappel OR $\approx 0{,}21$ graine 42 ; voir \figref{fig:confusion}).
+À noter : les intervalles bootstrap \emph{par enregistrement} du protocole de rotation
+ci-dessous sont larges ; le classement de cette rotation seule est descriptif.
+
+\subsection{Le protocole follow-up en trois rotations (réponse à la remarque 1.2)}
+
+Trois tailles tournent comme tailles de test ; chaque rotation assigne une taille
+distincte au train, une à la validation, une au test, avec des enregistrements normaux
+disjoints (97/98/100). La validation n'est plus saturée ($0{,}36$--$0{,}91$).
+Moyennes de test sur les trois rotations :
+MiniRocket $\mathbf{0{,}5700}$ (0,6643 ; 0,6312 ; 0,4146),
+CNN~1D $\mathbf{0{,}5509}$ (0,6646 ; 0,6075 ; 0,3806),
+LogReg~\texttt{v3} $\mathbf{0{,}5318}$ (0,6359 ; 0,5682 ; 0,3913),
+LogReg~\texttt{v1} $0{,}4553$.
+Deux leçons : (1) les scores absolus chutent parce que le modèle ne voit qu'\emph{une}
+taille de défaut en train ; (2) l'ordre change — les biais inductifs sur série brute
+(MiniRocket, CNN) devancent LogReg~\texttt{v3} quand la taille de défaut change.
+
+\subsection{Diagnostic TCN : pooling=\texttt{last} \emph{vs} \texttt{mean}}
+
+Le TCN Round~4 agrège par le dernier pas de temps. En remplaçant par une moyenne
+temporelle (\texttt{pooling=mean}) : le F1 de la classe Normal remonte de
+$0{,}25$--$0{,}66$ à $0{,}80$--$0{,}99$, mais le macro-F1 reste bas ($0{,}451$ sur
+0.007~in) malgré une AUC one-vs-rest élevée ($0{,}871$) : la frontière de décision
+bouge sur OR et IR. C'est exactement le symptôme « AUC haute, macro-F1 instable »
+signalé par le professeur (TCN CWRU : graines $0{,}678$--$0{,}959$, AUC $0{,}9927$) :
+l'AUC mesure le \emph{classement} des scores, macro-F1 mesure la \emph{décision} à
+seuil/argmax ; un modèle peut bien ordonner et mal décider.
+Bootstrap TOST \emph{par enregistrement} ($n_{\mathrm{rec}} = 13$) : IC larges,
+comparaisons surtout inconclusives, sauf CNN~1D $>$ TCN sur 0.014~in ($[+0{,}102;\,+0{,}428]$).
+
+\section{Résultats Paderborn : l'effondrement expliqué, audité, borné}
+
+\subsection{Validation haute, test effondré}
+
+Validation : TCN $0{,}903$, LogReg~\texttt{v3} $0{,}690$, XGBoost $0{,}522$,
+CNN $0{,}484$, ROCKET $0{,}458$, RF $0{,}446$, MiniRocket $0{,}441$.
+Test (roulements inédits) : ROCKET $0{,}2146$, MiniRocket $0{,}1674$, TCN $0{,}1145$,
+CNN $0{,}0891$, RF $0{,}0581$, LogReg $0{,}0567$, XGBoost $0{,}0547$ ;
+AUC one-vs-rest entre $0{,}28$ et $0{,}40$.
+\textbf{Tous les modèles sont sous le niveau du hasard} ($0{,}33$ pour 3 classes
+équilibrées en accuracy ; le prédicteur constant vaut macro-F1 $0{,}1667$), et le
+meilleur en validation n'est pas le meilleur en test.
+
+\subsection{Ce n'est pas un bug : preuves apportées par l'audit}
+
+Un modèle-free check l'explique d'abord : un centroïde le plus proche sur le spectre
+moyen de chaque roulement obtient $0{,}315$ en validation et $0{,}34$ en test, et les
+plus proches voisins d'un roulement dans l'espace spectral ne sont \emph{pas} ses
+congénères (le sain K004 est le plus proche du KI03 interne ; le KA01 externe est le
+plus proche du KI04 interne). Avec 4 roulements/classe et 1 roulement/classe en test,
+l'étiquette est confondue avec l'identité : le modèle apprend une signature du
+roulement d'entraînement, qui s'inverse sur un roulement nouveau.
+
+L'audit dédié (\texttt{outputs/Paderborn/audit\_paderborn.json}) vérifie ensuite :
+\begin{itemize}
+\item \texttt{vibration\_1} est bien le seul canal vibration des fichiers \texttt{.mat}
+(conditions et mapping roulement--étiquette revérifiés) ;
+\item les 1200 fenêtres de test s'alignent avec les comptes $[400,400,400]$ par classe ;
+\item les cinq modèles \textbf{inversent systématiquement} les roulements de test inédits :
+KI05 (défaut interne) est prédit « sain » dans 399/400 fenêtres et 80/80 enregistrements
+par LogReg~\texttt{v3} et le TCN ;
+\item les scores sont sous les baselines naïves explicites : constante $0{,}1667$,
+aléatoire uniforme $0{,}3334 \pm 0{,}0136$.
+\end{itemize}
+
+\subsection{Quatre rotations équilibrées et ablations de prétraitement}
+
+Sur 4 rotations par roulement équilibrées (groupes disjoints train/val/test),
+moyennes macro-F1 de base : LogReg~\texttt{v3} $0{,}2842$, MiniRocket $0{,}2149$,
+CNN~1D $0{,}1828$, TCN $0{,}1844$.
+\begin{itemize}
+\item \textbf{Filtre anti-repliement IIR avant décimation $\times4$} (testé séparément,
+même split) : MiniRocket $+10{,}9$ points ($\to 0{,}3234$, jusqu'à $0{,}4498$ Rot2),
+CNN~1D $+5{,}9$ points ($\to 0{,}2417$). L'aliasing du $\texttt{::4}$ nu dégradait les
+modèles sur série brute.
+\item \textbf{RMS log avant normalisation} (ajoutée séparément) : LogReg~\texttt{v3}
+\emph{baisse} à $0{,}2081$ — les décalages d'amplitude propres au roulement et à la charge
+nuisent à la généralisation.
+\end{itemize}
+Conclusion défendable : le prétraitement change l'\emph{ampleur} de l'échec, pas son
+\emph{sens}. Il faut davantage de roulements par classe pour classer des modèles sur
+roulements inédits ; en attendant, Paderborn est un \textbf{diagnostic méthodologique
+exclu du classement principal}, pas une ligne de ranking.
+
+\section{Synthèse : ce qui survit au changement de banc, et le coût}
+
+\subsection{Le rang FordA+CWRU, calculé à la main}
+
+Rang FordA parmi les 7 modèles communs : MiniRocket 1, LogReg 2, TCN 3, XGBoost 4,
+RF 5, ROCKET 6, CNN 7. Rang CWRU : LogReg 1, CNN 2, XGBoost 3, MiniRocket 4, RF 5,
+ROCKET 6, TCN 7. Moyennes : \textbf{LogReg~\texttt{v3} 1,5} ; MiniRocket 2,5 ;
+XGBoost 3,5 ; CNN~1D 4,5 ; TCN 5,0 ; RF 5,0 ; ROCKET 6,0.
+Paderborn est affiché mais \textbf{exclu du rang} (1 roulement/classe en test).
+MiniRocket et LogReg~\texttt{v3} sont les familles les plus régulières sur les deux bancs classés.
+
+\subsection{Représentation \emph{vs} architecture}
+
+Plan factoriel : 5 familles classiques $\times$ 2 représentations (\texttt{v1}, \texttt{v3}) ;
+les profonds lisent la série brute. Effet principal représentation : grand et cohérent.
+Effet architecture à représentation fixée : petit, souvent dans la marge d'équivalence.
+C'est la version quantitative du titre du papier.
+
+\subsection{Calibration : ce qu'il faut retenir par jeu}
+
+FordA : les \texttt{v3} linéaires/noyaux sont déjà bien calibrés bruts
+(LogReg ECE $0{,}011$, SVM $0{,}011$) ; RF~\texttt{v3} est sous-confiant brun
+(ECE $0{,}063 \to 0{,}020$ par température, $T = 0{,}62$) car voter moyenne les fractions ;
+les convolutionnels bruts valent $0{,}017$--$0{,}018$, ramenés à $0{,}008$--$0{,}010$ après Platt/température.
+CWRU : RF brise (ECE $0{,}178 \to 0{,}077$), TCN reste mal calibré ($0{,}182$, température sans effet)
+alors que LogReg isotone descend à $0{,}002$.
+Paderborn : tous mal calibrés bruts ($0{,}547$ CNN à $0{,}859$ LogReg) ; la température
+réduit NLL et ECE partout (voir \figref{fig:reliability}).
+
+\subsection{Robustesse : lire les chiffres, connaître le piège}\label{sec:robust-note}
+
+À 10~dB SNR (modèles entraînés propres, graine~42) : FordA — TCN $0{,}881$ (propre $0{,}942$),
+RF~\texttt{v3} $0{,}675$, CNN~1D $0{,}618$, LogReg~\texttt{v3} $0{,}534$ ;
+CWRU — RF~\texttt{v3} $0{,}871$, CNN~1D $0{,}734$, LogReg~\texttt{v3} $0{,}170$.
+Impulsions/points manquants : les 4 familles restent au-dessus de $0{,}90$ sur FordA à
+10\,\% de points manquants ; invariance quasi parfaite aux offsets DC et aux échelles modérées.
+
+\begin{keybox}
+\textbf{Piège de la Figure robustesse :} la courbe LogReg est \emph{plate} et déjà dégradée
+dès 30~dB, contrairement aux autres familles qui partent de leur score propre.
+Cause technique dans \texttt{ig4/robustness.py} : pour les modèles classiques, la
+perturbation est appliquée dans \textbf{l'espace des features} (la branche classique
+renvoie la matrice de features comme entrée), alors que les profonds sont perturbés sur
+la série brute. Ne défendez donc pas le mécanisme « le bruit large bande décale les
+énergies relatives » au-delà de ce qu'écrit le papier ; si le jury insiste, reconnaissez
+que la courbe LogReg de robustesse est un artefact du script de génération et que la
+conclusion robuste ne porte que sur CNN/TCN/RF.
+\end{keybox}
+
+\subsection{Coût : entraînement, puis latence comparable}\label{sec:cost}
+
+Entraînement FordA par graine : LogReg~\texttt{v3} $\approx 0{,}02$~s ;
+SVM/XGBoost/MLP \texttt{v3} $0{,}3$--$0{,}4$~s ; RF $1{,}6$~s ; contre CNN 119~s et
+TCN/ResNet/Inception 479--492~s : \textbf{quatre ordres de grandeur} pour au plus un
+point de macro-F1 entre les leaders.
+Latence in-process batch~1 (prétraitement + FFT \texttt{v3} inclus) : CNN $0{,}63$~ms,
+LogReg~\texttt{v3} $1{,}34$~ms, TCN $3{,}38$~ms.
+Benchmark HTTP comparable (handler FastAPI monothread, 200 requêtes) : concurrence~1
+p50/p95 CNN $3{,}11/4{,}05$~ms, LogReg $3{,}18/4{,}32$~ms, MiniRocket $3{,}64/6{,}19$~ms ;
+concurrence~4 : $10{,}60/24{,}61$, $11{,}47/31{,}11$, $11{,}74/27{,}15$~ms.
+Les trois tiennent un budget p95 de 35~ms jusqu'à concurrence 4 ; le choix se joue donc
+sur la vitesse de réentraînement et l'interprétabilité (LogReg) \emph{vs} la généralisation
+série brute (MiniRocket/CNN).
+
+\subsection{Littérature : ne jamais mélanger accuracy et macro-F1}\label{sec:lit}
+
+WEASEL $0{,}9765$ et l'ensemble InceptionTime (5 réseaux) $0{,}9689$ (Barroquero \emph{et al.})
+sont des \textbf{accuracies publiées} sur le split officiel. Nos lignes internes du
+Tableau~12 sont recalculées en \textbf{accuracy exacte} (moyennes 5 graines, Appendice~B) :
+InceptionTime réseau unique $0{,}9518$, MiniRocket $0{,}9485$, LogReg~\texttt{v3} $0{,}9402$.
+FordA quasi équilibré $\Rightarrow$ accuracy $\approx$ macro-F1 à $<0{,}001$ près pour les
+leaders, mais ce sont deux métriques différentes : ne les citez jamais interchangeablement.
+L'écart restant s'explique : ensemble de 5 réseaux, 100\,\% du train officiel, 1500 époques
+\emph{vs} notre protocole (20\,\% de validation prélevée, 40 époques max CPU, réseau unique,
+5 graines, sans consultation du test).
+Bande desanity-check héritée de la littérature : $\approx 0{,}50$ signalerait un bug,
+$> 0{,}98$ signalerait une fuite.
+
+\section{De la recherche au produit : où le modèle vit dans IndustryGuard}
+
+La plateforme applicative (\texttt{app/}) consomme cette recherche ainsi :
+ingestion des mesures $\rightarrow$ inférence Java appelant le service Python
+($\texttt{POST /predict}$) $\rightarrow$ prédiction stockée et publiée sur Kafka
+(topic \texttt{industryguard.predictions}) $\rightarrow$ règles d'alerte (seuil de
+consécutives, SLA par sévérité) $\rightarrow$ ordre de travail avec feedback technicien
+(verdict, cause racine, étiquette confirmée, pièces) $\rightarrow$ reporting/KPI.
+Recommandation de déploiement du papier, en deux tiers :
+\begin{itemize}
+\item \textbf{Précision série brute et tolérance au bruit prioritaires} (coût d'entraînement
+$\approx$ 8~min CPU acceptable) : InceptionTime ($0{,}9518$ FordA) ou MiniRocket
+($0{,}9484$ FordA, $0{,}9863$ CWRU rotation principale ; $0{,}5700$ en rotations follow-up).
+\item \textbf{Réentraînement instantané, interprétabilité, calibration native} :
+LogReg~\texttt{v3} ($0{,}9401$ FordA, $0{,}9974$ CWRU rotation principale, ECE brut $0{,}011$,
+équivalent au CNN/TCN à $\delta = 0{,}02$ sur FordA).
+\end{itemize}
+État au moment de la soutenance : l'artefact entraîné \texttt{outputs/service/cnn.pt}
+existe et se charge dans \texttt{ig4/service.py} ; dans le déploiement Kubernetes de
+démonstration, le workload ML est encore un stub déterministe — ne le présentez pas
+comme le modèle entraîné.
