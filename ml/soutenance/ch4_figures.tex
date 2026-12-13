@@ -1,321 +1,327 @@
 \section{Toutes les figures du papier, une par une}
 
-Cette section est la plus importante pour la soutenance. Chaque figure du manuscrit
-final (\texttt{ml/paper2}) y est reproduite et expliquée selon le même plan :
-\textbf{ce que vous voyez} (panneaux, axes, code couleur), \textbf{comment la lire}
-(le geste visuel), \textbf{les chiffres à citer}, \textbf{le piège} (la question du
-jury qui suit toujours).
+C'est la section la plus utile pour la soutenance. Chaque figure du papier final est
+reproduite ici, puis expliquée toujours de la même façon :
+\textbf{ce que vous voyez} (les panneaux, les axes, les couleurs),
+\textbf{comment la lire} (le geste avec la main), \textbf{les chiffres à citer},
+et \textbf{le piège} (la question du jury qui vient ensuite).
 
-\subsection{Figure du workflow : les quatre rounds et la flèche rouge divulguée}
+\subsection{Figure du workflow : les rounds et la flèche rouge}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig01_workflow.png}
-\caption{Workflow expérimental. Round~1 : descripteur pré-enregistré (24 features) ;
-ses résultats de test et le spectre du train motivent le descripteur manuel \texttt{v2}
-(flèche rouge pointillée, divulguée). Le Round~4 remplace \texttt{v2} par le descripteur
-automatique \texttt{v3} appris du train seul.}
+\caption{Étapes du travail. Round~1 : descripteur simple fixé à l'avance (24 nombres) ;
+ses résultats du test et le spectre du train amènent le descripteur manuel \texttt{v2}
+(flèche rouge pointillée, dite clairement dans le papier). Le Round~4 remplace \texttt{v2}
+par le descripteur automatique \texttt{v3}, appris du train seul.}
 \label{fig:workflow}
 \end{figure}
 
-\textbf{Ce que vous voyez.} Deux rangées. En haut (gris/bleu) : Round~1 —
-FordA 3601/1320, contrôles d'intégrité sur le train seul, split fixe 2880/721/1320,
-features \texttt{v1} (24), tune+final sur validation, puis évaluation test en rouge
-pointillé. Une flèche rouge revient vers la gauche avec l'étiquette « round-1 diagnosis
-(disclosed) ». En bas (vert) : Round~2 — features \texttt{v2} (92), retune sur validation,
-entraînements finaux, évaluation test unique, métriques/IC/calibration, analyse d'erreurs.
+\textbf{Ce que vous voyez.} Deux rangées de cases. En haut : Round~1 — FordA 3601/1320,
+contrôles sur le train seul, découpage fixe 2880/721/1320, features \texttt{v1} (24),
+réglage + entraînement final sur la validation, puis notation du test (case rouge
+pointillée). Une flèche rouge repart vers la gauche : le test du Round~1 a servi à
+comprendre le problème et à créer \texttt{v2}. En bas : le round suivant —
+features \texttt{v2} (92), nouveau réglage sur validation, entraînements finaux,
+notation du test une seule fois, métriques et calibration, analyse des erreurs.
 
 \textbf{Comment la lire.} Suivez les flèches grises : le test n'est touché qu'à la case
-rouge. Toute l'honnêteté du papier tient dans la flèche rouge : elle \emph{remonte vers
-l'amont} — c'est une fuite de conception assumée et documentée, pas cachée.
+rouge. Toute l'honnêteté du papier tient dans la flèche rouge qui \emph{remonte} :
+elle montre une fuite de conception, dite clairement au lieu d'être cachée.
 
-\textbf{Piège.} Le cartouche du bas dit « Round~2 ; the only results reported as final » :
-c'est le schéma hérité de l'étape intermédiaire. Dans le manuscrit final, la preuve est le
-\textbf{Round~4} (5 graines, recherche aléatoire, \texttt{v3} automatique) ; le schéma
-illustre le principe de divulgation, le texte fait foi. Si le jury le remarque :
-« Le schéma date du round de transition ; le protocole décrit en Sections 2.4--2.7 est
-celui du Round~4, avec le descripteur automatique appris du train seul. »
+\textbf{Piège.} Le cartouche du bas dit « Round~2 ; the only results reported as final »
+(c'est « les seuls résultats présentés comme finaux »). C'est un schéma de l'étape
+intermédiaire. Dans le papier final, la preuve est le \textbf{Round~4} (5 graines,
+recherche aléatoire, \texttt{v3} automatique). Si le jury le remarque, répondez :
+« Le schéma date de l'étape intermédiaire et montre le principe de transparence ;
+le protocole réel du Round~4 est décrit dans les Sections 2.4 à 2.7. »
 
-\subsection{Figure des architectures : CNN 1D et TCN en parallèle}
+\subsection{Figure des architectures : CNN 1D et TCN côte à côte}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig02_architectures.png}
 \caption{Les deux modèles convolutionnels. (a) CNN~1D : trois blocs Conv--BatchNorm--ReLU
-(64 filtres), pooling moyen global. (b) TCN : blocs résiduels dilatés causaux ; champ
-réceptif $R = 1 + 2(k-1)(2^n-1)$ ($k{=}3, n{=}7 \Rightarrow R = 509$).}
+(64 filtres), puis moyenne sur tout le temps. (b) TCN : blocs résiduels à dilatation
+croissante ; champ de vision $R = 1 + 2(k-1)(2^n-1)$ ($k{=}3, n{=}7 \Rightarrow R = 509$).}
 \label{fig:arch}
 \end{figure}
 
 \textbf{Ce que vous voyez.} Gauche (a) : entrée $1\times500$, trois blocs identiques
-Conv1d $\rightarrow$ BN $\rightarrow$ ReLU (64 filtres, noyau $k$ retenu $=11$), puis
-Dropout $\rightarrow$ moyenne temporelle $\rightarrow$ Linear$(64\to1)$ $\rightarrow$ sigmoïde.
-Droite (b) : entrée $1\times500$, blocs résiduels à dilatation $d = 1, 2, \dots, 64$
-($n=7$ niveaux), chacun $2\times$ [Conv1d + weight norm $\rightarrow$ ReLU $\rightarrow$
-Dropout], tête sur le \emph{dernier pas} $\rightarrow$ Linear$(32\to1)$.
+(Conv1d $\rightarrow$ BN $\rightarrow$ ReLU, 64 filtres, taille $k$ retenue $=11$), puis
+Dropout $\rightarrow$ moyenne sur tout le temps $\rightarrow$ Linear$(64\to1)$ $\rightarrow$ sigmoïde.
+Droite (b) : entrée $1\times500$, blocs résiduels avec dilatations $d = 1, 2, \dots, 64$
+($n=7$ niveaux), chacun avec deux convolutions, normalisation de poids, ReLU, Dropout ;
+la décision part du \emph{dernier point} $\rightarrow$ Linear$(32\to1)$.
 
-\textbf{Comment la lire.} À gauche, la hauteur temps est \emph{moyennée} (toutes les
-positions comptent) ; à droite, seule la \emph{dernière} position décide — c'est la
-différence qui expliquera l'instabilité TCN sur CWRU. La dilatation qui double est le
-geste à montrer du doigt : $d=1,2,4,\dots,64$ donne un champ exponentiel pour un coût linéaire.
+\textbf{Comment la lire.} À gauche, la décision utilise toute la série (on fait la moyenne).
+À droite, elle n'utilise que la \emph{fin} de la série. C'est cette différence qui
+expliquera le problème du TCN sur CWRU. La dilatation qui double ($1, 2, 4, \dots$) est
+le geste à montrer : le champ de vision grandit très vite sans ajouter beaucoup de paramètres.
 
-\textbf{Pièges.} (1) Le schéma affiche 32 canaux TCN (version générique) ; les runs
-Round~4 utilisent \textbf{16 canaux} (coupe documentée, Tableaux~A1--A3 font foi).
-(2) Les blocs 2/3 du CNN sont libellés Conv1d$(1\to64)$ par simplification du schéma ;
-le code met à jour les canaux d'entrée ($64\to64$). Ne défendez pas le schéma au-delà
-de sa valeur illustrative : le code (\texttt{ig\_core.CNN1D/TCN}) et les paramètres
-appendice font foi.
+\textbf{Pièges.} (1) Le schéma affiche 32 canaux pour le TCN ; nos entraînements Round~4
+utilisent \textbf{16 canaux} (coupe expliquée dans le papier ; les Tableaux A1--A3 font foi).
+(2) Les blocs 2 et 3 du CNN sont libellés Conv1d$(1\to64)$ par simplification du schéma ;
+le code met à jour le nombre de canaux d'entrée ($64\to64$). Ne défendez pas le schéma
+au-delà de son rôle d'illustration : le code et les tableaux d'appendice font foi.
 
-\subsection{Figure EDA : pourquoi \texttt{v1} échoue et \texttt{v3} réussit}
+\subsection{Figure d'exploration : pourquoi \texttt{v1} échoue et \texttt{v3} réussit}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig03_eda.png}
-\caption{Analyse exploratoire sur le fichier d'entraînement FordA. (a) Une série par classe :
-visuellement indiscernables dans le domaine temporel. (b) Spectre moyen par classe (échelle
-log). (c) Effet de classe (\texttt{eta}$^2$ standardisé) par bin FFT, train seul :
-c'est la quantité que \texttt{v3} groupe en bandes d'égale masse d'effet.}
+\caption{Exploration sur le fichier d'apprentissage FordA. (a) Une série par classe :
+visuellement, on ne voit pas la différence. (b) Spectre moyen par classe (échelle log).
+(c) Effet de la classe par fréquence (bins FFT), train seul : c'est cette quantité que
+\texttt{v3} groupe en bandes de même masse d'effet.}
 \label{fig:eda}
 \end{figure}
 
 \textbf{Ce que vous voyez.} Trois panneaux. (a) Deux séries brutes superposées
-(rouge classe~0, bleu classe~1) : bruit oscillant, aucune séparation visible à l'œil.
-(b) Magnitude spectrale moyenne en échelle log : les deux classes se recouvrent,
-avec un épaulement dans les bins $\approx 20$--$60$ (zone ombrée, annotation
-« bins 1--64 : 97,4\,\% de l'effet »). (c) Effet standardisé par bin : pics et creux
-forts ($\pm 0{,}5$) entre les bins $\approx 10$ et $70$, puis $\approx 0$ au-delà de 100.
+(rouge = classe~0, bleu = classe~1) : du bruit oscillant, aucune différence visible à l'œil.
+(b) Le spectre moyen par classe, en échelle logarithmique : les deux courbes se
+recouvrent presque, avec un relief entre les bins $\approx 20$ et $60$
+(zone jaune, annonce « bins 1--64 : 97,4\,\% de l'effet »). (c) L'effet de la classe par
+bin : des pics forts (jusqu'à $\pm 0{,}5$) entre les bins $\approx 10$ et $70$, puis
+presque zéro au-delà de 100.
 
-\textbf{Comment la lire.} La figure raconte toute la thèse en trois temps :
-(a) le temps ne sépare pas $\rightarrow$ il faut passer en fréquentiel ;
+\textbf{Comment la lire.} La figure raconte tout le papier en trois temps :
+(a) dans le temps, on ne voit rien $\rightarrow$ il faut passer aux fréquences ;
 (b) le spectre moyen ne sépare presque pas non plus $\rightarrow$ il faut regarder
-l'effet \emph{par bin}, pas la magnitude moyenne ;
-(c) l'effet est concentré en bas $\rightarrow$ un découpage uniforme en 8 bandes
-(\texttt{v1}) écrase cette zone dans 1--2 features, alors que \texttt{v3} y place des
-bandes étroites. La zone ombrée correspond aux bins 1--64 de l'analyse \texttt{v2}.
+l'effet \emph{bin par bin}, pas la magnitude moyenne ;
+(c) l'effet est concentré en bas $\rightarrow$ 8 grandes bandes uniformes (\texttt{v1})
+écrasent cette zone en 1 ou 2 nombres, alors que \texttt{v3} y met des bandes étroites.
+La zone jaune des bins 1--64 est celle qu'avait trouvée l'analyse \texttt{v2}.
 
-\textbf{Chiffres à citer.} $97{,}4\,\%$ de la masse d'effet standardisée dans les bins
-1--64 ; c'est mesuré sur le train seul (aucun test n'entre dans la figure).
+\textbf{Chiffres à citer.} $97{,}4\,\%$ de l'effet standardisé est dans les bins 1--64.
+Tout est mesuré sur l'apprentissage seul : le test n'entre pas dans cette figure.
 
-\subsection{Figure des scores : le classement complet en trois panneaux}
+\subsection{Figure des scores : tout le classement en trois panneaux}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_r4_f1.png}
-\caption{Macro-F1 de test (moyenne 5 graines ; moustaches = 1 écart-type) pour chaque modèle
-sur les trois jeux. FordA sépare les deux représentations des modèles série brute ;
-CWRU et Paderborn utilisent les features \texttt{v3} pour les classiques.}
+\caption{Macro-F1 de test (moyenne sur 5 graines ; traits = $\pm$ 1 écart-type) pour chaque
+modèle sur les trois jeux. FordA sépare les deux jeux de features des modèles sur signal
+brut ; CWRU et Paderborn utilisent les features \texttt{v3} pour les modèles classiques.}
 \label{fig:r4f1}
 \end{figure}
 
-\textbf{Ce que vous voyez.} Trois panneaux horizontaux (FordA / CWRU / Paderborn),
-barres bleues triées, axe $x$ = macro-F1 de test de 0 à 1, moustaches = $\pm 1$ écart-type
-sur les 5 graines. FordA : un bloc dense à $0{,}94$--$0{,}95$ en haut, un bloc
-\texttt{v1} à $0{,}69$--$0{,}77$, LSTM isolé à $0{,}58$ avec grande moustache.
-CWRU : cinq barres collées à $1{,}0$, ROCKET et TCN décrochées. Paderborn : toutes les
-barres entre $0{,}05$ et $0{,}22$, minuscules à gauche de l'axe.
+\textbf{Ce que vous voyez.} Trois panneaux (FordA / CWRU / Paderborn), barres bleues
+triées de haut en bas, axe horizontal = macro-F1 de test de 0 à 1, petits traits =
+écart-type entre les 5 graines. FordA : un bloc dense à $0{,}94$--$0{,}95$ en haut, un
+bloc \texttt{v1} à $0{,}69$--$0{,}77$ en bas, LSTM seul à $0{,}58$ avec un grand trait.
+CWRU : cinq barres collées à $1{,}0$, ROCKET et TCN nettement plus courtes.
+Paderborn : toutes les barres minuscules, entre $0{,}05$ et $0{,}22$, à gauche du graphique.
 
-\textbf{Comment la lire.} Ne lisez pas les valeurs au dixième de point une à une ;
-lisez les \emph{blocs}. Sur FordA, le saut vertical \texttt{v1} $\rightarrow$ \texttt{v3}
-est le message. Sur CWRU, le message est l'effondrement de TCN/ROCKET malgré une
-validation à $1{,}0$. Sur Paderborn, le message est l'échelle elle-même : tout est
-condensé sous $0{,}22$, loin du hasard $0{,}33$.
+\textbf{Comment la lire.} Ne lisez pas les valeurs une à une. Lisez les \emph{blocs} :
+sur FordA, le saut entre le bloc \texttt{v1} et le bloc \texttt{v3} est le message ;
+sur CWRU, le message est la chute de TCN/ROCKET malgré une validation parfaite ;
+sur Paderborn, le message est l'échelle elle-même : tout est sous $0{,}22$, loin du hasard ($0{,}33$).
 
-\textbf{Piège.} Les moustaches sont des écarts-types \emph{inter-graines}, pas des IC
-du test. Un modèle déterministe (LogReg) a une moustache invisible ($0{,}0000$) :
-ce n'est pas « sans variabilité », c'est sans variabilité \emph{de graine} ;
-l'incertitude d'échantillonnage du test est dans les Tableaux 4--6.
+\textbf{Piège.} Les petits traits sont l'écart entre les graines, pas l'incertitude du test.
+Un modèle sans hasard de graine (LogReg) a un trait invisible : cela ne veut pas dire
+« sans incertitude », cela veut dire sans variabilité de graine. L'incertitude du test
+est dans les tableaux (intervalles bootstrap).
 
-\subsection{Figure des matrices de confusion : où sont les erreurs ?}
+\subsection{Figure des matrices de confusion : où vont les erreurs ?}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_r4_confusion.png}
 \caption{Matrices de confusion normalisées par ligne (graine 42). CWRU : LogReg~\texttt{v3}
-et CNN~1D retrouvent presque parfaitement la taille tenue à part ; le TCN confond
-OR avec IR ($0{,}79$). Paderborn : IR prédit « sain » à $\approx 100\,\%$ par tous les modèles affichés.}
+et CNN~1D retrouvent presque parfaitement la taille de défaut mise de côté ; le TCN confond
+OR avec IR ($0{,}79$). Paderborn : le vrai défaut interne (IR) est prédit « sain » presque
+à chaque fois par les trois modèles affichés.}
 \label{fig:confusion}
 \end{figure}
 
-\textbf{Ce que vous voyez.} Six matrices (normalisation par ligne : chaque ligne vraie
-somme à 1). Haut : CWRU — LogReg et CNN ont une diagonale à $1{,}00$ ; le TCN a sa ligne
-OR partagée : $0{,}21$ prédit OR, $0{,}79$ prédit IR. Bas : Paderborn — ROCKET, TCN,
-LogReg : la ligne IR est presque entièrement dans la colonne « healthy » ($0{,}99$--$1{,}00$) ;
-les lignes healthy et OR sont éclatées.
+\textbf{Ce que vous voyez.} Six matrices. Chaque ligne somme à 1 : on lit « parmi les
+vrais de cette classe, où vont les prédictions ? ». La diagonale = les bonnes réponses.
+En haut (CWRU) : LogReg et CNN ont une diagonale à $1{,}00$, sauf une petite erreur B$\to$IR.
+Le TCN a sa ligne OR cassée : $0{,}21$ prédit OR, $0{,}79$ prédit IR.
+En bas (Paderborn) : ROCKET, TCN, LogReg — la ligne IR est presque entièrement dans la
+colonne « healthy » ($0{,}99$ à $1{,}00$) ; les lignes sain et OR sont éclatées partout.
 
-\textbf{Comment la lire.} Toujours ligne par ligne : « parmi les vrais IR, où vont les
-prédictions ? ». La diagonale = rappels par classe. Le message CWRU est chirurgical :
-le TCN ne se trompe pas partout, il perd \emph{une} classe (OR $\rightarrow$ IR), ce qui
-explique son macro-F1 à $0{,}80$ malgré une AUC à $0{,}99$.
-Le message Paderborn est l'inversion systématique : le modèle a appris « signature du
-roulement KI05 = sain » parce que KI03/KI01 (sains au sens roulements vus) partagent
-davantage de spectre avec les sains qu'avec les IR vus.
+\textbf{Comment la lire.} Toujours ligne par ligne. Sur CWRU, le TCN ne se trompe pas
+partout : il perd \emph{une seule classe} (OR prédit IR). C'est pour cela que son macro-F1
+tombe à $0{,}80$ alors que son AUC reste à $0{,}99$ : il classe bien les scores, mais
+décide mal pour OR. Sur Paderborn, le message est l'inversion : le vrai défaut interne
+est presque toujours appelé « sain », parce que son spectre ressemble plus aux sains vus
+en apprentissage qu'aux défauts internes vus en apprentissage.
 
-\textbf{Piège.} Ce sont des matrices graine~42 uniquement. Ne généralisez pas un
-chiffre de case ($0{,}79$) au-delà de la graine ; la moyenne 5 graines est dans les tableaux.
+\textbf{Piège.} Ces matrices sont pour la \textbf{graine 42 seulement}. Ne citez pas un
+nombre de case ($0{,}79$) comme s'il valait pour les 5 graines ; les moyennes sont dans les tableaux.
 
-\subsection{Figure heatmap : la matrice des scores croisés}
+\subsection{Figure en grille de couleurs : les scores croisés en un coup d'œil}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.62\textwidth]{fig_r4_heatmap.png}
-\caption{Macro-F1 de test par jeu. « -- » = modèle non évalué sur ce jeu ; la colonne
-Paderborn est uniformément basse parce que tous les modèles sont sous le hasard sur
-les roulements inédits.}
+\caption{Macro-F1 de test par jeu. « -- » = modèle non testé sur ce jeu ; la colonne
+Paderborn est rouge partout parce que tous les modèles sont sous le hasard sur les
+roulements jamais vus.}
 \label{fig:heatmap}
 \end{figure}
 
-\textbf{Ce que vous voyez.} Une grille modèles $\times$ jeux, couleur = macro-F1
-(vert $\approx 1{,}0$ $\rightarrow$ rouge $\approx 0$), valeur inscrite dans chaque case.
-Colonne FordA pleine (18 lignes) ; colonnes CWRU/Paderborn remplies seulement pour les
-7 modèles communs, « -- » ailleurs. La colonne Paderborn est rouge partout.
+\textbf{Ce que vous voyez.} Une grille : modèles en lignes, jeux en colonnes (FordA, CWRU,
+Paderborn). La couleur va du rouge ($\approx 0$) au vert ($\approx 1$) et le nombre est
+écrit dans chaque case. La colonne FordA est pleine (18 lignes). Les colonnes CWRU et
+Paderborn ne sont remplies que pour les 7 modèles testés sur les trois jeux ; « -- » ailleurs.
+La colonne Paderborn est rouge partout.
 
-\textbf{Comment la lire.} C'est la figure à projeter pour la synthèse : un coup d'œil
-montre le bloc vert FordA, le bloc vert CWRU sauf TCN/ROCKET, et le bloc rouge Paderborn.
-Le rang moyen du papier se calcule \emph{sur FordA+CWRU uniquement} à partir de cette grille
-(section synthèse) ; Paderborn est affiché pour contamination visuelle, pas pour classer.
+\textbf{Comment la lire.} C'est la figure à projeter pour la synthèse : en un coup d'œil,
+le bloc vert FordA, le bloc vert CWRU sauf TCN/ROCKET, et le bloc rouge Paderborn.
+Le rang moyen du papier se calcule sur \textbf{FordA et CWRU seulement} à partir de cette
+grille (voir la synthèse) ; Paderborn est montré parce qu'il est instructif, pas pour classer.
 
-\textbf{Piège.} L'échelle de couleur est linéaire 0--1 : les écarts entre $0{,}94$ et
-$0{,}95$ sont invisibles. Pour trancher ces écarts, il faut le TOST
-(\figref{fig:tost}), pas la couleur.
+\textbf{Piège.} L'échelle de couleur ne sépare pas $0{,}94$ de $0{,}95$ : pour départager
+de si petits écarts, il faut le test d'équivalence (\figref{fig:tost}), pas la couleur.
 
-\subsection{Figure TOST : équivalence \emph{vs} inconclusive, en un coup d'œil}
+\subsection{Figure TOST : équivalent, différent, ou on ne sait pas}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_r4_tost.png}
-\caption{TOST bootstrap apparié (graine 42) : différence de macro-F1, IC à 90\,\%.
-Pointillés $\pm 0{,}01$, tirets $\pm 0{,}02$. Vert = équivalent, rouge = non équivalent,
-gris = inconclusive. Intervalles descriptifs (une graine) ; le multi-graines FordA et le
-bootstrap par enregistrement CWRU du texte priment sur les conclusions.}
+\caption{Test d'équivalence TOST (bootstrap apparié, graine 42) : différence de macro-F1,
+intervalle à 90\,\%. Pointillés $\pm 0{,}01$, tirets $\pm 0{,}02$. Vert = équivalents,
+rouge = différents, gris = on ne peut pas conclure. Ces intervalles à une graine sont
+indicatifs ; les résultats qui comptent sont le test multi-graines sur FordA et le
+bootstrap par enregistrement sur CWRU, dans le texte.}
 \label{fig:tost}
 \end{figure}
 
-\textbf{Ce que vous voyez.} Trois panneaux, un par jeu, axe $\Delta$ macro-F1 centré sur 0.
-Chaque ligne = une paire, point = différence moyenne estimée, trait horizontal = IC90.
-Code couleur du verdict. Les panneaux CWRU et Paderborn ont des échelles différentes
-(le panneau CWRU s'étire jusqu'à $+0{,}24$ à cause du TCN).
+\textbf{Ce que vous voyez.} Trois panneaux (FordA / CWRU / Paderborn). Axe horizontal :
+différence de macro-F1, zéro au centre. Chaque ligne est une paire de modèles ; le point
+est la différence moyenne, le trait horizontal est son intervalle à 90\,\%.
+Les traits verticaux pointillés marquent $\pm 0{,}01$ et les tirets $\pm 0{,}02$.
+Attention : les trois panneaux n'ont pas la même échelle (CWRU va jusqu'à $+0{,}24$ à cause du TCN).
 
-\textbf{Comment la lire.} Trois questions dans l'ordre : le trait croise-t-il la bande
-$[-\delta, +\delta]$ ? Est-il entièrement dedans (vert) ? Entièrement dehors (rouge) ?
-Sinon gris = inconclusive. Exemples à citer : FordA LogReg--CNN gris à $\pm0{,}01$ mais
-dedans à $\pm0{,}02$ (dans le tableau graine~42) ; CWRU CNN \emph{vs} TCN rouge franc
-($\Delta \approx +0{,}23$) ; CWRU LogReg \emph{vs} CNN vert (équivalents).
+\textbf{Comment la lire.} Trois questions, dans l'ordre : le trait tient-il entièrement
+dans la bande $[-\delta, +\delta]$ ? Alors vert, équivalents. Est-il entièrement dehors ?
+Alors rouge, différents. Sinon gris : on ne peut pas conclure avec ces données.
+Exemples à citer : sur FordA, LogReg \emph{vs} CNN est gris à la marge $0{,}01$ et dedans
+à la marge $0{,}02$ (dans ce tableau à une graine) ; sur CWRU, CNN \emph{vs} TCN est rouge
+franc ($\Delta \approx +0{,}23$) ; LogReg \emph{vs} CNN est vert (équivalents).
 
-\textbf{Piège majeur.} Cette figure est en \textbf{graine unique} : elle sous-estime la
-variance de graine. La phrase de défense : « La figure est descriptive ; nos affirmations
-d'équivalence FordA viennent du TOST imbriqué 5 graines, et celles CWRU du bootstrap par
-enregistrement — où la plupart des paires deviennent inconclusives. »
+\textbf{Piège majeur.} Cette figure utilise \textbf{une seule graine} : elle oublie le hasard
+des graines, donc elle paraît plus précise qu'elle ne l'est. La phrase de défense :
+« Cette figure est indicative. Nos conclusions d'équivalence sur FordA viennent du test
+à 5 graines, et celles sur CWRU du bootstrap par enregistrement — où la plupart des
+paires deviennent inconclusives. »
 
-\subsection{Figure de calibration : confiance \emph{vs} vérité}
+\subsection{Figure de calibration : quand le modèle est sûr à tort}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_r4_reliability.png}
-\caption{Diagrammes de fiabilité sur le test (graine 42) : précision empirique \emph{vs}
-confiance prédite, diagonale = calibration parfaite. CWRU est collé à la diagonale en haut ;
-Paderborn est systématiquement au-dessus de la diagonale (confiant et faux).}
+\caption{Diagrammes de fiabilité sur le test (graine 42) : en abscisse la confiance annoncée,
+en ordonnée la réussite réelle mesurée. La diagonale pointillée est la calibration parfaite.
+En haut (CWRU), les modèles sont collés à la diagonale ; en bas (Paderborn), ils sont
+nettement en dessous : confiants et faux.}
 \label{fig:reliability}
 \end{figure}
 
-\textbf{Ce que vous voyez.} Six panneaux (CWRU haut, Paderborn bas), axe $x$ = confiance
-(probabilité max prédite), axe $y$ = précision empirique mesurée dans le bin, diagonale
-pointillée = calibration parfaite. Le titre de chaque panneau donne l'ECE brut.
-Haut-gauche (CWRU LogReg) : points à $y \approx 1{,}0$ pour $x \ge 0{,}6$ (bien calibré, ECE $0{,}030$).
-Haut-droite (CWRU TCN) : points éparpillés sous la diagonale (ECE $0{,}182$).
-Bas (Paderborn) : nuages à $y \le 0{,}35$ quelle que soit $x$ — le modèle annonce
-$0{,}8$ de confiance pour $0{,}15$ de réussite.
+\textbf{Ce que vous voyez.} Six panneaux. En haut : CWRU — LogReg~\texttt{v3} (ECE $0{,}030$)
+et CNN~1D ($0{,}032$) ont leurs points presque sur la diagonale en haut à droite (confiance
+élevée, réussite réelle élevée) ; le TCN ($0{,}182$) a des points éparpillés sous la diagonale.
+En bas : Paderborn — LogReg ($0{,}859$), TCN ($0{,}756$), CNN ($0{,}547$) : les points sont
+tous entre $0$ et $0{,}35$ de réussite réelle, quelle que soit la confiance annoncée (jusqu'à $1{,}0$).
 
-\textbf{Comment la lire.} Un point \emph{sur} la diagonale = « quand je dis 80\,\%, j'ai
-raison 80\,\% du temps ». En dessous = sur-confiant ; au-dessus = sous-confiant (rare ici).
-La calibration ne mesure pas la précision : un modèle constant peut être calibré et nul.
-Ici Paderborn cumule les deux défauts : faux \emph{et} confiant.
+\textbf{Comment la lire.} Un point sur la diagonale veut dire : « quand le modèle dit
+80\,\% sûr, il a raison 80\,\% du temps ». En dessous de la diagonale : trop confiant.
+Au-dessus : trop prudent (rare ici). La calibration ne mesure pas la justesse : un modèle
+peut être bien calibré et mauvais, ou juste et mal calibré. Ici Paderborn cumule les deux
+problèmes : faux, et confiant.
 
-\textbf{Chiffres.} ECE bruts affichés : CWRU LogReg $0{,}030$, CNN $0{,}032$, TCN $0{,}182$ ;
-Paderborn LogReg $0{,}859$, TCN $0{,}756$, CNN $0{,}547$. Après recalibration (Tableau~8) :
-FordA LogReg $0{,}011$, RF $0{,}063 \to 0{,}020$ (température).
+\textbf{Chiffres à citer.} ECE bruts affichés dans les titres : CWRU $0{,}030$ / $0{,}032$ / $0{,}182$ ;
+Paderborn $0{,}859$ / $0{,}756$ / $0{,}547$. Après correction sur FordA :
+LogReg $0{,}011$, RF $0{,}063 \to 0{,}020$ (température).
 
-\subsection{Figure de robustesse : quand le signal se dégrade}
+\subsection{Figure de robustesse : quand on abîme le signal}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.72\textwidth]{fig_r4_robust.png}
-\caption{Macro-F1 sous bruit gaussien additif (entraînement propre graine~42, test perturbé).
-TCN le plus robuste sur FordA ; sur CWRU le modèle linéaire s'effondre car le bruit large
-bande décale les énergies relatives de bandes. Voir l'avertissement sur la courbe LogReg
-plate en Section~\ref{sec:robust-note}.}
+\caption{Macro-F1 sous bruit gaussien croissant (entraînement propre, graine 42 ; test
+perturbé seulement). Le TCN est le plus résistant sur FordA ; sur CWRU, le modèle
+linéaire s'effondre. Voir le piège sur la courbe LogReg plate en Section~\ref{sec:robust-note}.}
 \label{fig:robust}
 \end{figure}
 
-\textbf{Ce que vous voyez.} Deux panneaux (FordA gauche, CWRU droite). Axe $x$ = SNR en dB
-\textbf{décroissant} de gauche (30~dB, propre) à droite (0~dB, bruit = signal).
-Quatre courbes : CNN~1D (bleu), LogReg (orange), RF (vert), TCN (rouge).
-FordA : TCN reste à $0{,}94$ jusqu'à 20~dB, $0{,}88$ à 10~dB, puis chute à $0{,}35$ à 0~dB ;
-RF décline régulièrement ; CNN casse après 10~dB ; LogReg est une droite orange plate à $0{,}53$.
-CWRU : RF domine à bas SNR ; CNN s'effondre à 5~dB ; LogReg plat à $0{,}17$.
+\textbf{Ce que vous voyez.} Deux panneaux (FordA à gauche, CWRU à droite). L'axe horizontal
+est le rapport signal/bruit en dB, qui \emph{descend} de gauche à droite : 30~dB (presque
+propre) à gauche, 0~dB (autant de bruit que de signal) à droite. Quatre courbes :
+CNN~1D (bleu), LogReg (orange), RF (vert), TCN (rouge).
+FordA : le TCN reste haut jusqu'à 10~dB ($0{,}88$) puis chute à $0{,}35$ à 0~dB ; le RF
+descend doucement ; le CNN casse après 10~dB ; LogReg est une droite orange plate à $0{,}53$.
+CWRU : le RF finit devant ($0{,}53$ à 0~dB) ; le CNN s'effondre à 5~dB ; LogReg plat à $0{,}17$.
 
-\textbf{Comment la lire.} L'axe est inversé : aller vers la droite = dégrader.
-« Robuste » = courbe qui reste haute le plus longtemps. À citer : à 10~dB sur FordA,
-TCN $0{,}881$ \emph{vs} LogReg $0{,}534$ ; sur CWRU à 10~dB, RF $0{,}871$, CNN $0{,}734$,
-LogReg $0{,}170$.
+\textbf{Comment la lire.} Allez de gauche à droite : le bruit augmente. « Résistant »
+veut dire : la courbe reste haute le plus longtemps possible.
+À citer : à 10~dB sur FordA, TCN $0{,}881$ contre LogReg $0{,}534$ ;
+sur CWRU à 10~dB, RF $0{,}871$, CNN $0{,}734$, LogReg $0{,}170$.
 
-\textbf{Piège (le plus important de cette figure).} La droite orange parfaitement plate,
-déjà dégradée à 30~dB alors que le score propre LogReg vaut $0{,}940$, est un artefact du
-script de robustesse : pour les classiques, la perturbation a été appliquée dans
-l'espace des features (\texttt{ig4/robustness.py}, branche \texttt{classical} qui renvoie
-la matrice de features), pas sur la série brute comme pour les profonds. Défendez les
-conclusions CNN/TCN/RF ; pour LogReg, dites honnêtement que la courbe de robustesse
-n'est pas générée dans le même espace et ne sert pas à établir le mécanisme allégué.
+\textbf{Piège (le plus important de cette figure).} La droite LogReg est parfaitement
+plate et déjà basse dès 30~dB (presque propre), alors que le score propre de LogReg
+vaut $0{,}940$. Cause trouvée dans le script (\texttt{ig4/robustness.py}) : pour les
+modèles classiques, le bruit a été ajouté dans l'espace des features (les nombres déjà
+calculés), alors que pour les profonds il est ajouté sur le signal brut. Défendez les
+conclusions CNN/TCN/RF ; pour LogReg, dites honnêtement que cette courbe n'est pas
+produite dans le même espace et ne doit pas servir à expliquer le mécanisme.
 
 \subsection{Figure coût--précision : quatre ordres de grandeur}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.72\textwidth]{fig_r4_cost2.png}
-\caption{Macro-F1 de test FordA \emph{vs} temps d'entraînement par graine (échelle log).
-Les classiques sont tassés au bord gauche ; les profonds paient 3--4 ordres de grandeur
-de calcul pour au plus un point de macro-F1.}
+\caption{Macro-F1 de test sur FordA \emph{contre} temps d'entraînement par graine
+(échelle logarithmique). Les classiques sont tassés à gauche ; les profonds paient
+3 à 4 ordres de grandeur de calcul pour au plus un point de macro-F1 en plus.}
 \label{fig:cost}
 \end{figure}
 
-\textbf{Ce que vous voyez.} Nuage de points : $x$ = secondes d'entraînement par graine
-(échelle \textbf{logarithmique} de $10^{-2}$ à $10^{3}$~s), $y$ = macro-F1.
-Bleu = classiques, orange = profonds. En haut à gauche : LogReg~\texttt{v3}, MLP, SVM,
-XGBoost, RF à $y \approx 0{,}94$ et $x \le 2$~s. En haut à droite : InceptionTime, TCN,
-ResNet, CNN à $y \approx 0{,}92$--$0{,}95$ et $x = 10^{2}$--$5\times10^{2}$~s.
-En bas : \texttt{v1} ($\approx 0{,}7$), GRU, LSTM ($0{,}58$ à $\approx 24$~s).
+\textbf{Ce que vous voyez.} Un nuage de points. Axe horizontal : secondes d'entraînement
+par graine, en échelle \textbf{logarithmique} (chaque graduation multiplie par 10).
+Axe vertical : macro-F1. Bleu = classiques, orange = profonds.
+En haut à gauche : LogReg~\texttt{v3}, MLP, SVM, XGBoost, RF à $\approx 0{,}94$ en moins de
+2 secondes. En haut à droite : InceptionTime, TCN, ResNet, CNN à $0{,}92$--$0{,}95$ pour
+100 à 500 secondes. En bas : les anciens \texttt{v1} ($\approx 0{,}7$), GRU, LSTM ($0{,}58$).
 
-\textbf{Comment la lire.} L'axe log est le message : chaque graduation horizontale
-$\times 10$ = dix fois plus cher. La frontière de Pareto utile passe par LogReg~\texttt{v3}
-(gauche-haut). « Au plus un point » : entre LogReg~\texttt{v3} ($0{,}9401$) et le meilleur
-profond InceptionTime ($0{,}9518$), l'écart vaut $0{,}012$ pour un facteur
-$\approx 20\,000$ sur le temps d'entraînement.
+\textbf{Comment la lire.} L'axe log est le message : chaque pas horizontal vaut dix fois
+plus cher. La zone utile est en haut à gauche (bonne précision, faible coût) — c'est là
+qu'habite LogReg~\texttt{v3}. Entre LogReg ($0{,}9401$) et le meilleur profond
+(InceptionTime, $0{,}9518$), l'écart vaut $0{,}012$ pour un facteur $\approx 20\,000$
+sur le temps d'entraînement.
 
-\textbf{Piège.} Le temps d'entraînement $\neq$ la latence d'inférence : à l'inférence,
-les trois familles tiennent $\approx 3$--$4$~ms en HTTP comparable (Section~\ref{sec:cost}).
-Ne laissez pas le jury confondre « cher à entraîner » et « cher à servir ».
+\textbf{Piège.} Temps d'entraînement $\neq$ temps de réponse. À l'utilisation, les trois
+familles répondent en $\approx 3$--$4$~ms (Section~\ref{sec:cost}). Ne laissez pas le jury
+confondre « cher à entraîner » et « cher à utiliser ».
 
-\subsection{Figure d'appendice : la stabilité par graine, modèle par modèle}
+\subsection{Figure d'appendice : la stabilité d'une graine à l'autre}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_r4_perseed.png}
-\caption{Macro-F1 de test par graine (points) et moyenne (trait). Les récurrents, le TCN CWRU
-et ROCKET montrent la plus grande dispersion ; les classiques déterministes se réduisent
-à un point.}
+\caption{Macro-F1 de test par graine (un point par graine) et moyenne (trait noir).
+Les récurrents, le TCN sur CWRU et ROCKET varient le plus d'une graine à l'autre ;
+les classiques déterministes se réduisent à un seul point.}
 \label{fig:perseed}
 \end{figure}
 
 \textbf{Ce que vous voyez.} Trois panneaux (FordA / CWRU / Paderborn), un point par graine
-(42--46), trait vertical = moyenne. FordA : Les classiques \texttt{v3} et les convolutionnels
-forment des essaims compacts à $0{,}94$ ; GRU a un point isolé à $0{,}57$ (graine~42) loin des
-autres ($\approx 0{,}87$--$0{,}91$) ; LSTM s'étale de $0{,}46$ à $0{,}76$.
-CWRU : TCN et ROCKET ont des points épars de $0{,}58$ à $1{,}0$ ; LogReg est un point unique.
-Paderborn : CNN a un point aberrant à $0{,}26$ (graine~45), le reste est collé vers $0{,}03$--$0{,}07$.
+(42 à 46), trait noir = la moyenne. FordA : les classiques \texttt{v3} et les convolutionnels
+forment des groupes serrés vers $0{,}94$ ; le GRU a un point isolé à $0{,}57$ (graine~42),
+loin des autres ($\approx 0{,}87$--$0{,}91$) ; le LSTM s'étale de $0{,}46$ à $0{,}76$.
+CWRU : TCN et ROCKET ont des points éparpillés de $0{,}58$ à $1{,}0$ ; LogReg est un point unique.
+Paderborn : le CNN a un point isolé à $0{,}26$ (graine~45), tous les autres sont collés entre $0{,}03$ et $0{,}07$.
 
-\textbf{Comment la lire.} C'est la figure « variance de graine » : un classement fondé sur
-une seule graine serait arbitraire pour GRU/LSTM/TCN-CWRU/ROCKET. Elle justifie à elle
-seule le protocole 5 graines et le TOST multi-graines.
+\textbf{Comment la lire.} Interprétez chaque modèle par la \emph{largeur} de son nuage,
+pas seulement par sa moyenne. Un modèle qui bouge beaucoup d'une graine à l'autre
+(GRU, LSTM, TCN sur CWRU, ROCKET) ne peut pas être classé avec une seule graine.
+C'est la justification visuelle du protocole à 5 graines et du test d'équivalence final.
 
-\textbf{Piège.} L'absence de dispersion (LogReg, SVM, XGBoost déterministes à paramètres
-fixés) ne signifie pas absence d'incertitude : il reste l'incertitude d'échantillonnage
-du test, quantifiée par les IC des tableaux et le bootstrap imbriqué.
+\textbf{Piège.} Pas de dispersion (LogReg, SVM, XGBoost à réglages fixés) ne veut pas dire
+« pas d'incertitude » : il reste l'incertitude due au choix du test, mesurée par les
+intervalles des tableaux et le bootstrap.

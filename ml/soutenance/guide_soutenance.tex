@@ -1,8 +1,9 @@
 \documentclass[11pt,a4paper]{article}
 
 % ---------------------------------------------------------------------------
-% Guide de soutenance IndustryGuard — document de révision (français)
-% Compilé à partir des artefacts Round 4 et du manuscrit ml/paper2.
+% Guide de soutenance IndustryGuard — version en français simple.
+% Compile avec : latexmk -pdf guide_soutenance.tex
+% Les figures viennent de ../paper2/figs/ (celles du papier final).
 % ---------------------------------------------------------------------------
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -12,7 +13,6 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{longtable}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{xcolor}
@@ -35,7 +35,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\itshape IndustryGuard — guide de soutenance}
+\fancyhead[L]{\small\itshape IndustryGuard — guide pour la soutenance}
 \fancyhead[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -58,15 +58,15 @@
 \begin{center}
 \vspace*{2.2cm}
 {\LARGE\bfseries IndustryGuard Smart (SAI-5)\\[6pt]}
-{\Large Comprendre le projet en profondeur\\ pour la soutenance}\\[18pt]
-{\large Des données à l'entraînement, des résultats aux figures du papier\\[4pt]
-Analyse comparative reproductible et sensible au coût\\ de douze familles de classifieurs de séries temporelles}\\[28pt]
-{\large\itshape FordA $\cdot$ CWRU $\cdot$ Paderborn}\\[42pt]
+{\Large Tout comprendre avant la soutenance\\[4pt]
+des données aux résultats, figure par figure}\\[18pt]
+{\large Comparaison de douze modèles sur trois jeux de données industriels :\\
+FordA, CWRU et Paderborn}\\[42pt]
 {\large Taha Ait Baissi \quad Mohamed Amine El Hezzam \quad Khalil Boucetta}\\[6pt]
 {\small École Marocaine des Sciences de l'Ingénieur (EMSI), Marrakech}\\[36pt]
 \rule{0.55\textwidth}{0.8pt}\\[10pt]
-{\small Document de révision généré depuis les artefacts Round~4 du dépôt\\
-(manuscrit : \texttt{ml/paper2/IndustryGuard\_Classical\_vs\_Deep.pdf})}\\[4pt]
+{\small Guide de révision en français simple, écrit à partir des résultats du projet\\
+(papier final : \texttt{ml/paper2/IndustryGuard\_Classical\_vs\_Deep.pdf})}\\[4pt]
 {\small Décembre 2026}
 \end{center}
 \end{titlepage}
