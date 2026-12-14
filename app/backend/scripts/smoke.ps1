@@ -71,7 +71,7 @@ function Ensure-Service {
 }
 
 Write-Host "== PostgreSQL =="
-docker compose -f $compose up -d | Out-Null
+docker compose -f $compose up -d postgres kafka | Out-Null
 $health = ""
 for ($i = 0; $i -lt 60; $i++) {
     $health = docker inspect --format "{{.State.Health.Status}}" industryguard-postgres 2>$null

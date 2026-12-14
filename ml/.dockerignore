@@ -1,0 +1,16 @@
+# Build context for ml/Dockerfile: only ig4/ and ig_core.py are copied.
+# The trained weights are bind-mounted by docker-compose, never copied.
+.venv/
+data/
+datasets/
+outputs/
+notebooks/
+paper/
+paper2/
+paper_received_from_friend/
+soutenance/
+temp/
+__pycache__/
+**/__pycache__/
+*.pdf
+.git/

@@ -1,0 +1,10 @@
+# IndustryGuard — one-command stack from the repository root:
+#   docker compose up -d --build     (everything, incl. frontend + real ML model)
+#   docker compose down              (stop everything)
+# The full service definitions live in app/docker/docker-compose.yml;
+# project_directory keeps its relative build contexts and bind mounts valid.
+name: industryguard
+
+include:
+  - path: app/docker/docker-compose.yml
+    project_directory: app/docker

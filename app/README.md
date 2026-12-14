@@ -36,8 +36,8 @@ cd ..
 docker compose -f docker/docker-compose.yml up -d
 powershell -File backend/scripts/smoke.ps1 -StopAfter
 
-# containerized stack
-docker compose -f docker/docker-compose.yml --profile app up -d --build
+# containerized stack (everything incl. frontend + real ML model; from repo root: docker compose up -d --build)
+docker compose -f docker/docker-compose.yml up -d --build
 
 # monitoring
 docker compose -f docker/docker-compose.yml --profile observability up -d

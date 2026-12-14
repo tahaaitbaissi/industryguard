@@ -46,7 +46,6 @@ services:
       retries: 30
 
   identity:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -71,7 +70,6 @@ services:
         condition: service_healthy
 
   asset:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -96,7 +94,6 @@ services:
         condition: service_healthy
 
   ingestion:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -127,7 +124,6 @@ services:
         condition: service_healthy
 
   inference:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -140,10 +136,8 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
-      INDUSTRYGUARD_ML_URL: http://host.docker.internal:8123
+      INDUSTRYGUARD_ML_URL: http://ml:8123
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     ports:
       - "9084:9084"
     healthcheck:
@@ -158,9 +152,10 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      ml:
+        condition: service_healthy
 
   alert:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -188,7 +183,6 @@ services:
         condition: service_healthy
 
   maintenance:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -216,7 +210,6 @@ services:
         condition: service_healthy
 
   notification:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -241,7 +234,6 @@ services:
         condition: service_healthy
 
   reporting:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -273,7 +265,6 @@ services:
         condition: service_healthy
 
   model-registry:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -298,7 +289,6 @@ services:
         condition: service_healthy
 
   gateway:
-    profiles: ["app"]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -365,6 +355,40 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: admin
     depends_on:
       - prometheus
+
+  ml:
+    build:
+      context: ../../ml
+      dockerfile: Dockerfile
+    container_name: industryguard-ml
+    environment:
+      IG_MODEL: /models/cnn.pt
+    volumes:
+      # Trained weights stay a git-ignored host artifact (ml/outputs/service/cnn.pt),
+      # bind-mounted read-only instead of being baked into the image.
+      - ../../ml/outputs/service/cnn.pt:/models/cnn.pt:ro
+    ports:
+      - "8123:8123"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,sys,urllib.request; d=json.load(urllib.request.urlopen('http://localhost:8123/health')); sys.exit(0 if d.get('ok') else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  frontend:
+    build:
+      # app/frontend/Dockerfile copies from the repository-root context.
+      context: ../..
+      dockerfile: app/frontend/Dockerfile
+      args:
+        VITE_API_URL: ""
+    container_name: industryguard-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
 
 volumes:
   industryguard-pgdata:

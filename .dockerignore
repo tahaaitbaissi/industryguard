@@ -1,16 +1,13 @@
-.git
-.github
-.venv/
-.venv312/
-ml/
-data/
-outputs/
-paper/
-paper2/
-notebooks/
-docs/architecture/
-app/backend/**/target/
+# The only image built from the repository-root context is the frontend
+# (app/frontend/Dockerfile copies app/frontend/ and docs/design-system/).
+# Everything else — notably ml/ datasets and outputs — stays out of the context.
+*
+!app/
+!app/frontend/
+!app/frontend/**
+!docs/
+!docs/design-system/
+!docs/design-system/**
 app/frontend/node_modules/
 app/frontend/dist/
 app/frontend/runlogs/
-*.log
