@@ -40,7 +40,7 @@ export function AssetSheet({ asset, site, onOpenChange }: AssetSheetProps) {
         <SheetBody>
           <div className="rounded-md border border-line-subtle bg-surface-elevated p-3">
             <div className="flex items-center gap-2">
-              <code className="font-mono text-code text-content-primary">{asset.code}</code>
+              <code className="text-code text-content-primary">{asset.code}</code>
               <CopyButton value={asset.code} label="Copy asset code" />
             </div>
             <p className="mt-1 text-body text-content-secondary">
@@ -63,7 +63,7 @@ export function AssetSheet({ asset, site, onOpenChange }: AssetSheetProps) {
             </div>
             <div className="flex items-center justify-between gap-4 py-2.5">
               <dt className="text-label text-content-muted">Asset ID</dt>
-              <dd className="flex items-center gap-1 font-mono text-code text-content-secondary">
+              <dd className="flex items-center gap-1 text-code text-content-secondary">
                 {asset.id}
                 <CopyButton value={asset.id} label="Copy asset id" />
               </dd>

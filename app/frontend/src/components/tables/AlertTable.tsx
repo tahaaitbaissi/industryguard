@@ -71,7 +71,7 @@ function AlertAction({
     );
   }
 
-  return <span className="font-mono text-code text-content-muted">—</span>;
+  return <span className="text-code text-content-muted">—</span>;
 }
 
 function slaLines(alert: Alert) {
@@ -79,7 +79,7 @@ function slaLines(alert: Alert) {
   const overdue = label.startsWith('Overdue');
   return (
     <span
-      className={`whitespace-nowrap font-mono text-code tabular ${
+      className={`whitespace-nowrap text-code tabular ${
         overdue ? 'text-status-critical' : 'text-content-secondary'
       }`}
     >
@@ -129,14 +129,14 @@ export function AlertTable({
                 <StatusBadge value={alert.status} />
               </div>
               <div className="mt-2 flex min-w-0 items-center gap-2">
-                <span className="truncate font-mono text-code text-content-primary">
+                <span className="truncate text-code text-content-primary">
                   {asset?.code ?? `ASSET ${shortId(alert.assetId)}`}
                 </span>
                 <span className="truncate text-label text-content-muted">
                   {site?.name ?? 'Unknown site'}
                 </span>
               </div>
-              <div className="mt-2 grid grid-cols-3 gap-2 font-mono text-[10px] text-content-muted">
+              <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-content-muted">
                 <span className="truncate">
                   fault <span className="text-content-secondary">{alert.faultClass ?? '—'}</span>
                 </span>
@@ -153,7 +153,7 @@ export function AlertTable({
                 </span>
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] tabular text-content-muted">
+                <span className="text-[11px] tabular text-content-muted">
                   {formatUtc(alert.triggeredAt)}
                 </span>
                 <AlertAction
@@ -209,7 +209,7 @@ export function AlertTable({
                   </TableCell>
                   <TableCell>
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="truncate font-mono text-code text-content-primary">
+                      <span className="truncate text-code text-content-primary">
                         {asset?.code ?? `ASSET ${shortId(alert.assetId)}`}
                       </span>
                       <span className="truncate text-label text-content-muted">
@@ -218,15 +218,15 @@ export function AlertTable({
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-code text-content-secondary">
+                    <span className="text-code text-content-secondary">
                       {alert.faultClass ?? '—'}
                     </span>
-                    <span className="ml-1 font-mono text-[10px] text-content-muted">
+                    <span className="ml-1 text-[11px] text-content-muted">
                       {alert.confirmations}×
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-code tabular text-content-secondary">
+                    <span className="text-code tabular text-content-secondary">
                       {formatPercent(alert.confidence)}
                     </span>
                   </TableCell>

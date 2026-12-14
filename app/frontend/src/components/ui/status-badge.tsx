@@ -1,33 +1,22 @@
-import {
-  AlertTriangle,
-  CheckCircle2,
-  CircleDashed,
-  CircleMinus,
-  CircleX,
-} from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { titleCase } from '@/utils';
 
 type Tone = 'healthy' | 'warning' | 'critical' | 'degraded' | 'neutral';
 
-const toneClasses: Record<Tone, string> = {
-  healthy:
-    'border-[var(--color-status-healthy-border)] bg-[var(--color-status-healthy-surface)] text-status-healthy',
-  warning:
-    'border-[var(--color-status-warning-border)] bg-[var(--color-status-warning-surface)] text-status-warning',
-  critical:
-    'border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] text-status-critical',
-  degraded:
-    'border-[var(--color-status-degraded-border)] bg-[var(--color-status-degraded-surface)] text-status-degraded',
-  neutral:
-    'border-[var(--color-status-neutral-border)] bg-[var(--color-status-neutral-surface)] text-content-secondary',
+const toneTextClasses: Record<Tone, string> = {
+  healthy: 'text-status-healthy',
+  warning: 'text-status-warning',
+  critical: 'text-status-critical',
+  degraded: 'text-status-degraded',
+  neutral: 'text-content-secondary',
 };
 
-const toneIcons: Record<Tone, typeof CheckCircle2> = {
-  healthy: CheckCircle2,
-  warning: AlertTriangle,
-  critical: CircleX,
-  degraded: CircleDashed,
-  neutral: CircleMinus,
+const toneDotClasses: Record<Tone, string> = {
+  healthy: 'bg-status-healthy',
+  warning: 'bg-status-warning',
+  critical: 'bg-status-critical',
+  degraded: 'bg-status-degraded',
+  neutral: 'bg-content-muted',
 };
 
 export function toneFor(value: string | null | undefined): Tone {
@@ -61,21 +50,22 @@ interface StatusBadgeProps {
   className?: string;
 }
 
+/**
+ * Domain state, rendered plainly: a small colored dot plus a sentence-case
+ * label in the status tone. No pill, border, background or icon — states
+ * stay scannable without visual noise.
+ */
 export function StatusBadge({ value, label, className }: StatusBadgeProps) {
   const tone = toneFor(value);
-  const Icon = toneIcons[tone];
-  const text = (label ?? value ?? 'UNKNOWN').toUpperCase();
+  const text = titleCase(label ?? value ?? 'UNKNOWN');
 
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-medium leading-4 tracking-[0.04em]',
-        toneClasses[tone],
-        className,
-      )}
-    >
-      <Icon size={11} strokeWidth={1.5} aria-hidden="true" />
-      {text}
+    <span className={cn('inline-flex items-center gap-1.5 text-label leading-4', className)}>
+      <span
+        className={cn('h-1.5 w-1.5 shrink-0 rounded-full', toneDotClasses[tone])}
+        aria-hidden="true"
+      />
+      <span className={toneTextClasses[tone]}>{text}</span>
     </span>
   );
 }

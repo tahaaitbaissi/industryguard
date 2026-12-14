@@ -9,8 +9,10 @@ Review visually, not only by reading code.
 - Emoji in navigation, badges, table headers or empty states.
 - Purple/blue decorative gradients; accent blue is only a primary action.
 - More than one accent color; status colors are the only other strong color.
-- Color-only status: every state needs dot/border + uppercase mono tag + Lucide icon.
-- Excessive pills; badges are 4 px rectangles, not capsules.
+- Color-only status: every state needs a colored dot plus a text label — plain, with no
+  pill, border, background fill or icon around it.
+- Dark "telemetry" chrome, glowing indicators, uppercase letterspaced micro-labels and
+  monospace body text: the UI is light, flat and sentence-case.
 - Raw hex/rgb/hsl values in `app/frontend/src` outside the token file.
 - Lorem ipsum, `John Doe`, `Acme Corp`, `foo/bar` sample copy.
 - Entrance animations, hover lifts, parallax, shimmer, animated backgrounds.

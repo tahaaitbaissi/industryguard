@@ -323,7 +323,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
             <div key={group.label} className="mb-4 last:mb-0">
               <p
                 className={cn(
-                  'px-2 pb-1 font-mono text-[9px] uppercase tracking-[0.08em] text-content-muted',
+                  'px-2 pb-1 text-[11px] font-medium text-content-muted',
                   collapsed && 'sr-only',
                 )}
               >
@@ -352,7 +352,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
                       <Icon size={15} strokeWidth={1.5} aria-hidden="true" />
                       {!collapsed && <span className="truncate">{item.label}</span>}
                       {!collapsed && item.id === 'alerts' && openAlertCount > 0 && (
-                        <span className="ml-auto rounded-sm border border-line-subtle px-1 font-mono text-[9px] tabular text-content-muted">
+                        <span className="ml-auto text-[11px] tabular text-content-muted">
                           {openAlertCount}
                         </span>
                       )}
@@ -372,13 +372,13 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
             )}
             title={collapsed ? `${displayName} · ${titleCase(user.role)}` : undefined}
           >
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line-subtle bg-surface-elevated font-mono text-[9px] text-content-secondary">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line-subtle bg-surface-elevated text-[10px] font-semibold text-content-secondary">
               {initials(displayName)}
             </span>
             {!collapsed && (
               <span className="min-w-0 leading-tight">
                 <span className="block truncate text-label text-content-primary">{displayName}</span>
-                <span className="block font-mono text-[9px] uppercase tracking-[0.06em] text-content-muted">
+                <span className="block text-[11px] text-content-muted">
                   {titleCase(user.role)}
                 </span>
               </span>
@@ -412,23 +412,23 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
           </Button>
 
           <div className="flex min-w-0 items-center gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-content-muted">
+            <span className="text-[11px] font-medium text-content-muted">
               Tenant
             </span>
-            <span className="rounded-sm border border-line-subtle bg-surface-elevated px-1.5 py-0.5 font-mono text-code text-content-secondary">
+            <span className="text-code text-content-secondary">
               {tenantLabel}
             </span>
           </div>
 
           <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
             <label className="hidden items-center gap-2 sm:flex">
-              <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-content-muted">
+              <span className="text-[11px] font-medium text-content-muted">
                 Scope
               </span>
               <select
                 value={selectedSiteId}
                 onChange={(event) => setSelectedSiteId(event.target.value)}
-                className="h-8 max-w-[180px] rounded-md border border-line-strong bg-surface-elevated px-2 font-mono text-code text-content-secondary focus-visible:border-accent focus-visible:outline-none"
+                className="h-8 max-w-[180px] rounded-md border border-line-strong bg-surface-elevated px-2 text-code text-content-secondary focus-visible:border-accent focus-visible:outline-none"
                 aria-label="Site scope"
                 title={scopeLabel}
               >
@@ -441,7 +441,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
               </select>
             </label>
 
-            <span className="hidden font-mono text-code tabular text-content-muted lg:block">
+            <span className="hidden text-code tabular text-content-muted lg:block">
               {clock}
             </span>
 
@@ -496,7 +496,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
             <span>{notice.text}</span>
             <button
               type="button"
-              className="font-mono text-[10px] uppercase tracking-[0.06em] opacity-70 hover:opacity-100"
+              className="text-[11px] font-medium opacity-70 hover:opacity-100"
               onClick={() => setNotice(null)}
             >
               Dismiss
@@ -507,13 +507,13 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
         <main className="min-w-0 flex-1 p-4 lg:p-5">
           <div className="mx-auto max-w-[1600px]">
             <div className="mb-3 flex items-center gap-2 sm:hidden">
-              <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-content-muted">
+              <span className="text-[11px] font-medium text-content-muted">
                 Scope
               </span>
               <select
                 value={selectedSiteId}
                 onChange={(event) => setSelectedSiteId(event.target.value)}
-                className="h-8 min-w-0 flex-1 rounded-md border border-line-strong bg-surface-elevated px-2 font-mono text-code text-content-secondary focus-visible:border-accent focus-visible:outline-none"
+                className="h-8 min-w-0 flex-1 rounded-md border border-line-strong bg-surface-elevated px-2 text-code text-content-secondary focus-visible:border-accent focus-visible:outline-none"
                 aria-label="Site scope"
               >
                 <option value="all">All sites</option>

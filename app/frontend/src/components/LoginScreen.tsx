@@ -51,7 +51,7 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
         <Brand />
 
         <div className="mt-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+          <p className="text-[11px] font-medium text-content-muted">
             Tenant access
           </p>
           <h1 className="mt-2 text-h1 text-content-primary">Sign in</h1>
@@ -119,16 +119,16 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
 
         <div className="mt-6 flex items-start justify-between gap-3 border-t border-line-subtle pt-4">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+            <p className="text-[11px] font-medium text-content-muted">
               Demo account
             </p>
             <div className="mt-1 flex items-center gap-1">
-              <code className="truncate font-mono text-code text-content-secondary">
+              <code className="truncate text-code text-content-secondary">
                 {DEMO_EMAIL}
               </code>
               <CopyButton value={DEMO_EMAIL} label="Copy demo email" />
             </div>
-            <code className="mt-0.5 block font-mono text-code text-content-muted">
+            <code className="mt-0.5 block text-code text-content-muted">
               {DEMO_PASSWORD}
             </code>
           </div>
@@ -137,7 +137,7 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
           </Button>
         </div>
 
-        <p className="mt-4 font-mono text-[10px] text-content-muted">
+        <p className="mt-4 text-[11px] text-content-muted">
           Gateway {API_BASE_URL}
         </p>
       </main>

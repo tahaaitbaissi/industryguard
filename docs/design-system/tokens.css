@@ -3,24 +3,29 @@
  *
  * The only file in the frontend allowed to contain raw color values.
  * Application code uses semantic tokens through Tailwind classes or CSS variables.
+ *
+ * Direction (owner decision, Dec 2026): light, flat, calm admin UI.
+ * White surfaces on a very light gray canvas, 1px borders, no gradients,
+ * no glow, sentence-case labels in the sans font. The monospace stack is
+ * reserved for identifiers and codes only.
  */
 
 :root {
   /* Canvas and surfaces */
-  --color-canvas: #0b0e14;
-  --color-surface: #121721;
-  --color-surface-elevated: #19202e;
-  --color-surface-hover: #1b2433;
-  --color-overlay: rgba(0, 0, 0, 0.62);
+  --color-canvas: #f8f9fb;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f3f4f6;
+  --color-surface-hover: #eceff3;
+  --color-overlay: rgba(17, 24, 39, 0.45);
 
   /* Borders */
-  --color-border-subtle: #263042;
-  --color-border-strong: #384661;
+  --color-border-subtle: #e5e7eb;
+  --color-border-strong: #d1d5db;
 
   /* Text */
-  --color-text-primary: #f1f5f9;
-  --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
+  --color-text-primary: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
   --color-on-accent: #ffffff;
 
   /* Action */
@@ -28,27 +33,27 @@
   --color-accent-hover: #1d4ed8;
   --color-focus-ring: #2563eb;
 
-  /* Domain states */
-  --color-status-healthy: #16a34a;
-  --color-status-warning: #d97706;
-  --color-status-critical: #dc2626;
-  --color-status-degraded: #7c3aed;
-  --color-status-neutral: #475569;
+  /* Domain states (text/dot tones; surfaces only for banners and notices) */
+  --color-status-healthy: #15803d;
+  --color-status-warning: #b45309;
+  --color-status-critical: #b91c1c;
+  --color-status-degraded: #6d28d9;
+  --color-status-neutral: #4b5563;
 
-  --color-status-healthy-surface: rgba(22, 163, 74, 0.12);
-  --color-status-healthy-border: rgba(22, 163, 74, 0.32);
-  --color-status-warning-surface: rgba(217, 119, 6, 0.13);
-  --color-status-warning-border: rgba(217, 119, 6, 0.34);
-  --color-status-critical-surface: rgba(220, 38, 38, 0.13);
-  --color-status-critical-border: rgba(220, 38, 38, 0.34);
-  --color-status-degraded-surface: rgba(124, 58, 237, 0.14);
-  --color-status-degraded-border: rgba(124, 58, 237, 0.36);
-  --color-status-neutral-surface: rgba(71, 85, 105, 0.18);
-  --color-status-neutral-border: rgba(71, 85, 105, 0.4);
+  --color-status-healthy-surface: rgba(21, 128, 61, 0.08);
+  --color-status-healthy-border: rgba(21, 128, 61, 0.3);
+  --color-status-warning-surface: rgba(180, 83, 9, 0.08);
+  --color-status-warning-border: rgba(180, 83, 9, 0.3);
+  --color-status-critical-surface: rgba(185, 28, 28, 0.08);
+  --color-status-critical-border: rgba(185, 28, 28, 0.3);
+  --color-status-degraded-surface: rgba(109, 40, 217, 0.08);
+  --color-status-degraded-border: rgba(109, 40, 217, 0.3);
+  --color-status-neutral-surface: rgba(75, 85, 99, 0.08);
+  --color-status-neutral-border: rgba(75, 85, 99, 0.3);
 
   /* Typography */
   --font-body: "Inter", system-ui, sans-serif;
-  --font-code: "JetBrains Mono", ui-monospace, monospace;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --text-h1: 24px;
   --text-h2: 18px;
@@ -76,5 +81,5 @@
 
   /* Elevation */
   --elevation-flat: none;
-  --elevation-popover: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --elevation-popover: 0 8px 24px rgba(17, 24, 39, 0.12);
 }

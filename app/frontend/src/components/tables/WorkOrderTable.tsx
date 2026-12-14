@@ -61,7 +61,7 @@ function WorkOrderAction({
       </Button>
     );
   }
-  return <span className="font-mono text-code text-content-muted">—</span>;
+  return <span className="text-code text-content-muted">—</span>;
 }
 
 export function WorkOrderTable({
@@ -82,14 +82,14 @@ export function WorkOrderTable({
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate text-body text-content-primary">{workOrder.title}</p>
-                <p className="mt-0.5 font-mono text-[10px] text-content-muted">
+                <p className="mt-0.5 text-[11px] text-content-muted">
                   {assetById.get(workOrder.assetId)?.code ?? workOrder.assetId.slice(0, 8)}
                 </p>
               </div>
               <StatusBadge value={workOrder.status} />
             </div>
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] tabular text-content-muted">
+              <span className="text-[11px] tabular text-content-muted">
                 {formatUtc(workOrder.createdAt)}
               </span>
               <StatusBadge value={workOrder.priority} />
@@ -138,14 +138,14 @@ export function WorkOrderTable({
                     <span className="block max-w-[36ch] truncate text-body text-content-primary">
                       {workOrder.title}
                     </span>
-                    <span className="mt-0.5 block font-mono text-[10px] text-content-muted">
+                    <span className="mt-0.5 block text-[11px] text-content-muted">
                       {workOrder.verdict
                         ? `${workOrder.verdict.replace('_', ' ')}${workOrder.rootCause ? ` · ${workOrder.rootCause}` : ''}`
                         : workOrder.id.slice(0, 8)}
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-code text-content-secondary">
+                    <span className="text-code text-content-secondary">
                       {asset?.code ?? workOrder.assetId.slice(0, 8)}
                     </span>
                   </TableCell>
@@ -161,7 +161,7 @@ export function WorkOrderTable({
                     <StatusBadge value={workOrder.status} />
                   </TableCell>
                   <TableCell>
-                    <span className="whitespace-nowrap font-mono text-code tabular text-content-secondary">
+                    <span className="whitespace-nowrap text-code tabular text-content-secondary">
                       {formatUtc(workOrder.createdAt)}
                     </span>
                   </TableCell>

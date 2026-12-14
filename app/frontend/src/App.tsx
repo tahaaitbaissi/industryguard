@@ -43,7 +43,7 @@ function SessionRecovery({ message, onRetry, onSignOut }: SessionRecoveryProps) 
             Sign out
           </Button>
         </div>
-        <p className="mt-4 font-mono text-[10px] text-content-muted">
+        <p className="mt-4 text-[11px] text-content-muted">
           Gateway {API_BASE_URL}
         </p>
       </div>
@@ -116,7 +116,7 @@ export default function App() {
   if (booting) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas" role="status">
-        <p className="font-mono text-code text-content-secondary">Restoring secure session…</p>
+        <p className="text-code text-content-secondary">Restoring secure session…</p>
       </div>
     );
   }

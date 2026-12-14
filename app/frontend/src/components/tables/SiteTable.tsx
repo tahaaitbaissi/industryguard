@@ -28,13 +28,13 @@ export function SiteTable({ sites, assets }: SiteTableProps) {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate text-body text-content-primary">{site.name}</p>
-                <p className="mt-0.5 font-mono text-[10px] text-content-muted">
+                <p className="mt-0.5 text-[11px] text-content-muted">
                   {site.id.slice(0, 8)}
                 </p>
               </div>
               <StatusBadge value={site.active ? 'ACTIVE' : 'INACTIVE'} />
             </div>
-            <div className="mt-2 flex items-center gap-4 font-mono text-code text-content-secondary">
+            <div className="mt-2 flex items-center gap-4 text-code text-content-secondary">
               <span>{site.country?.trim() || '—'}</span>
               <span className="tabular">{assetCount.get(site.id) ?? 0} assets</span>
             </div>
@@ -57,17 +57,17 @@ export function SiteTable({ sites, assets }: SiteTableProps) {
               <TableRow key={site.id}>
                 <TableCell>
                   <span className="block text-body text-content-primary">{site.name}</span>
-                  <span className="mt-0.5 block font-mono text-[10px] text-content-muted">
+                  <span className="mt-0.5 block text-[11px] text-content-muted">
                     {site.id.slice(0, 8)}
                   </span>
                 </TableCell>
                 <TableCell>
-                  <span className="font-mono text-code text-content-secondary">
+                  <span className="text-code text-content-secondary">
                     {site.country?.trim() || '—'}
                   </span>
                 </TableCell>
                 <TableCell>
-                  <span className="font-mono text-code tabular text-content-secondary">
+                  <span className="text-code tabular text-content-secondary">
                     {assetCount.get(site.id) ?? 0}
                   </span>
                 </TableCell>

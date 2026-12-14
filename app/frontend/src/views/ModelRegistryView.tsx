@@ -119,21 +119,21 @@ export function ModelRegistryView({ isAdmin }: ModelRegistryViewProps) {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-body text-content-primary">{model.name}</p>
-                      <p className="mt-0.5 font-mono text-code text-content-muted">
+                      <p className="mt-0.5 text-code text-content-muted">
                         {model.version}
                       </p>
                     </div>
                     <StatusBadge value={model.stage} />
                   </div>
-                  <p className="mt-2 flex items-center gap-1 font-mono text-[10px] text-content-muted">
+                  <p className="mt-2 flex items-center gap-1 text-[11px] text-content-muted">
                     sha {shortId(model.artifactChecksum)}
                     <CopyButton value={model.artifactChecksum} label="Copy checksum" />
                   </p>
-                  <p className="mt-1 font-mono text-[10px] text-content-secondary">
+                  <p className="mt-1 text-[11px] text-content-secondary">
                     {metricsLabel(model)}
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] text-content-muted">
+                    <span className="text-[11px] text-content-muted">
                       {formatUtc(model.createdAt)}
                     </span>
                     {model.stage === 'STAGING' && (
@@ -173,7 +173,7 @@ export function ModelRegistryView({ isAdmin }: ModelRegistryViewProps) {
                         <span className="text-body text-content-primary">{model.name}</span>
                       </TableCell>
                       <TableCell>
-                        <span className="font-mono text-code text-content-secondary">
+                        <span className="text-code text-content-secondary">
                           {model.version}
                         </span>
                       </TableCell>
@@ -182,7 +182,7 @@ export function ModelRegistryView({ isAdmin }: ModelRegistryViewProps) {
                       </TableCell>
                       <TableCell>
                         <span className="flex items-center gap-1">
-                          <code className="font-mono text-code text-content-muted">
+                          <code className="text-code text-content-muted">
                             {shortId(model.artifactChecksum)}
                           </code>
                           <CopyButton
@@ -192,12 +192,12 @@ export function ModelRegistryView({ isAdmin }: ModelRegistryViewProps) {
                         </span>
                       </TableCell>
                       <TableCell>
-                        <span className="font-mono text-code text-content-secondary">
+                        <span className="text-code text-content-secondary">
                           {metricsLabel(model)}
                         </span>
                       </TableCell>
                       <TableCell>
-                        <span className="whitespace-nowrap font-mono text-code tabular text-content-secondary">
+                        <span className="whitespace-nowrap text-code tabular text-content-secondary">
                           {formatUtc(model.createdAt)}
                         </span>
                       </TableCell>
@@ -214,7 +214,7 @@ export function ModelRegistryView({ isAdmin }: ModelRegistryViewProps) {
                             {busyId === model.id ? 'Promoting…' : 'Promote'}
                           </Button>
                         ) : (
-                          <span className="font-mono text-code text-content-muted">—</span>
+                          <span className="text-code text-content-muted">—</span>
                         )}
                       </TableCell>
                     </TableRow>

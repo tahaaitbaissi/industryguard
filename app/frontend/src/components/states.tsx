@@ -20,7 +20,7 @@ export function EmptyState({ title, description, query, onReset }: EmptyStatePro
         <p className="text-h3 text-content-primary">{title}</p>
         <p className="mt-1 max-w-[60ch] text-body text-content-secondary">{description}</p>
         {query && (
-          <p className="mt-2 font-mono text-code text-content-muted">
+          <p className="mt-2 text-code text-content-muted">
             Filter: <span className="text-content-secondary">{query}</span>
           </p>
         )}

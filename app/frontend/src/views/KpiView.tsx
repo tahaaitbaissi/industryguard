@@ -116,7 +116,7 @@ export function KpiView() {
                   ].map(([label, value]) => (
                     <div key={String(label)} className="flex items-center justify-between gap-4 py-2.5">
                       <dt className="text-label text-content-muted">{label}</dt>
-                      <dd className="font-mono text-code tabular text-content-primary">{value}</dd>
+                      <dd className="text-code tabular text-content-primary">{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -127,10 +127,10 @@ export function KpiView() {
               <PanelHeader title="Source freshness" description="Last aggregation" />
               <PanelBody className="space-y-4">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+                  <p className="text-[11px] font-medium text-content-muted">
                     Generated at
                   </p>
-                  <p className="mt-1 font-mono text-code tabular text-content-primary">
+                  <p className="mt-1 text-code tabular text-content-primary">
                     {formatUtc(summary.generatedAt)}
                   </p>
                 </div>

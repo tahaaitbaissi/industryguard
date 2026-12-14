@@ -28,7 +28,7 @@ interface AlertSheetProps {
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 border-b border-line-subtle py-2.5 last:border-b-0">
-      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+      <span className="text-[11px] font-medium text-content-muted">
         {label}
       </span>
       <span className="text-body text-content-secondary">{children}</span>
@@ -91,11 +91,11 @@ export function AlertSheet({
           </div>
 
           <div className="mt-4 rounded-md border border-line-subtle bg-surface-elevated p-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+            <p className="text-[11px] font-medium text-content-muted">
               Asset
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-code text-content-primary">
+              <span className="text-code text-content-primary">
                 {asset?.code ?? alert.assetId.slice(0, 8)}
               </span>
               <CopyButton value={asset?.code ?? alert.assetId} label="Copy asset code" />
@@ -107,10 +107,10 @@ export function AlertSheet({
           </div>
 
           <div className="mt-4 flex items-center gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+            <span className="text-[11px] font-medium text-content-muted">
               Prediction
             </span>
-            <code className="font-mono text-code text-content-secondary">
+            <code className="text-code text-content-secondary">
               {alert.lastPredictionId ?? '—'}
             </code>
             {alert.lastPredictionId && (

@@ -30,7 +30,7 @@ export function PanelHeader({ title, description, count, actions }: PanelHeaderP
         <div className="flex items-baseline gap-2">
           <h2 className="text-h3 text-content-primary">{title}</h2>
           {typeof count === 'number' && (
-            <span className="font-mono text-code tabular text-content-muted">{count}</span>
+            <span className="text-code tabular text-content-muted">{count}</span>
           )}
         </div>
         {description && (

@@ -2,21 +2,21 @@
 name: IndustryGuard Control Plane Design System
 platform: Web (React + TypeScript + Tailwind CSS + shadcn/ui)
 colors:
-  bg-canvas: "#0B0E14"
-  bg-surface: "#121721"
-  bg-surface-elevated: "#19202E"
-  border-subtle: "#263042"
-  border-strong: "#384661"
-  text-primary: "#F1F5F9"
-  text-secondary: "#94A3B8"
-  text-muted: "#64748B"
+  bg-canvas: "#F8F9FB"
+  bg-surface: "#FFFFFF"
+  bg-surface-elevated: "#F3F4F6"
+  border-subtle: "#E5E7EB"
+  border-strong: "#D1D5DB"
+  text-primary: "#111827"
+  text-secondary: "#4B5563"
+  text-muted: "#6B7280"
   accent-primary: "#2563EB"
   accent-primary-hover: "#1D4ED8"
-  status-healthy: "#16A34A"
-  status-warning: "#D97706"
-  status-critical: "#DC2626"
-  status-degraded: "#7C3AED"
-  status-neutral: "#475569"
+  status-healthy: "#15803D"
+  status-warning: "#B45309"
+  status-critical: "#B91C1C"
+  status-degraded: "#6D28D9"
+  status-neutral: "#4B5563"
 typography:
   sans:
     fontFamily: "Inter, system-ui, sans-serif"
@@ -26,7 +26,7 @@ typography:
     body: { fontSize: "14px", fontWeight: "400", lineHeight: "20px" }
     label: { fontSize: "12px", fontWeight: "500", lineHeight: "16px", letterSpacing: "0.02em" }
   mono:
-    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontFamily: "ui-monospace, SF Mono, Menlo, monospace"
     metric: { fontSize: "20px", fontWeight: "600", lineHeight: "28px", fontVariantNumeric: "tabular-nums" }
     code: { fontSize: "12px", fontWeight: "400", lineHeight: "18px", fontVariantNumeric: "tabular-nums" }
 spacing:
@@ -42,17 +42,18 @@ rounded:
 elevation:
   flat: "none"
   borderOnly: "1px solid {colors.border-subtle}"
-  popover: "0 4px 12px rgba(0, 0, 0, 0.45)"
+  popover: "0 8px 24px rgba(17, 24, 39, 0.12)"
 ---
 
 ## 1. Overview & Aesthetic Direction
 
 IndustryGuard is a high-reliability industrial predictive maintenance platform. The
-interface follows an **Industrial Telemetry Precision** aesthetic inspired by Grafana,
-Linear, and Datadog: dense, high-contrast, utilitarian, and calm under alarm conditions.
-Every pixel exists to help operators, reliability engineers, technicians, and data
-scientists diagnose equipment health (`Site > ProductionLine > Asset > Component > Sensor`)
-without visual fatigue.
+interface is a **light, flat, everyday admin UI**: white surfaces on a very light gray
+canvas, 1px borders instead of shadows, sentence-case labels in a plain sans font, and
+status shown as a small colored dot plus a text label. Nothing decorative: no dark
+telemetry chrome, no gradients, no glow, no pill badges. Every element exists to help
+operators, reliability engineers, technicians, and data scientists diagnose equipment
+health (`Site > ProductionLine > Asset > Component > Sensor`) without visual fatigue.
 
 ## 2. Color Roles & Semantic Constraints
 
@@ -62,8 +63,8 @@ without visual fatigue.
 - **Primary Action:** Reserve `{colors.accent-primary}` strictly for primary
   state-mutating CTAs (`Acknowledge Alert`, `Promote to Production`, `Create Work Order`,
   `Activate Asset`). Never use it for decorative banners or chart fills.
-- **Domain State Encoding (Never Color-Only):** Every status badge must pair a semantic
-  color dot/border with an explicit uppercase monospace tag and icon:
+- **Domain State Encoding (Never Color-Only):** Every status pairs a small semantic color
+  dot with an explicit sentence-case text label — no pill, border, background fill or icon:
   - `HEALTHY` / `ACTIVE` / `PRODUCTION`: `{colors.status-healthy}`
   - `WARNING` / `ACKNOWLEDGED` / `STAGING` / `PENDING`: `{colors.status-warning}`
   - `CRITICAL` / `OPEN` / `DRIFT_DETECTED` / `FAILED`: `{colors.status-critical}`
@@ -73,12 +74,14 @@ without visual fatigue.
 
 ## 3. Typography & Telemetry Formatting
 
-- **Tabular Numerals Everywhere:** All sensor sampling rates (`12,000 Hz`), prediction
-  confidence scores (`0.93`), latencies (`p99 142 ms`), MTBF/MTTR hours, and timestamps
-  (always UTC ISO-8601, e.g., `2026-12-06 10:15:02 UTC`) MUST render in
-  `{typography.mono}` with `tabular-nums`.
-- **Asset & Entity Identifiers:** Display truncated UUIDs (`7f3a...`) and asset codes
-  (`PUMP-L2-04`) in `{typography.mono}` with a one-click copy button.
+- **Tabular Numerals:** Sensor sampling rates (`12,000 Hz`), prediction confidence scores
+  (`0.93`), latencies (`p99 142 ms`), MTBF/MTTR hours, and timestamps (always UTC
+  ISO-8601, e.g., `2026-12-06 10:15:02 UTC`) render in the sans font with `tabular-nums`.
+  Section labels, table headers and eyebrow text are sentence case — never uppercase,
+  never letterspaced, never monospace.
+- **Asset & Entity Identifiers:** Truncated UUIDs (`7f3a...`), asset codes
+  (`PUMP-L2-04`) and checksums are the only text set in `{typography.mono}`, with a
+  one-click copy button where useful.
 
 ## 4. Layout & Navigation Architecture
 

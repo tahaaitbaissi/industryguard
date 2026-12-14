@@ -123,7 +123,7 @@ export function CreateModelSheet({ open, onOpenChange, onCreate }: CreateModelSh
                 value={checksum}
                 maxLength={64}
                 placeholder="64 hex characters"
-                className="font-mono text-code"
+                className="text-code"
                 onChange={(event) => setChecksum(event.target.value)}
                 disabled={submitting}
               />

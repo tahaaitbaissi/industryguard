@@ -19,13 +19,13 @@ Sizes: `default` (36 px), `sm` (32 px), `icon`, `icon-sm`.
 
 ## Inputs
 
-`Input` is 36 px high, surface-elevated background, 1 px strong border, accent focus ring.
+`Input` is 36 px high, white (`surface`) background, 1 px strong border, accent focus ring.
 Always pair with a visible `<label>`; placeholder is not a label.
 
 ## StatusBadge
 
-Every domain state pairs a colored dot/border, a Lucide icon and an uppercase monospace
-label. Never color alone.
+Every domain state pairs a small colored dot with a sentence-case text label in the tone
+color. No pill, border, background fill or icon. Never color alone.
 
 - healthy: `HEALTHY`, `ACTIVE`, `PRODUCTION`, `DONE`
 - warning: `WARNING`, `ACKNOWLEDGED`, `STAGING`, `PENDING`, `IN_PROGRESS`
@@ -36,10 +36,11 @@ label. Never color alone.
 ## Tables
 
 - `Table` primitives from `components/ui/table`; row height is 40 px.
-- Header is 12 px mono uppercase, muted; no zebra striping.
+- Header is 12 px medium sans, sentence case, muted; no zebra striping.
 - Dense four- to seven-column layouts; use truncation, not wrapping, for messages.
 - Row actions stop propagation so opening the detail drawer is separate from acting.
-- Numeric and timestamp cells use mono + `tabular` (`YYYY-MM-DD HH:mm:ss UTC`).
+- Numeric and timestamp cells use tabular numerals in the sans font
+  (`YYYY-MM-DD HH:mm:ss UTC`); monospace is reserved for identifiers and codes.
 
 ## Panel
 

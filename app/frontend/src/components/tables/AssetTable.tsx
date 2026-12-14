@@ -44,7 +44,7 @@ export function AssetTable({ assets, sites, onOpen, compact = false }: AssetTabl
               <div className="min-w-0">
                 <p className="truncate text-body text-content-primary">{asset.name}</p>
                 <p className="mt-0.5 flex items-center gap-1">
-                  <code className="truncate font-mono text-[10px] text-content-muted">
+                  <code className="truncate text-[11px] text-content-muted">
                     {asset.code}
                   </code>
                   <span onClick={(event) => event.stopPropagation()}>
@@ -98,7 +98,7 @@ export function AssetTable({ assets, sites, onOpen, compact = false }: AssetTabl
                   </span>
                   {compact ? (
                     <span className="mt-0.5 flex items-center gap-1">
-                      <code className="truncate font-mono text-[10px] text-content-muted">
+                      <code className="truncate text-[11px] text-content-muted">
                         {asset.code}
                       </code>
                       <span onClick={(event) => event.stopPropagation()}>
@@ -114,7 +114,7 @@ export function AssetTable({ assets, sites, onOpen, compact = false }: AssetTabl
                 {!compact && (
                   <TableCell>
                     <span className="flex items-center gap-1">
-                      <code className="whitespace-nowrap font-mono text-code text-content-secondary">
+                      <code className="whitespace-nowrap text-code text-content-secondary">
                         {asset.code}
                       </code>
                       <span onClick={(event) => event.stopPropagation()}>

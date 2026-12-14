@@ -51,7 +51,7 @@ export function OverviewView({
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">
+          <p className="text-[11px] font-medium text-content-muted">
             Operations / Live fleet
           </p>
           <h1 className="mt-1 text-h1 text-content-primary">Fleet overview</h1>
@@ -82,7 +82,7 @@ export function OverviewView({
         <Panel>
           <PanelHeader
             title="Alert queue"
-            description="OPEN and ACKNOWLEDGED incidents, newest first"
+            description="Open and acknowledged incidents, newest first"
             count={active.length}
             actions={
               <Button type="button" variant="outline" size="sm" onClick={() => onNavigate('alerts')}>
