@@ -2,7 +2,7 @@ package com.industryguard.ingestion;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.industryguard.common.security.JwtService;
+import com.industryguard.common.security.TestTokens;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,11 +33,9 @@ class IngestionIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Autowired
-    private JwtService jwtService;
 
     private String tokenFor(UUID tenantId) {
-        return "Bearer " + jwtService.issue(UUID.randomUUID(), tenantId,
+        return "Bearer " + TestTokens.issue(UUID.randomUUID(), tenantId,
                 "engineer@industryguard.ma", "ENGINEER", "Engineer");
     }
 

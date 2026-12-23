@@ -2,7 +2,7 @@ package com.industryguard.modelregistry;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.industryguard.common.security.JwtService;
+import com.industryguard.common.security.TestTokens;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -26,11 +26,9 @@ class ModelRegistryIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Autowired
-    private JwtService jwtService;
 
     private String tokenFor(UUID tenantId, String role) {
-        return "Bearer " + jwtService.issue(UUID.randomUUID(), tenantId,
+        return "Bearer " + TestTokens.issue(UUID.randomUUID(), tenantId,
                 "models@industryguard.ma", role, "Model Owner");
     }
 

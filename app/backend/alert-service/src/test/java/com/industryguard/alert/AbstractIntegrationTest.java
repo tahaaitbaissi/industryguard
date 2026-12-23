@@ -1,5 +1,7 @@
 package com.industryguard.alert;
 
+import com.industryguard.common.security.TestTokens;
+
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -22,7 +24,6 @@ import org.testcontainers.utility.DockerImageName;
 @Testcontainers
 abstract class AbstractIntegrationTest {
 
-    static final String JWT_SECRET = "0123456789abcdef0123456789abcdef";
 
     @Container
     @ServiceConnection
@@ -38,7 +39,8 @@ abstract class AbstractIntegrationTest {
         if (!KAFKA.isRunning()) {
             KAFKA.start();
         }
-        registry.add("industryguard.security.secret", () -> JWT_SECRET);
+        registry.add("industryguard.security.public-key-location",
+                () -> TestTokens.PUBLIC_KEY_LOCATION);
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
     }
 }

@@ -1,31 +1,35 @@
 package com.industryguard.identity;
 
+import com.github.tomakehurst.wiremock.WireMockServer;
+import com.industryguard.common.security.TestTokens;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
 /**
- * Base for integration tests: a real PostgreSQL 16 container and the shared JWT secret.
+ * Base for identity tests: Keycloak is a WireMock stand-in and tokens are validated with
+ * the test RSA public key (no local self-signed token is accepted by production code).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Testcontainers
 abstract class AbstractIntegrationTest {
 
-    static final String JWT_SECRET = "0123456789abcdef0123456789abcdef";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:16-alpine");
+    static final WireMockServer KEYCLOAK = new WireMockServer(options().dynamicPort());
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        registry.add("industryguard.security.secret", () -> JWT_SECRET);
+        if (!KEYCLOAK.isRunning()) {
+            KEYCLOAK.start();
+        }
+        registry.add("industryguard.security.public-key-location",
+                () -> TestTokens.PUBLIC_KEY_LOCATION);
+        registry.add("industryguard.keycloak.base-url", KEYCLOAK::baseUrl);
+        registry.add("industryguard.keycloak.realm", () -> "industryguard");
+        registry.add("industryguard.keycloak.client-id", () -> "industryguard-api");
+        registry.add("industryguard.keycloak.admin-username", () -> "admin");
+        registry.add("industryguard.keycloak.admin-password", () -> "admin");
     }
 }

@@ -1,7 +1,8 @@
 # IndustryGuard on Docker Desktop Kubernetes
 
-The app runs as one namespace (`industryguard`) with PostgreSQL, Kafka, the real CNN ML
-service, the eleven Spring Boot services, the gateway and the Nginx-served frontend.
+The app runs as one namespace (`industryguard`) with PostgreSQL, Kafka, Keycloak (OIDC
+identity provider with the `industryguard` realm imported from a ConfigMap), the real CNN
+ML service, the eleven Spring Boot services, the gateway and the Nginx-served frontend.
 
 ## Prerequisites
 
@@ -9,6 +10,9 @@ service, the eleven Spring Boot services, the gateway and the Nginx-served front
   `KubernetesEnabled=true`, mode `kind`; `kubectl get nodes` must show
   `desktop-control-plane Ready`.
 - Backend JARs built: `cd app/backend && ./mvnw -DskipTests package`.
+- All services validate Keycloak access tokens against
+  `KEYCLOAK_JWK_SET_URI` (`http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs`)
+  from the ConfigMap; identity-service is a stateless Keycloak bridge (no database).
 - The trained checkpoint at `ml/outputs/service/cnn.pt`. Weights are **not** committed:
   extract `industryguard-ml-artifacts-v1.zip` from the GitHub Release
   `v1.0.0-ml-artifacts` into `ml/` (or copy your local checkpoint). `build-images.ps1`
@@ -41,6 +45,7 @@ Demo login: `admin@industryguard.ma` / `Password123!`.
 |---|---|
 | `postgres` | 16-alpine, 2Gi PVC, init ConfigMap creates one DB per service |
 | `kafka` | KRaft single broker, internal service `kafka:9092` |
+| `keycloak` | Keycloak 26 dev mode, realm `industryguard` imported, port 8090 (`keycloak:8090`); demo users `admin@industryguard.ma` / `engineer@industryguard.ma` (`Password123!`) |
 | `ml` | Real FastAPI + PyTorch CNN (`industryguard/ml:1.0.0`), weights copied into the image at build time; readiness/liveness probe `/health/ready` returns 503 until the checkpoint is loaded |
 | eleven Spring services | readiness/liveness on actuator, 1 replica each (includes `drift`) |
 | `gateway` | NodePort 30080 |

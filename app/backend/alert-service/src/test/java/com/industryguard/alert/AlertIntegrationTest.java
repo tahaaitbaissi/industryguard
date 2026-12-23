@@ -3,7 +3,7 @@ package com.industryguard.alert;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.industryguard.alert.service.PredictionEvent;
-import com.industryguard.common.security.JwtService;
+import com.industryguard.common.security.TestTokens;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -36,14 +36,12 @@ class AlertIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Autowired
-    private JwtService jwtService;
 
     @Autowired
     private KafkaTemplate<Object, Object> kafka;
 
     private String tokenFor(UUID tenantId) {
-        return "Bearer " + jwtService.issue(UUID.randomUUID(), tenantId,
+        return "Bearer " + TestTokens.issue(UUID.randomUUID(), tenantId,
                 "engineer@industryguard.ma", "ENGINEER", "Engineer");
     }
 

@@ -26,7 +26,7 @@ management:
 
 industryguard:
   security:
-    secret: ${INDUSTRYGUARD_JWT_SECRET:dev-only-secret-0123456789abcdef0123456789abcdef}
-    access-ttl: 15m
+    jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8090/realms/industryguard/protocol/openid-connect/certs}
+    issuer: ${KEYCLOAK_ISSUER:}
   notifications:
     webhook-urls: []

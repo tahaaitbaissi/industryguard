@@ -12,6 +12,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import com.industryguard.common.security.TestTokens;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
 /**
@@ -23,7 +24,6 @@ import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 @Testcontainers
 abstract class AbstractIntegrationTest {
 
-    static final String JWT_SECRET = "0123456789abcdef0123456789abcdef";
 
     static final WireMockServer ML = new WireMockServer(options().dynamicPort());
 
@@ -45,7 +45,8 @@ abstract class AbstractIntegrationTest {
         if (!REGISTRY.isRunning()) {
             REGISTRY.start();
         }
-        registry.add("industryguard.security.secret", () -> JWT_SECRET);
+        registry.add("industryguard.security.public-key-location",
+                () -> TestTokens.PUBLIC_KEY_LOCATION);
         registry.add("industryguard.ml.base-url", ML::baseUrl);
         registry.add("industryguard.registry.base-url", REGISTRY::baseUrl);
         registry.add("industryguard.registry.model-name", () -> "industryguard-cnn");

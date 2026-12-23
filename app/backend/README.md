@@ -80,7 +80,9 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 
 | Variable | Default | Used by |
 |---|---|---|
-| `INDUSTRYGUARD_JWT_SECRET` | dev secret in `application.yml` | all services |
+| `KEYCLOAK_JWK_SET_URI` | `http://localhost:8090/realms/industryguard/protocol/openid-connect/certs` | all services (token validation) |
+| `KEYCLOAK_URL` / `KEYCLOAK_REALM` / `KEYCLOAK_CLIENT_ID` | `http://localhost:8090` / `industryguard` / `industryguard-api` | identity |
+| `KEYCLOAK_ADMIN_USERNAME` / `KEYCLOAK_ADMIN_PASSWORD` | `admin` / `admin` (local demo only) | identity (Admin REST proxy) |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` | `industryguard` | all services |
 | `IDENTITY_DB_URL` | `jdbc:postgresql://localhost:5433/identitydb` | identity |
 | `ASSET_DB_URL` | `jdbc:postgresql://localhost:5433/assetdb` | asset |
@@ -111,12 +113,20 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 
 ## Demo accounts
 
-Seeded on an empty identity database (tenant `demo`):
+Defined in the Keycloak realm `industryguard` (`app/docker/keycloak/realm-industryguard.json`,
+tenant `11111111-1111-1111-1111-111111111111`):
 
 | Email | Role |
 |---|---|
 | `admin@industryguard.ma` | `ADMIN` |
 | `engineer@industryguard.ma` | `ENGINEER` |
+
+Both use `Password123!`. Keycloak is the only token issuer; every service validates the
+RS256 access token against the realm JWK set (`KEYCLOAK_JWK_SET_URI`) and maps Keycloak
+realm roles to Spring `ROLE_*` authorities. Identity-service no longer stores users or
+passwords: `/api/v1/auth/login` proxies the Keycloak direct-access grant, `/auth/me` reads
+the token claims and `/api/v1/users` (ADMIN only) calls the Keycloak Admin REST API. The
+Keycloak bootstrap admin (`admin` / `admin`, local demo only) is used by that admin proxy.
 
 ## API examples
 
