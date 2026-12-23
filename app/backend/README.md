@@ -90,6 +90,8 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `NOTIFICATION_DB_URL` | `jdbc:postgresql://localhost:5433/notificationdb` | notification |
 | `MODEL_REGISTRY_DB_URL` | `jdbc:postgresql://localhost:5433/modelregistrydb` | model registry |
 | `INDUSTRYGUARD_ML_URL` | `http://localhost:8123` | inference |
+| `MODEL_REGISTRY_URL` | `http://localhost:9089` | inference (production model lookup) |
+| `INDUSTRYGUARD_MODEL_NAME` | `industryguard-cnn` | inference (logical model name) |
 | `INDUSTRYGUARD_SEED_PASSWORD` | `Password123!` | identity seeder |
 | `ASSET_URL` | `http://localhost:9082` | ingestion, reporting, gateway |
 | `INFERENCE_URL` | `http://localhost:9084` | ingestion, gateway |
@@ -130,11 +132,22 @@ curl -s -X POST http://localhost:9080/api/v1/measurements \
   -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
   -d '{"sensorId":"SENSOR_ID","capturedAt":"2026-12-07T10:00:00Z","window":[0.1,0.2,0.3],"samplingRateHz":12000}'
 
-# predict from a window (replace ASSET_ID and TOKEN)
+# resolve the active production model (tenant-scoped)
+curl -s "http://localhost:9080/api/v1/models/production?name=industryguard-cnn" \
+  -H "Authorization: Bearer TOKEN"
+
+# predict from a window (replace ASSET_ID and TOKEN); requires a PRODUCTION model
+# named industryguard-cnn in the caller's tenant
 curl -s -X POST http://localhost:9080/api/v1/predictions \
   -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
   -d '{"assetId":"ASSET_ID","window":[0.1,0.2,0.3,0.4]}'
 ```
+
+Inference resolves the active `PRODUCTION` version from `model-registry-service` on every
+prediction and answers 503 when none is registered or the registry is unreachable. The
+prediction stores `modelVersion` alongside `modelName`, and the ML service receives the
+model identity as metadata. Register and promote a version of `industryguard-cnn` in the
+Model registry screen (or let the smoke script bootstrap it) before sending measurements.
 
 ## End-to-end demo
 

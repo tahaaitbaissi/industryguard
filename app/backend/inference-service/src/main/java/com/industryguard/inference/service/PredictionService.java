@@ -15,27 +15,34 @@ import java.util.UUID;
 
 /**
  * Runs a prediction through the Python model and stores the result for the tenant.
+ *
+ * <p>The model identity (name and version) comes from the model registry's current
+ * PRODUCTION version; it is sent to the ML service and stored with the prediction.</p>
  */
 @Service
 public class PredictionService {
 
     private final PredictionRepository predictions;
+    private final RegistryClient registryClient;
     private final MlClient mlClient;
     private final PredictionPublisher predictionPublisher;
     private final ObjectMapper objectMapper;
 
-    public PredictionService(PredictionRepository predictions, MlClient mlClient,
-                             PredictionPublisher predictionPublisher, ObjectMapper objectMapper) {
+    public PredictionService(PredictionRepository predictions, RegistryClient registryClient,
+                             MlClient mlClient, PredictionPublisher predictionPublisher,
+                             ObjectMapper objectMapper) {
         this.predictions = predictions;
+        this.registryClient = registryClient;
         this.mlClient = mlClient;
         this.predictionPublisher = predictionPublisher;
         this.objectMapper = objectMapper;
     }
 
     @Transactional
-    public PredictionResponse predict(UUID assetId, List<Double> window) {
+    public PredictionResponse predict(UUID assetId, List<Double> window, String authorization) {
         UUID tenantId = TenantContext.require();
-        MlClient.MlResult result = mlClient.predict(window);
+        RegistryClient.ProductionModel model = registryClient.production(authorization);
+        MlClient.MlResult result = mlClient.predict(window, model);
         double confidence = result.scores().stream().mapToDouble(Double::doubleValue).max().orElse(0);
         String scoresJson;
         try {
@@ -44,7 +51,8 @@ public class PredictionService {
             scoresJson = "[]";
         }
         Prediction prediction = predictions.save(new Prediction(UUID.randomUUID(), tenantId,
-                assetId, "CLASS_" + result.cls(), confidence, scoresJson, "industryguard-cnn"));
+                assetId, "CLASS_" + result.cls(), confidence, scoresJson, model.name(),
+                model.version()));
         predictionPublisher.publish(new PredictionEvent(tenantId, assetId, prediction.getId(),
                 prediction.getLabel(), prediction.getConfidence(), Instant.now()));
         return PredictionResponse.from(prediction, result.scores());

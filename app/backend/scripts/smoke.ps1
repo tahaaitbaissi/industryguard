@@ -170,6 +170,22 @@ try {
     $headers = @{ Authorization = "Bearer $($login.accessToken)" }
     Write-Host "Logged in as $($login.fullName) ($($login.role))"
 
+    Write-Host "== Production model bootstrap =="
+    $modelStamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddHHmmss")
+    $bootstrapModel = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/models" -Headers $headers `
+        -ContentType "application/json" `
+        -Body (@{
+            name = "industryguard-cnn"
+            version = "1.0.$modelStamp"
+            artifactChecksum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            metrics = @{ macroF1 = 0.94; latencyP99Ms = 40.0 }
+        } | ConvertTo-Json)
+    $bootstrapPromoted = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/models/$($bootstrapModel.id)/promote" -Headers $headers
+    if ($bootstrapPromoted.stage -ne "PRODUCTION") {
+        throw "Production model bootstrap failed: $($bootstrapPromoted.stage)"
+    }
+    Write-Host "production model: $($bootstrapPromoted.name) $($bootstrapPromoted.version)"
+
     Write-Host "== Site, asset, sensor =="
     $suffix = Get-Date -Format "yyyyMMddHHmmss"
     $site = Invoke-RestMethod -Method Post -Uri "$gateway/api/v1/sites" -Headers $headers `

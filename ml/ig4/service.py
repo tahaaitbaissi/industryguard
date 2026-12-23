@@ -23,8 +23,15 @@ app = FastAPI(title="IndustryGuard inference", version="1.0")
 STATE = {"model": None, "name": None, "n_classes": 2, "params": None}
 
 
+class ModelRef(BaseModel):
+    name: str | None = None
+    version: str | None = None
+    checksum: str | None = None
+
+
 class Window(BaseModel):
     window: list[float]
+    model: ModelRef | None = None
 
 
 def load(path: str | None = None):
@@ -72,4 +79,9 @@ def predict(req: Window):
             scores = [1 - p1, p1]
         else:
             scores = torch.softmax(logits, dim=1)[0].tolist()
-    return {"class": int(np.argmax(scores)), "scores": scores}
+    result = {"class": int(np.argmax(scores)), "scores": scores}
+    if req.model is not None:
+        # Model identity resolved by the Java registry is echoed for traceability;
+        # the loaded artifact stays the single checkpoint mounted at IG_MODEL.
+        result["model"] = req.model.model_dump()
+    return result

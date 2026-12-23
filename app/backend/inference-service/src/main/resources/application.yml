@@ -34,3 +34,6 @@ industryguard:
     access-ttl: 15m
   ml:
     base-url: ${INDUSTRYGUARD_ML_URL:http://localhost:8123}
+  registry:
+    base-url: ${MODEL_REGISTRY_URL:http://localhost:9089}
+    model-name: ${INDUSTRYGUARD_MODEL_NAME:industryguard-cnn}

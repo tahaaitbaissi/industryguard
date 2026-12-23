@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -36,6 +37,11 @@ public class ModelRegistryController {
     @GetMapping
     public List<ModelVersionResponse> list() {
         return modelRegistryService.list();
+    }
+
+    @GetMapping("/production")
+    public ModelVersionResponse production(@RequestParam String name) {
+        return modelRegistryService.production(name);
     }
 
     @PostMapping("/{id}/promote")

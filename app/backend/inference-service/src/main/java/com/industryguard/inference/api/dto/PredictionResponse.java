@@ -10,11 +10,13 @@ import java.util.UUID;
  * Stored prediction view.
  */
 public record PredictionResponse(UUID id, UUID assetId, String label, double confidence,
-                                 List<Double> scores, String modelName, Instant createdAt) {
+                                 List<Double> scores, String modelName, String modelVersion,
+                                 Instant createdAt) {
 
     public static PredictionResponse from(Prediction prediction, List<Double> scores) {
         return new PredictionResponse(prediction.getId(), prediction.getAssetId(),
                 prediction.getLabel(), prediction.getConfidence(), scores,
-                prediction.getModelName(), prediction.getCreatedAt());
+                prediction.getModelName(), prediction.getModelVersion(),
+                prediction.getCreatedAt());
     }
 }

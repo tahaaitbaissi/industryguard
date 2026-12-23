@@ -37,6 +37,9 @@ public class Prediction {
     @Column(name = "model_name", length = 64)
     private String modelName;
 
+    @Column(name = "model_version", length = 64)
+    private String modelVersion;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -44,7 +47,7 @@ public class Prediction {
     }
 
     public Prediction(UUID id, UUID tenantId, UUID assetId, String label, double confidence,
-                      String scores, String modelName) {
+                      String scores, String modelName, String modelVersion) {
         this.id = id;
         this.tenantId = tenantId;
         this.assetId = assetId;
@@ -52,6 +55,7 @@ public class Prediction {
         this.confidence = confidence;
         this.scores = scores;
         this.modelName = modelName;
+        this.modelVersion = modelVersion;
     }
 
     public UUID getId() {
@@ -80,6 +84,10 @@ public class Prediction {
 
     public String getModelName() {
         return modelName;
+    }
+
+    public String getModelVersion() {
+        return modelVersion;
     }
 
     public Instant getCreatedAt() {

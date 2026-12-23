@@ -51,6 +51,25 @@ public class ModelRegistryService {
                 .toList();
     }
 
+    /**
+     * Resolves the single PRODUCTION version of a model name for the calling tenant.
+     *
+     * @throws IllegalArgumentException when the name is blank
+     * @throws NoSuchElementException   when no production version exists
+     */
+    @Transactional(readOnly = true)
+    public ModelVersionResponse production(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name is required");
+        }
+        UUID tenantId = TenantContext.require();
+        return models.findFirstByTenantIdAndNameIgnoreCaseAndStage(
+                        tenantId, name.trim(), ModelStage.PRODUCTION)
+                .map(this::toResponse)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "No PRODUCTION model registered for name " + name));
+    }
+
     @Transactional
     public ModelVersionResponse promote(UUID id) {
         UUID tenantId = TenantContext.require();
