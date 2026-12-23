@@ -13,31 +13,36 @@ spec:
       labels:
         app: ml
     spec:
+      enableServiceLinks: false
       containers:
         - name: ml
-          image: industryguard/ml-stub:1.0.0
+          # Real FastAPI + PyTorch CNN image built from ml/Dockerfile with the
+          # git-ignored checkpoint copied in at build time (see k8s/README.md).
+          image: industryguard/ml:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8123
           readinessProbe:
             httpGet:
-              path: /health
+              path: /health/ready
               port: 8123
-            initialDelaySeconds: 3
+            initialDelaySeconds: 5
             periodSeconds: 5
+            failureThreshold: 24
           livenessProbe:
             httpGet:
-              path: /health
+              path: /health/ready
               port: 8123
-            initialDelaySeconds: 15
+            initialDelaySeconds: 30
             periodSeconds: 15
+            failureThreshold: 6
           resources:
             requests:
-              cpu: 50m
-              memory: 64Mi
+              cpu: 200m
+              memory: 384Mi
             limits:
-              cpu: 250m
-              memory: 256Mi
+              cpu: "1"
+              memory: 1Gi
 ---
 apiVersion: v1
 kind: Service

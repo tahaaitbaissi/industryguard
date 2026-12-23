@@ -38,8 +38,12 @@ Write-Host "==> frontend"
 docker build -f "$frontend\Dockerfile" -t "industryguard/frontend:1.0.0" $root
 if ($LASTEXITCODE -ne 0) { throw "Docker build failed for frontend" }
 
-Write-Host "==> ml stub"
-docker build -f "$k8s\ml-stub\Dockerfile" -t "industryguard/ml-stub:1.0.0" $root
-if ($LASTEXITCODE -ne 0) { throw "Docker build failed for ml-stub" }
+Write-Host "==> ml (real CNN)"
+$weights = Join-Path $root "ml\outputs\service\cnn.pt"
+if (-not (Test-Path $weights)) {
+    throw "Missing $weights. Extract industryguard-ml-artifacts-v1.zip from GitHub Release v1.0.0-ml-artifacts into ml/ first."
+}
+docker build -f "$root\ml\Dockerfile" -t "industryguard/ml:1.0.0" "$root\ml"
+if ($LASTEXITCODE -ne 0) { throw "Docker build failed for ml" }
 
 Write-Host "Images built. Apply with: powershell -File app/k8s/apply.ps1"

@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 import ig_core as C
@@ -65,6 +66,21 @@ def _prep(w):
 @app.get("/health")
 def health():
     return {"ok": STATE["model"] is not None, "model": STATE["name"]}
+
+
+@app.get("/health/ready")
+def health_ready():
+    """Readiness probe: 503 until the checkpoint is actually loaded."""
+    if STATE["model"] is None:
+        try:
+            load()
+        except FileNotFoundError:
+            pass
+    if STATE["model"] is None:
+        return JSONResponse(status_code=503,
+                            content={"ok": False, "model": None,
+                                     "error": "model checkpoint not loaded"})
+    return {"ok": True, "model": STATE["name"]}
 
 
 @app.post("/predict")
