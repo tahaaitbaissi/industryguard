@@ -1,0 +1,648 @@
+%% IndustryGuard microservices article — SoftwareX template sections.
+%% Compile from rapport-ms/:  pdflatex report.tex  (two passes)
+\documentclass[preprint,12pt,a4paper]{elsarticle}
+
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\graphicspath{{figures/}}
+\journal{SoftwareX}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!50},
+  backgroundcolor=\color{gray!5},
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{red!50!black},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.2em,
+}
+
+\begin{document}
+\renewcommand{\labelenumii}{\arabic{enumi}.\arabic{enumii}}
+
+\begin{frontmatter}
+
+\title{IndustryGuard: an event-driven microservices control plane for
+predictive maintenance with OIDC security and drift monitoring}
+
+\author[a]{Taha Ait Baissi}
+\author[a]{Mohamed Amine El Hezzam}
+\author[a]{Khalil Boucetta}
+\address[a]{École Marocaine des Sciences de l'Ingénieur (EMSI), Marrakech, Morocco}
+
+\begin{abstract}
+IndustryGuard is an open-source microservices platform that turns vibration
+predictions into an operable maintenance loop. Ten Spring Boot services and a
+Python inference service communicate through HTTP contracts and a Kafka
+predictions topic guarded by a transactional outbox, an idempotent consumer
+and a dead-letter topic. Keycloak/OIDC provides tenant-scoped role-based
+access control, each service owns an isolated PostgreSQL database, and a model
+registry binds inference to the active production version. A PSI-based drift
+service monitors stored measurement windows. A single Docker Compose command
+starts the complete stack, Kubernetes manifests are provided, and an automated
+end-to-end script plus 61 tests demonstrate the flow from signal to work-order
+feedback.
+\end{abstract}
+
+\begin{keyword}
+microservices \sep predictive maintenance \sep event-driven architecture \sep
+transactional outbox \sep OpenID Connect \sep model registry \sep drift monitoring
+\end{keyword}
+
+\end{frontmatter}
+
+% =====================================================================
+\section*{Required Metadata}
+
+\section*{Current code version}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{|p{0.6cm}|p{5.0cm}|X|}
+\hline
+\textbf{Nr.} & \textbf{Code metadata description} & \textbf{Value for this code version} \\
+\hline
+C1 & Current code version & 1.0.0 (main branch, December 2026) \\
+\hline
+C2 & Permanent GitHub link to code/repository used for this code version & \url{https://github.com/tahaaitbaissi/industryguard} \\
+\hline
+C3 & Legal Code License & MIT License \\
+\hline
+C4 & Code versioning system used & Git \\
+\hline
+C5 & Software code languages, tools, and services used & Java 21, Spring Boot 3.3.13, Spring Cloud Gateway, Keycloak 26, PostgreSQL 16, Apache Kafka (KRaft), TypeScript, React, Vite, Tailwind CSS, Python 3.12, FastAPI, PyTorch (serving only), Nginx, Docker, Kubernetes, Maven \\
+\hline
+C6 & Compilation requirements, operating environments \& dependencies & JDK 21 + Maven wrapper; Node.js 22; Docker Desktop with Compose v2 or Kubernetes; Python 3.12 for the ML image; 8 GB RAM recommended; commands in the repository README \\
+\hline
+C7 & Link to developer documentation/manual & \url{https://github.com/tahaaitbaissi/industryguard/blob/main/README.md} (service README, ADRs 0001--0005, architecture dossiers under \texttt{app/docs}) \\
+\hline
+C8 & Support email for questions & Via GitHub Issues: \url{https://github.com/tahaaitbaissi/industryguard/issues} \\
+\hline
+\end{tabularx}
+\caption{Code metadata (mandatory)}
+\end{table}
+
+% =====================================================================
+\section{Motivation and significance}
+
+Unplanned failures of rotating machinery generate production losses, safety
+risks and expensive emergency interventions. Predictive maintenance (PdM)
+addresses this problem by exploiting vibration, current or temperature signals
+to anticipate faults before a breakdown occurs. The research literature on
+PdM is rich in feature engineering and deep-learning models, and recent work
+such as Smart Factory~\cite{tabbaa2026} demonstrates that full platforms can
+combine signal processing, anomaly analysis and remaining-useful-life
+prediction behind a microservices architecture. Yet most published models
+remain confined to notebooks or offline scripts: they produce a score on a
+test set, but not an operational decision.
+
+Software is the missing link between a prediction and a maintenance action.
+A plant operator does not consume a probability vector; the operator needs an
+authenticated workspace, an alert with a severity and a deadline, a work order
+assignable to a technician, a record of the technician feedback, and key
+performance indicators that summarise the maintenance process. Reliability
+engineers need to know which model version produced a prediction and whether
+the signal distribution has drifted since the model was trained. Platform
+administrators need tenant isolation, role-based access control and auditable
+model promotions. Building this environment on top of an existing inference
+endpoint requires solving concrete software engineering problems: bounded
+contexts with independent databases, reliable event delivery between
+inference and alerting, standards-based identity, model governance, drift
+monitoring and reproducible local deployment.
+
+IndustryGuard is the research software that implements this control plane as
+a set of cooperating microservices. Its scientific and practical significance
+is fourfold. First, it provides a reproducible software artifact that turns
+any vibration classifier exposed over HTTP into an operable predictive
+maintenance service. It is designed as the deployment counterpart of a
+companion model benchmark~\cite{companion2026}, so that the choice of model
+class (classical features or deep networks) can be evaluated together with its
+operational cost. Second, it isolates advanced platform concerns --- outbox,
+idempotency, dead-letter routing, OIDC, tenant scoping --- in small, testable
+components. Third, it offers a concrete artefact for studying research
+questions that sit between machine learning and software engineering: how
+model versioning affects auditability, how drift monitoring interacts with
+alert policies, and how event reliability influences maintenance metrics.
+Fourth, the software is deployable by a single Docker Compose command, which
+makes experiments reproducible across machines and lowers the barrier for
+other researchers to reuse the platform with their own models and datasets.
+
+In the experimental setting, the user starts the platform locally, signs in
+through the web console or calls the REST API through the gateway, registers
+sites, assets and sensors, submits vibration windows, configures alert rules
+and triages the resulting alerts and work orders. The repository includes
+Compose and Kubernetes deployment files, a Keycloak realm import with two
+demo accounts, an automated smoke script and 61 integration tests based on
+Testcontainers and WireMock. The platform engineering work reported here does
+not modify the companion benchmark; it consumes its trained CNN checkpoint
+and exposes it as a service. Related work on microservices design and
+patterns~\cite{lewis2014,fowler2014,richardson2018} provides the architectural
+basis; the Smart Factory platform~\cite{tabbaa2026} is the closest
+predictive-maintenance microservice system and shares the use of Kafka and
+deep models. IndustryGuard differs by focusing on the operational software
+contract: OpenID Connect identity (OAuth 2.0~\cite{rfc6749} and OpenID Connect
+Core~\cite{oidc2014}), model registry binding, transactional event delivery,
+tenant-scoped persistence and drift reporting.
+
+% =====================================================================
+\section{Software description}
+
+\subsection{Software architecture}
+
+IndustryGuard follows a classic edge-and-services topology (Fig.~\ref{fig:arch}).
+A Spring Cloud Gateway on port 9080 is the only public API entry point and
+routes \texttt{/api/v1/**} paths to ten domain services and to an identity
+service. A React/TypeScript single-page console is served by Nginx: in the
+Docker deployment, Nginx proxies \texttt{/api/} to the gateway so the browser
+is same-origin and CORS configuration stays simple. Each Spring service is a
+thin controller--service--repository application with constructor injection,
+validated request records and Flyway-managed schema. The shared module
+\texttt{common} holds error handling, tenant context, security converters and
+the JWT decoder configuration; it contains no domain entities.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig1_architecture.pdf}
+\caption{Microservice architecture of IndustryGuard. Solid arrows are synchronous
+HTTP calls with DTOs and the caller's bearer token; orange arrows are Kafka
+events; dashed arrows are OIDC interactions. Each domain service owns one
+PostgreSQL 16 database; the ML service is the only process that loads model weights.}
+\label{fig:arch}
+\end{figure}
+
+Table~\ref{tab:services} lists the bounded contexts, their ports, their owned
+data and their communication mode. No service reads another service's
+database; there are no cross-service JPA relations. Synchronous invocations
+are restricted to queries that a business rule needs immediately (for example,
+ingestion validates a sensor through the asset service, inference resolves
+the active model through the model registry, recovery/reporting fan out to
+domain services with the caller token). Data changes that do not need an
+immediate reply travel as events.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l p{4.7cm} X@{}}
+\toprule
+\textbf{Service (port)} & \textbf{Responsibility} & \textbf{Data / communication} \\
+\midrule
+Gateway (9080) & Routing, CORS, single edge & Stateless; routes to every service \\
+Identity (9081) & Keycloak OIDC bridge: login, \texttt{/me}, users & Stateless; Keycloak token + Admin API \\
+Asset (9082) & Sites, assets, sensors & \texttt{assetdb}; HTTP to gateway callers \\
+Ingestion (9083) & Measurement intake, idempotency, raw window endpoint & \texttt{ingestiondb}; HTTP to asset and inference \\
+Inference (9084) & Calls ML service, stores predictions, outbox relay & \texttt{inferencedb}; HTTP registry + ML, Kafka producer \\
+Alert (9085) & Alert rules, evaluation, SLA, lifecycle & \texttt{alertdb}; Kafka consumer \\
+Maintenance (9086) & Work orders and technician feedback & \texttt{maintenancedb}; HTTP to alert \\
+Notification (9087) & Webhook fan-out with attempts and retry API & \texttt{notificationdb} \\
+Reporting (9088) & Live KPI summary & Stateless; HTTP fan-out to alert, asset, ingestion, maintenance \\
+Model registry (9089) & Model versions, stages, checksum, promotion & \texttt{modelregistrydb} \\
+Drift (9090) & PSI drift reports over stored windows & \texttt{driftdb}; HTTP to ingestion \\
+ML service (8123) & CNN inference over HTTP & Python/FastAPI + PyTorch, single mounted checkpoint \\
+\bottomrule
+\end{tabularx}
+\caption{Domain services and their responsibilities, ports and owned data.}
+\label{tab:services}
+\end{table}
+
+\subsection{Identity, tenancy and security}
+
+Security is based on OpenID Connect rather than locally issued tokens. A
+Keycloak realm named \texttt{industryguard} defines four realm roles
+(\texttt{ADMIN}, \texttt{ENGINEER}, \texttt{OPERATOR}, \texttt{VIEWER}), a
+public OIDC client with direct access grants enabled, and two demo users.
+A protocol mapper copies each user's \texttt{tenantId} attribute into the
+\texttt{tenant} claim; Keycloak then adds its standard \texttt{email},
+\texttt{name} and \texttt{realm\_access.roles} claims. Every Spring service is
+configured as an OAuth2 resource server: the bearer token is validated against
+the realm JWK set, optional issuer validation is enabled through
+\texttt{KEYCLOAK\_ISSUER}, and a converter maps realm roles to
+\texttt{ROLE\_*} authorities so method security expressions such as
+\texttt{hasRole('ADMIN')} remain readable. A dedicated filter copies the
+\texttt{tenant} claim into a thread-local tenant context after authentication
+and clears it at the end of the request. Services never accept self-signed
+HS256 tokens anymore.
+
+The identity service became a stateless Keycloak bridge without its own user
+table or password hashes. Its \texttt{/api/v1/auth/login} endpoint performs
+the direct-access grant and returns the same token response shape as before,
+so the console did not need changes. \texttt{/api/v1/auth/me} builds the
+profile from validated claims, and the ADMIN-only user endpoints call the
+Keycloak Admin REST API while filtering users by the caller's tenant attribute.
+Because Keycloak 24+ strips unmanaged custom attributes written through the
+Admin API, the bridge enables the user-profile policy idempotently before
+creating a user. All authorisation decisions remain at the gateway routes,
+method security and tenant-scoped repository queries.
+
+\subsection{Reliable event flow and data ownership}
+
+The inference-to-alert path is the critical data flow of the platform: a
+prediction that is stored but never evaluated by the rule engine is invisible
+to operators. IndustryGuard therefore treats event delivery as a first-class
+software component (Fig.~\ref{fig:events}). Inside \texttt{PredictionService},
+the prediction row and an \texttt{outbox\_events} row are written in a single
+database transaction. A scheduled relay polls pending events, publishes their
+JSON payload with the tenant as Kafka key, and sets \texttt{published\_at}
+only after the broker acknowledges the send; a failed attempt increments an
+\texttt{attempts} counter and leaves the row pending for the next poll. This
+is the transactional outbox pattern~\cite{richardson2018}. It guarantees
+at-least-once delivery: a broker outage delays alert evaluation but never
+loses the event.
+
+On the consumer side, \texttt{alert-service} records every evaluated
+\texttt{predictionId} in a \texttt{processed\_predictions} table in the same
+transaction as the rule counters and alerts. Redelivery of the same event is
+ignored, so an at-least-once transport does not double-count consecutive
+anomalies or trigger duplicate alerts. Deserialization errors are wrapped by
+an \texttt{ErrorHandlingDeserializer}; a \texttt{DefaultErrorHandler} retries
+a failing record twice and then routes it to
+\texttt{industryguard.predictions.DLT} with the standard \texttt{kafka\_dlt-*}
+headers for inspection and replay. The same conventions (outbox for producers,
+idempotency key plus dead-letter topic for consumers) are documented in the
+architecture decision records so that future alert or notification events can
+reuse them. The platform also retains alert-level deduplication: an OPEN or
+ACKNOWLEDGED alert blocks a second alert for the same rule and asset, and each
+alert stores its severity, fault class, confidence, confirmation count and an
+SLA due time derived from severity (15 min for CRITICAL up to 8 h for LOW).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig2_event_pipeline.pdf}
+\caption{Event reliability path. Prediction and outbox rows commit together;
+the relay retries until Kafka accepts the event. The alert consumer ignores
+duplicate prediction identifiers and dead-letters poison records after retries.}
+\label{fig:events}
+\end{figure}
+
+\subsection{Model governance and drift monitoring}
+
+A prediction is only auditable if the serving model is identifiable. The
+model registry service stores versions with a SHA-256 checksum, a metrics map
+and a stage (\texttt{STAGING}, \texttt{PRODUCTION}, \texttt{ARCHIVED}); an
+ADMIN-only promotion archives the previous production version so that a model
+name has a single active version. \texttt{inference-service} resolves the
+active version on each prediction through a tenant-scoped registry query,
+forwards the model identity to the ML service as metadata, and stores
+\texttt{modelName} and \texttt{modelVersion} on the prediction. If no
+production version exists or the registry is unreachable, the API answers
+503 with an explicit error instead of silently using a hard-coded version.
+The ML service still loads one checkpoint at deployment time; per-version
+artefact storage and checksum enforcement at load time are documented
+limitations rather than hidden behaviour.
+
+Drift monitoring completes the MLOps loop (Fig.~\ref{fig:gov}). Ingestion
+exposes a tenant-scoped raw-window endpoint; the drift service reads the
+tenant's measurements for an asset, takes the oldest windows of the retained
+history as a reference and the newest as current, and computes a Population
+Stability Index (PSI)~\cite{siddiqi2006}. Each window is z-scored before its
+samples are pooled and binned into ten equal-width bins for the amplitude
+distribution; a simple DFT splits positive-frequency energy into eight bands
+whose mean shares are compared as a categorical distribution. The mean of the
+two PSI values is compared with a configurable threshold (default 0.2).
+Reports are persisted with status \texttt{HEALTHY} or \texttt{DRIFT\_DETECTED};
+when fewer than the minimum number of windows exist, the status is
+\texttt{INSUFFICIENT\_DATA} with a null score. The service never synthesises a
+missing score.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig4_governance_drift.pdf}
+\caption{Model governance (a): promotion is ADMIN-only, inference resolves the
+production version per prediction and stores its identity. Drift monitoring
+(b): PSI over reference vs current windows, with an explicit insufficient-data state.}
+\label{fig:gov}
+\end{figure}
+
+\subsection{Deployment architecture}
+
+The repository provides two deployment targets for the same code base
+(Fig.~\ref{fig:deploy}). The local Docker Compose stack builds sixteen
+containers from one repository-root command: PostgreSQL 16, Kafka in KRaft
+mode, Keycloak, ten Spring Boot services, the gateway, the React frontend and
+the real ML service. The ML image is built from \texttt{ml/Dockerfile} which
+copies the trained checkpoint at build time; because the weights are large
+binary artifacts they are excluded from Git and distributed through a GitHub
+Release asset. Compose may bind-mount the same \texttt{cnn.pt} file read-only.
+Health checks use Spring Boot Actuator for Java services and a dedicated
+\texttt{/health/ready} endpoint for the ML pod that returns 503 until the
+checkpoint has actually been loaded.
+
+The Kubernetes manifests under \texttt{app/k8s} are applied with Kustomize to
+the \texttt{industryguard} namespace. They define one Deployment and Service
+per workload, a PostgreSQL PVC, a ConfigMap for shared environment variables,
+a Secret holding development-only passwords and a generated ConfigMap for the
+Keycloak realm import. Probes, resource requests/limits, immutable image tags
+and \texttt{enableServiceLinks: false} are set for every pod. Docker Desktop's
+kind provisioner does not publish NodePorts on the host, so a helper script
+forwards the frontend service to local port 30081. The Kustomize output is
+validated in continuous integration style against the manifests; the Compose
+stack is the reference environment used for the verification reported below.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig3_deployment.pdf}
+\caption{Deployment view: (a) one-command local Docker Compose stack and
+(b) Docker Desktop Kubernetes manifests in namespace \texttt{industryguard}.}
+\label{fig:deploy}
+\end{figure}
+
+\subsection{Software functionalities}
+
+The main functionalities exposed by the platform are:
+\begin{itemize}
+\item \textbf{Identity and access:} login through Keycloak, caller profile
+from token claims, tenant-scoped user administration for administrators, and
+role-based authorisation enforced by each service.
+\item \textbf{Asset registry and ingestion:} creation of sites, assets and
+sensors; idempotent measurement intake keyed by sensor, timestamp and window
+checksum; raw-window retrieval for analytics services.
+\item \textbf{Prediction and model governance:} model registration with
+checksum and metrics, ADMIN promotion with archival of the previous
+production version, production version resolution at prediction time, stored
+model identity and a 503 degradation path.
+\item \textbf{Alerting:} configurable rules (asset, anomaly label,
+consecutive threshold, severity), idempotent rule evaluation, deduplication of
+open alerts, SLA due time, and an OPEN $\rightarrow$ ACKNOWLEDGED
+$\rightarrow$ CLOSED lifecycle enforced by the service.
+\item \textbf{Maintenance feedback:} work orders created from alerts, started
+and completed with verdict (CONFIRMED / FALSE\_POSITIVE), root cause,
+confirmed label, notes and spare parts.
+\item \textbf{Reporting and drift:} live KPI summary (open/acknowledged/closed
+alerts, SLA breaches, measurements, assets, work orders, MTTR and
+acknowledgement rate) and persisted PSI drift reports.
+\item \textbf{Notification delivery:} webhook fan-out endpoint with attempts,
+FAILED/SENT status and retry API.
+\item \textbf{Operator console:} a light, flat control-plane interface with
+overview, alert queue, work orders, sites, assets, model registry and KPI
+views, including a site scope selector and UTC timestamps.
+\item \textbf{Observability and tests:} Actuator health and Prometheus metrics
+on every service; 61 automated integration tests using PostgreSQL and Kafka
+Testcontainers and WireMock; a PowerShell smoke script covering the end-to-end
+loop through the gateway.
+\end{itemize}
+
+\subsection{Sample code snippet analysis}
+
+Listing~\ref{lst:outbox} shows the core of the transactional outbox in
+\texttt{PredictionService}. The prediction and its event are written inside
+one \texttt{@Transactional} method, so a failure while writing the outbox
+rolls back both rows and the caller receives an error; a broker failure later
+cannot lose the event because the row is already durable. The relay is the
+only component that talks to Kafka for prediction events, which keeps the
+HTTP latency of a prediction independent of broker availability.
+
+\begin{lstlisting}[language=Java,caption={Atomic write of the prediction and its outbox event in \texttt{PredictionService} (extract).},label={lst:outbox}]
+@Transactional
+public PredictionResponse predict(UUID assetId, List<Double> window,
+                                  String authorization) {
+    UUID tenantId = TenantContext.require();
+    ProductionModel model = registryClient.production(authorization);
+    MlResult result = mlClient.predict(window, model);
+    Prediction prediction = predictions.save(new Prediction(
+            UUID.randomUUID(), tenantId, assetId, "CLASS_" + result.cls(),
+            confidence, scoresJson, model.name(), model.version()));
+    PredictionEvent event = new PredictionEvent(tenantId, assetId,
+            prediction.getId(), prediction.getLabel(),
+            prediction.getConfidence(), Instant.now());
+    outbox.save(new OutboxEvent(UUID.randomUUID(), tenantId,
+            prediction.getId(), predictionsTopic, tenantId.toString(),
+            objectMapper.writeValueAsString(event)));
+    return PredictionResponse.from(prediction, result.scores());
+}
+\end{lstlisting}
+
+% =====================================================================
+\section{Illustrative examples}
+
+\noindent\textbf{End-to-end maintenance loop.}
+The repository smoke script exercises the complete path through the gateway
+on the Compose stack. It signs in as \texttt{admin@industryguard.ma} through
+Keycloak and receives an RS256 token carrying tenant
+\texttt{387d3bf0-...} and role \texttt{ADMIN}; it registers version
+\texttt{1.0.<timestamp>} of \texttt{industryguard-cnn} and promotes it to
+\texttt{PRODUCTION}; it creates a site, a feed-pump asset and a vibration
+sensor; it posts two measurement windows \texttt{[0.1,0.2,0.3,0.4,0.5]} and
+\texttt{[0.2,0.3,0.4,0.5,0.6]}. The real PyTorch CNN behind the ML service
+answered \texttt{CLASS\_0}; the inference service stored the prediction with
+the production model version and committed an outbox event. Within the next
+relay poll, Kafka delivered the event to the alert service, where a rule with
+threshold 1 on \texttt{CLASS\_0} created an OPEN alert with severity HIGH,
+fault class \texttt{CLASS\_0}, confidence $\approx 0.755$, one confirmation and
+an SLA due time 30 minutes later. The script acknowledged the alert, opened a
+work order, started it, completed it with verdict \texttt{CONFIRMED}, a root
+cause, a confirmed label and one spare part, and promoted a second model
+version (the previous production version was archived). The KPI summary then
+reported 11 assets, 1 open alert, 4 completed work orders and an MTTR of 0.0 h
+for the demo data; the run printed \texttt{SMOKE PASSED}. This scenario
+illustrates how a model output becomes a traceable maintenance action with
+operator, technician and administrator roles.
+
+\noindent\textbf{Console view and user administration.}
+Fig.~\ref{fig:console} shows the operator console connected through the
+gateway after login. The fleet overview summarises open alerts, acknowledged
+alerts, assets and work orders; the alert queue exposes severity, asset,
+fault class, confidence, SLA state and status, and the scope selector filters
+all views by site. In a separate verification, an administrator created a new
+\texttt{ENGINEER} user through \texttt{POST /api/v1/users}; the identity
+bridge enabled the Keycloak user-profile policy, created the user in the realm
+with the tenant attribute and realm role, and the new account immediately
+logged in through the same console endpoint. Anonymous requests to protected
+routes returned 401 and an ENGINEER token was rejected with 403 on the
+ADMIN-only user endpoints.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{console_overview.jpg}
+\caption{Operator console (fleet overview) served by the Compose stack and
+authenticated through Keycloak; alerts expose confidence and SLA, and the
+scope filter drives every view.}
+\label{fig:console}
+\end{figure}
+
+\noindent\textbf{Reliability and drift checks.}
+The automated tests simulate the failure modes that motivate the software
+architecture: a failing Kafka send leaves the outbox row pending with one
+attempt and the next relay publishes it exactly once; re-sending the same
+prediction event through REST or Kafka leaves the consecutive-anomaly counter
+unchanged; a poison message is routed to the DLT after retries. A drift query
+on an asset with only two stored windows returned \texttt{INSUFFICIENT\_DATA}
+with a null score and persisted the report; in the test suite, synthetic
+stationary windows yield \texttt{HEALTHY} while a changed signal yields
+\texttt{DRIFT\_DETECTED}. The Kubernetes manifests render with
+\texttt{kubectl kustomize} and define the same workloads, health probes and
+configuration; the Compose deployment is the reference environment executed
+for these measurements.
+
+% =====================================================================
+\section{Impact}
+
+\noindent\textbf{New research questions.}
+By making event delivery, identity and model identity explicit, IndustryGuard
+opens questions that are difficult to study on a notebook prototype: the
+effect of at-least-once delivery and deduplication policies on alert counts
+and MTTR; the interaction between drift thresholds and false-positive rates
+in maintenance queues; and the trade-off between centralised and service-owned
+authorisation in multi-tenant predictive maintenance. The model registry and
+prediction records provide a natural substrate for auditing model changes in
+longitudinal studies.
+
+\noindent\textbf{Improving existing research questions.}
+The companion benchmark evaluates classical and deep classifiers on
+FordA, CWRU and Paderborn~\cite{companion2026}. Reproducing such a comparison
+in deployment conditions requires a stable way to swap models, compare latency
+and collect technician feedback on alerts. IndustryGuard offers that harness:
+a model is registered with its checksum and metrics, promoted by an
+administrator, and served through the same API and event pipeline without
+changing the surrounding services. It therefore helps bridge offline
+benchmark scores and operational indicators such as acknowledgement rate,
+SLA breach count and MTTR.
+
+\noindent\textbf{Changes in daily practice.}
+For operators, the console replaces scattered scripts with a scoped alert and
+work-order workflow; for reliability engineers, alerts carry fault class,
+confidence and SLA; for technicians, completion requires a structured verdict
+and root cause; for data scientists, the registry records which model version
+is live and how it was promoted. The project also changes deployment practice:
+a single Compose command builds and starts the whole stack including Keycloak
+and the ML service, and the repository contains architecture decision records
+for the local JWT bootstrap, the registry/ML contract, event reliability, the
+drift service and the OIDC migration. These traces make the platform reusable
+as a teaching and research artifact beyond the original team.
+
+\noindent\textbf{Adoption status.}
+The software is publicly available under the MIT license on GitHub with
+documentation, deployment scripts and CI workflows. At the time of writing it
+is an early-stage research platform: no production deployment, download
+statistics or spin-off company can yet be reported. The companion manuscript
+and the repository issues provide the first documented uses, and the backlog
+of issues (automatic alert notifications, site-scoped reporting, rule
+lifecycle, asset onboarding) is publicly tracked. Wider adoption is expected
+through the reproducible Compose stack and the model-agnostic inference
+contract.
+
+% =====================================================================
+\section{Conclusions}
+
+IndustryGuard is an open-source microservices software platform that
+operationalises predictive maintenance models. Ten Spring Boot domain
+services, a gateway, a Keycloak-based OIDC identity layer, a Python ML service
+and a React console implement the complete loop from a vibration window to a
+work order and KPI reporting. The architecture separates bounded contexts
+with one PostgreSQL database per service, uses synchronous HTTP only where a
+rule needs an immediate answer, and protects the prediction-to-alert flow with
+a transactional outbox, idempotent consumption and a dead-letter topic. Model
+governance binds inference to the registered production version, and a drift
+service computes PSI reports over stored windows without inventing values
+when history is insufficient. A single Docker Compose command starts the full
+stack; Kubernetes manifests, ADRs, integration tests and an end-to-end smoke
+script document and verify the system.
+
+The current limitations are explicit: the ML service loads a single mounted
+checkpoint while the registry stores version metadata; Kafka has a single
+broker in the local stack; development credentials are committed for the
+local demo; and alert notifications and some console screens are still on the
+issue backlog. Future work will add per-version artefact storage with
+checksum enforcement, automatic alert notification events, scheduled drift
+reports and console screens, load and fault-injection benchmarks, and a
+production deployment with external secrets and Keycloak clustering.
+
+% =====================================================================
+\section*{Acknowledgements}
+
+The authors acknowledge EMSI Marrakech for supporting this work. The platform
+reuses open-source software: Spring Boot and Spring Cloud Gateway, Keycloak,
+PostgreSQL, Apache Kafka, React, Vite, Tailwind CSS, FastAPI and PyTorch.
+
+% =====================================================================
+\begin{thebibliography}{00}
+
+\bibitem{tabbaa2026}
+H. Tabbaa, O. Ouedrhiri, M. Kazaz, Y. Zaia, M. Baba, D. Alichane, M. Lachgar,
+Smart Factory: a real-time predictive maintenance platform based on
+microservices architecture and deep learning, SoftwareX 34 (2026) 102730.
+
+\bibitem{companion2026}
+T. Ait Baissi, M. A. El Hezzam, K. Boucetta, Classical or deep? A reproducible
+cost-aware comparison of twelve classifier families on industrial vibration
+datasets, manuscript (companion study of this software), 2026.
+
+\bibitem{lewis2014}
+J. Lewis, M. Fowler, Microservices: a definition of this new architectural
+term, martinfowler.com (2014).
+
+\bibitem{fowler2014}
+M. Fowler, Microservice prerequisites and trade-offs, martinfowler.com (2014).
+
+\bibitem{richardson2018}
+C. Richardson, Microservices Patterns: With Examples in Java, Manning
+Publications, 2018.
+
+\bibitem{rfc6749}
+D. Hardt (Ed.), The OAuth 2.0 Authorization Framework, RFC 6749, IETF, 2012.
+
+\bibitem{oidc2014}
+N. Sakimura, J. Bradley, M. Jones, B. de Medeiros, C. Mortimore, OpenID
+Connect Core 1.0, OpenID Foundation, 2014.
+
+\bibitem{keycloak}
+Keycloak Documentation, Server Developer and Securing Applications guides,
+\url{https://www.keycloak.org/documentation}.
+
+\bibitem{kafka}
+Apache Software Foundation, Apache Kafka Documentation: KRaft, transactions
+and dead-letter handling, \url{https://kafka.apache.org/documentation/}.
+
+\bibitem{siddiqi2006}
+N. Siddiqi, Credit Risk Scorecards: Developing and Implementing Intelligent
+Credit Scoring, Wiley, 2006.
+
+\bibitem{springboot}
+Spring Boot Reference Documentation and Spring Cloud Gateway, VMware/Broadcom,
+\url{https://docs.spring.io/spring-boot/docs/current/reference/html/}.
+
+\bibitem{microservicesio}
+C. Richardson, Pattern: Transactional outbox, Microservices.io,
+\url{https://microservices.io/patterns/data/transactional-outbox.html}.
+
+\end{thebibliography}
+
+% =====================================================================
+\section*{Current executable software version}
+
+\begin{table}[!h]
+\small
+\begin{tabularx}{\textwidth}{|p{3.4cm}|X|}
+\hline
+\textbf{Component} & \textbf{Executable version and entry point} \\
+\hline
+Java services & Spring Boot 3.3.13 on Java 21; fat JARs built with Maven wrapper (\texttt{app/backend/mvnw package}); container image \texttt{industryguard/<service>:1.0.0}; ports 9080--9090 \\
+\hline
+ML service & Python 3.12, FastAPI 0.115, PyTorch CPU; image built from \texttt{ml/Dockerfile}; port 8123; checkpoint \texttt{ml/outputs/service/cnn.pt} \\
+\hline
+Frontend & React 18, Vite 8, Nginx 1.27; image built from \texttt{app/frontend/Dockerfile}; port 5173 (Compose) or 30081 (Kubernetes port-forward) \\
+\hline
+Infrastructure & PostgreSQL 16-alpine, Apache Kafka 7.6.1 KRaft, Keycloak 26.0, Docker Compose v2, Kubernetes 1.30+ manifests \\
+\hline
+Entry point & \texttt{docker compose up -d --build} from the repository root; demo login \texttt{admin@industryguard.ma} / \texttt{Password123!} \\
+\hline
+\end{tabularx}
+\caption{Current executable software version}
+\end{table}
+
+\end{document}
+\endinput
