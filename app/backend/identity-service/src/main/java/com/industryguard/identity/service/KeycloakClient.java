@@ -147,6 +147,7 @@ public class KeycloakClient {
      */
     public UserResponse createUser(CreateUserRequest request, UUID tenantId) {
         String adminToken = adminToken();
+        ensureTenantAttributeWritable(adminToken);
         String[] name = splitName(request.fullName());
         ObjectNode body = objectMapper.createObjectNode();
         body.put("username", request.email());
@@ -205,6 +206,36 @@ public class KeycloakClient {
         }
     }
 
+    /**
+     * Keycloak 24+ strips custom attributes written through the Admin API unless the
+     * realm user profile allows unmanaged attributes. The tenant is carried by the custom
+     * attribute {@code tenantId}, so the proxy enables that policy once before creating a
+     * user (idempotent).
+     */
+    private void ensureTenantAttributeWritable(String adminToken) {
+        try {
+            JsonNode profile = client.get()
+                    .uri(properties.adminRealmUrl() + "/users/profile")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                    .retrieve()
+                    .body(JsonNode.class);
+            if (profile instanceof ObjectNode node
+                    && !"ENABLED".equals(node.path("unmanagedAttributePolicy").asText())) {
+                node.put("unmanagedAttributePolicy", "ENABLED");
+                client.put()
+                        .uri(properties.adminRealmUrl() + "/users/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(node)
+                        .retrieve()
+                        .toBodilessEntity();
+            }
+        } catch (RestClientException failure) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Keycloak unavailable", failure);
+        }
+    }
+
     private String adminToken() {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("grant_type", "password");
@@ -213,7 +244,7 @@ public class KeycloakClient {
         form.add("password", properties.adminPassword());
         try {
             JsonNode response = client.post()
-                    .uri(properties.tokenUri())
+                    .uri(properties.adminTokenUri())
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .body(form)
                     .retrieve()

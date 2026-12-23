@@ -35,7 +35,10 @@ administration.
      mapped to 400; Keycloak being unreachable maps to 503.
    - `GET /api/v1/auth/me` builds the profile from the validated token claims.
    - `GET/POST /api/v1/users` (ADMIN only) proxy the Keycloak Admin REST API, scoping
-     `tenantId` user attributes to the caller's tenant.
+     `tenantId` user attributes to the caller's tenant. Keycloak 24+ strips unmanaged
+     custom attributes through the Admin API, so before creating a user the proxy enables
+     `unmanagedAttributePolicy = ENABLED` on the realm user profile (idempotent PUT); the
+     realm import already carries `tenantId` on the demo users.
 4. **Deployment wiring.** Compose runs `quay.io/keycloak/keycloak:26.0` (`start-dev
    --import-realm`, port 8090, health `/health/ready` on 9000). Kubernetes runs the same
    image with the realm mounted from a generated ConfigMap; `keycloak:8090` serves both the

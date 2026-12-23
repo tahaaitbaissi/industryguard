@@ -28,6 +28,8 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
     private static final UUID TENANT_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
     private static final String TOKEN_PATH =
             "/realms/industryguard/protocol/openid-connect/token";
+    private static final String ADMIN_TOKEN_PATH =
+            "/realms/master/protocol/openid-connect/token";
     private static final String ADMIN_TOKEN = TestTokens.issue(USER_ID, TENANT_ID,
             "admin@industryguard.ma", "ADMIN", "Platform Admin");
 
@@ -55,7 +57,8 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
     }
 
     private void stubAdminToken() {
-        KEYCLOAK.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo(TOKEN_PATH))
+        KEYCLOAK.stubFor(com.github.tomakehurst.wiremock.client.WireMock
+                .post(urlEqualTo(ADMIN_TOKEN_PATH))
                 .withRequestBody(containing("client_id=admin-cli"))
                 .willReturn(aResponse()
                         .withHeader("Content-Type", "application/json")
@@ -157,6 +160,15 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
     void createsAUserThroughKeycloakAdminApi() throws Exception {
         stubAdminToken();
         UUID newUserId = UUID.fromString("66666666-6666-6666-6666-666666666666");
+        KEYCLOAK.stubFor(com.github.tomakehurst.wiremock.client.WireMock
+                .get(urlPathEqualTo("/admin/realms/industryguard/users/profile"))
+                .willReturn(aResponse()
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"attributes\":[{\"name\":\"email\"}]}")));
+        KEYCLOAK.stubFor(com.github.tomakehurst.wiremock.client.WireMock
+                .put(urlPathEqualTo("/admin/realms/industryguard/users/profile"))
+                .withRequestBody(containing("\"unmanagedAttributePolicy\":\"ENABLED\""))
+                .willReturn(aResponse().withStatus(200)));
         KEYCLOAK.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlPathEqualTo("/admin/realms/industryguard/users"))
                 .willReturn(aResponse().withStatus(201)
                         .withHeader("Location",
@@ -184,6 +196,8 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
         KEYCLOAK.verify(postRequestedFor(urlPathEqualTo("/admin/realms/industryguard/users"))
                 .withRequestBody(containing("operator@industryguard.ma")));
+        KEYCLOAK.verify(com.github.tomakehurst.wiremock.client.WireMock
+                .putRequestedFor(urlPathEqualTo("/admin/realms/industryguard/users/profile")));
     }
 
     @Test

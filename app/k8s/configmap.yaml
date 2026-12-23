@@ -21,6 +21,7 @@ data:
   KEYCLOAK_CLIENT_ID: industryguard-api
   KEYCLOAK_ADMIN_USERNAME: admin
   KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+  KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
   INDUSTRYGUARD_ML_URL: http://ml:8123
   INDUSTRYGUARD_MODEL_NAME: industryguard-cnn
   INDUSTRYGUARD_CORS_ORIGINS: http://localhost:30081,http://localhost:5173

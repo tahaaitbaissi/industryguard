@@ -9,10 +9,26 @@
   "sslRequired": "none",
   "roles": {
     "realm": [
-      { "name": "ADMIN", "composite": false, "clientRole": false },
-      { "name": "ENGINEER", "composite": false, "clientRole": false },
-      { "name": "OPERATOR", "composite": false, "clientRole": false },
-      { "name": "VIEWER", "composite": false, "clientRole": false }
+      {
+        "name": "ADMIN",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "ENGINEER",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "OPERATOR",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "VIEWER",
+        "composite": false,
+        "clientRole": false
+      }
     ]
   },
   "clients": [
@@ -81,12 +97,20 @@
       "enabled": true,
       "emailVerified": true,
       "attributes": {
-        "tenantId": ["11111111-1111-1111-1111-111111111111"]
+        "tenantId": [
+          "387d3bf0-0576-4ddd-a587-d7bfac0d4de9"
+        ]
       },
       "credentials": [
-        { "type": "password", "value": "Password123!", "temporary": false }
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["ADMIN"]
+      "realmRoles": [
+        "ADMIN"
+      ]
     },
     {
       "username": "engineer@industryguard.ma",
@@ -96,12 +120,20 @@
       "enabled": true,
       "emailVerified": true,
       "attributes": {
-        "tenantId": ["11111111-1111-1111-1111-111111111111"]
+        "tenantId": [
+          "387d3bf0-0576-4ddd-a587-d7bfac0d4de9"
+        ]
       },
       "credentials": [
-        { "type": "password", "value": "Password123!", "temporary": false }
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["ENGINEER"]
+      "realmRoles": [
+        "ENGINEER"
+      ]
     }
   ]
 }

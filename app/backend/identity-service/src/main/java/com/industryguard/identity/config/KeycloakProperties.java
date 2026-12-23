@@ -37,6 +37,10 @@ public record KeycloakProperties(String baseUrl, String realm, String clientId,
         return baseUrl + "/realms/" + realm + "/protocol/openid-connect/token";
     }
 
+    public String adminTokenUri() {
+        return baseUrl + "/realms/master/protocol/openid-connect/token";
+    }
+
     public String adminRealmUrl() {
         return baseUrl + "/admin/realms/" + realm;
     }

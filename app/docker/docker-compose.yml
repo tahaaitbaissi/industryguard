@@ -80,6 +80,7 @@ services:
       KEYCLOAK_ADMIN_USERNAME: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
     ports:
       - "9081:9081"
     healthcheck:
@@ -104,6 +105,7 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
     ports:
       - "9082:9082"
     healthcheck:
@@ -128,6 +130,7 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
       ASSET_URL: http://asset:9082
       INFERENCE_URL: http://inference:9084
     ports:
@@ -158,6 +161,7 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
       INDUSTRYGUARD_ML_URL: http://ml:8123
       MODEL_REGISTRY_URL: http://model-registry:9089
       INDUSTRYGUARD_MODEL_NAME: industryguard-cnn
@@ -194,6 +198,7 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
       - "9085:9085"
@@ -221,6 +226,7 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
       ALERT_URL: http://alert:9085
     ports:
       - "9086:9086"
@@ -248,6 +254,7 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
     ports:
       - "9087:9087"
     healthcheck:
@@ -269,6 +276,7 @@ services:
     environment:
       REPORTING_PORT: 9088
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
       ALERT_URL: http://alert:9085
       INGESTION_URL: http://ingestion:9083
       ASSET_URL: http://asset:9082
@@ -303,6 +311,7 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
     ports:
       - "9089:9089"
     healthcheck:
@@ -327,9 +336,12 @@ services:
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
       INGESTION_URL: http://ingestion:9083
     ports:
-      - "9090:9090"
+      # 9090 is often taken on developer hosts (Prometheus default); gateway reaches
+      # the service internally at drift:9090, this mapping is only for direct access.
+      - "9190:9090"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:9090/actuator/health"]
       interval: 5s
