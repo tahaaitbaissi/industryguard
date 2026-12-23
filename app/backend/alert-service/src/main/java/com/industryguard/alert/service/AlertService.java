@@ -8,10 +8,12 @@ import com.industryguard.alert.api.dto.RuleResponse;
 import com.industryguard.alert.domain.Alert;
 import com.industryguard.alert.domain.AlertRule;
 import com.industryguard.alert.domain.AlertStatus;
+import com.industryguard.alert.domain.ProcessedPrediction;
 import com.industryguard.alert.domain.RuleState;
 import com.industryguard.alert.domain.Severity;
 import com.industryguard.alert.repository.AlertRepository;
 import com.industryguard.alert.repository.AlertRuleRepository;
+import com.industryguard.alert.repository.ProcessedPredictionRepository;
 import com.industryguard.alert.repository.RuleStateRepository;
 import com.industryguard.common.security.TenantContext;
 import org.springframework.stereotype.Service;
@@ -32,12 +34,15 @@ public class AlertService {
     private final AlertRuleRepository rules;
     private final AlertRepository alerts;
     private final RuleStateRepository states;
+    private final ProcessedPredictionRepository processedPredictions;
 
     public AlertService(AlertRuleRepository rules, AlertRepository alerts,
-                        RuleStateRepository states) {
+                        RuleStateRepository states,
+                        ProcessedPredictionRepository processedPredictions) {
         this.rules = rules;
         this.alerts = alerts;
         this.states = states;
+        this.processedPredictions = processedPredictions;
     }
 
     @Transactional
@@ -63,9 +68,18 @@ public class AlertService {
      * <p>An alert is created when the consecutive-anomaly counter reaches the rule
      * threshold, unless an OPEN or ACKNOWLEDGED alert already exists for the same rule and
      * asset. That is the deduplication rule.</p>
+     *
+     * <p>The evaluation is idempotent per prediction id: a redelivered prediction event
+     * is ignored and neither advances counters nor creates another alert.</p>
      */
     @Transactional
     public EvaluationResponse evaluateForTenant(UUID tenantId, EvaluateRequest request) {
+        if (request.predictionId() == null) {
+            throw new IllegalArgumentException("predictionId is required");
+        }
+        if (processedPredictions.existsById(request.predictionId())) {
+            return new EvaluationResponse(false, null, 0);
+        }
         List<AlertRule> activeRules =
                 rules.findByTenantIdAndAssetIdAndActiveTrue(tenantId, request.assetId());
         UUID createdAlertId = null;
@@ -99,6 +113,8 @@ public class AlertService {
                 }
             }
         }
+        processedPredictions.save(new ProcessedPrediction(request.predictionId(), tenantId,
+                Instant.now()));
         return new EvaluationResponse(createdAlertId != null, createdAlertId, highestCount);
     }
 

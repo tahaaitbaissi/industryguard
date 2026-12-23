@@ -4,8 +4,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.industryguard.common.security.TenantContext;
 import com.industryguard.inference.api.dto.PredictionResponse;
+import com.industryguard.inference.domain.OutboxEvent;
 import com.industryguard.inference.domain.Prediction;
+import com.industryguard.inference.repository.OutboxRepository;
 import com.industryguard.inference.repository.PredictionRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,17 +28,20 @@ public class PredictionService {
     private final PredictionRepository predictions;
     private final RegistryClient registryClient;
     private final MlClient mlClient;
-    private final PredictionPublisher predictionPublisher;
+    private final OutboxRepository outbox;
     private final ObjectMapper objectMapper;
+    private final String predictionsTopic;
 
     public PredictionService(PredictionRepository predictions, RegistryClient registryClient,
-                             MlClient mlClient, PredictionPublisher predictionPublisher,
-                             ObjectMapper objectMapper) {
+                             MlClient mlClient, OutboxRepository outbox, ObjectMapper objectMapper,
+                             @Value("${industryguard.kafka.predictions-topic:industryguard.predictions}")
+                             String predictionsTopic) {
         this.predictions = predictions;
         this.registryClient = registryClient;
         this.mlClient = mlClient;
-        this.predictionPublisher = predictionPublisher;
+        this.outbox = outbox;
         this.objectMapper = objectMapper;
+        this.predictionsTopic = predictionsTopic;
     }
 
     @Transactional
@@ -53,9 +59,19 @@ public class PredictionService {
         Prediction prediction = predictions.save(new Prediction(UUID.randomUUID(), tenantId,
                 assetId, "CLASS_" + result.cls(), confidence, scoresJson, model.name(),
                 model.version()));
-        predictionPublisher.publish(new PredictionEvent(tenantId, assetId, prediction.getId(),
-                prediction.getLabel(), prediction.getConfidence(), Instant.now()));
+        PredictionEvent event = new PredictionEvent(tenantId, assetId, prediction.getId(),
+                prediction.getLabel(), prediction.getConfidence(), Instant.now());
+        outbox.save(new OutboxEvent(UUID.randomUUID(), tenantId, prediction.getId(),
+                predictionsTopic, tenantId.toString(), serializeEvent(event)));
         return PredictionResponse.from(prediction, result.scores());
+    }
+
+    private String serializeEvent(PredictionEvent event) {
+        try {
+            return objectMapper.writeValueAsString(event);
+        } catch (JsonProcessingException impossible) {
+            throw new IllegalStateException("Cannot serialize the prediction event", impossible);
+        }
     }
 
     @Transactional(readOnly = true)
