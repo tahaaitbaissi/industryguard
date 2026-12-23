@@ -26,6 +26,8 @@ abstract class AbstractIntegrationTest {
 
     static final WireMockServer ML = new WireMockServer(options().dynamicPort());
 
+    static final WireMockServer REGISTRY = new WireMockServer(options().dynamicPort());
+
     @MockBean
     protected PredictionPublisher predictionPublisher;
 
@@ -39,7 +41,12 @@ abstract class AbstractIntegrationTest {
         if (!ML.isRunning()) {
             ML.start();
         }
+        if (!REGISTRY.isRunning()) {
+            REGISTRY.start();
+        }
         registry.add("industryguard.security.secret", () -> JWT_SECRET);
         registry.add("industryguard.ml.base-url", ML::baseUrl);
+        registry.add("industryguard.registry.base-url", REGISTRY::baseUrl);
+        registry.add("industryguard.registry.model-name", () -> "industryguard-cnn");
     }
 }

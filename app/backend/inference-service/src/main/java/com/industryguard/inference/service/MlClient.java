@@ -17,9 +17,11 @@ import java.util.List;
 /**
  * Calls the Python model served by {@code ig4/service.py}.
  *
- * <p>Contract: {@code POST /predict {"window":[...]}} returns
- * {@code {"class":<int>,"scores":[...]}}. A missing model or an unreachable service is
- * reported as 503 to the caller.</p>
+ * <p>Contract: {@code POST /predict {"window":[...], "model":{"name","version","checksum"}}}
+ * returns {@code {"class":<int>,"scores":[...]}}. The model identity comes from the
+ * model registry and is forwarded as metadata so the model service knows which version
+ * the platform expects. A missing model or an unreachable service is reported as 503
+ * to the caller.</p>
  */
 @Component
 public class MlClient {
@@ -37,12 +39,13 @@ public class MlClient {
     /**
      * @throws ResponseStatusException 503 when the model service is unavailable
      */
-    public MlResult predict(List<Double> window) {
+    public MlResult predict(List<Double> window, RegistryClient.ProductionModel model) {
         try {
             MlResponse response = client.post()
                     .uri("/predict")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(new MlRequest(window))
+                    .body(new MlRequest(window,
+                            new ModelRef(model.name(), model.version(), model.artifactChecksum())))
                     .retrieve()
                     .body(MlResponse.class);
             if (response == null || response.scores() == null || response.scores().isEmpty()) {
@@ -57,7 +60,10 @@ public class MlClient {
         }
     }
 
-    record MlRequest(List<Double> window) {
+    record MlRequest(List<Double> window, ModelRef model) {
+    }
+
+    record ModelRef(String name, String version, String checksum) {
     }
 
     record MlResponse(@JsonProperty("class") int cls, List<Double> scores) {

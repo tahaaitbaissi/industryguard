@@ -118,8 +118,65 @@ class ModelRegistryIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void resolvesTheProductionVersionOfAModel() throws Exception {
+        UUID tenant = UUID.randomUUID();
+        String admin = tokenFor(tenant, "ADMIN");
+        String first = register(admin, "industryguard-cnn", "1.0.0").get("id").asText();
+        String second = register(admin, "industryguard-cnn", "1.1.0").get("id").asText();
+
+        mockMvc.perform(post("/api/v1/models/" + first + "/promote").header("Authorization", admin))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/models/production")
+                        .param("name", "industryguard-cnn")
+                        .header("Authorization", admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value("1.0.0"))
+                .andExpect(jsonPath("$.stage").value("PRODUCTION"));
+
+        mockMvc.perform(post("/api/v1/models/" + second + "/promote").header("Authorization", admin))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/models/production")
+                        .param("name", "industryguard-cnn")
+                        .header("Authorization", admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value("1.1.0"))
+                .andExpect(jsonPath("$.stage").value("PRODUCTION"));
+    }
+
+    @Test
+    void reports404WhenNoProductionVersionExists() throws Exception {
+        String token = tokenFor(UUID.randomUUID(), "ENGINEER");
+        register(token, "forda-cnn", "1.0.0");
+
+        mockMvc.perform(get("/api/v1/models/production")
+                        .param("name", "forda-cnn")
+                        .header("Authorization", token))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/models/production")
+                        .param("name", "unknown-model")
+                        .header("Authorization", token))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void keepsProductionVersionsTenantScoped() throws Exception {
+        UUID owner = UUID.randomUUID();
+        String admin = tokenFor(owner, "ADMIN");
+        String id = register(admin, "forda-cnn", "1.0.0").get("id").asText();
+        mockMvc.perform(post("/api/v1/models/" + id + "/promote").header("Authorization", admin))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/models/production")
+                        .param("name", "forda-cnn")
+                        .header("Authorization", tokenFor(UUID.randomUUID(), "ENGINEER")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void refusesAnonymousAccess() throws Exception {
         mockMvc.perform(get("/api/v1/models"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/models/production").param("name", "forda-cnn"))
                 .andExpect(status().isUnauthorized());
     }
 }

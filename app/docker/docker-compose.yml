@@ -137,6 +137,8 @@ services:
       POSTGRES_PASSWORD: industryguard
       INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
       INDUSTRYGUARD_ML_URL: http://ml:8123
+      MODEL_REGISTRY_URL: http://model-registry:9089
+      INDUSTRYGUARD_MODEL_NAME: industryguard-cnn
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
       - "9084:9084"
@@ -153,6 +155,8 @@ services:
       kafka:
         condition: service_healthy
       ml:
+        condition: service_healthy
+      model-registry:
         condition: service_healthy
 
   alert:
