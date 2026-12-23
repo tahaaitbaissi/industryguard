@@ -1,7 +1,7 @@
 # IndustryGuard on Docker Desktop Kubernetes
 
-The app runs as one namespace (`industryguard`) with PostgreSQL, Kafka, a deterministic ML
-stub, the ten Spring Boot services, the gateway and the Nginx-served frontend.
+The app runs as one namespace (`industryguard`) with PostgreSQL, Kafka, the real CNN ML
+service, the ten Spring Boot services, the gateway and the Nginx-served frontend.
 
 ## Prerequisites
 
@@ -9,6 +9,11 @@ stub, the ten Spring Boot services, the gateway and the Nginx-served frontend.
   `KubernetesEnabled=true`, mode `kind`; `kubectl get nodes` must show
   `desktop-control-plane Ready`.
 - Backend JARs built: `cd app/backend && ./mvnw -DskipTests package`.
+- The trained checkpoint at `ml/outputs/service/cnn.pt`. Weights are **not** committed:
+  extract `industryguard-ml-artifacts-v1.zip` from the GitHub Release
+  `v1.0.0-ml-artifacts` into `ml/` (or copy your local checkpoint). `build-images.ps1`
+  copies that file into the `industryguard/ml:1.0.0` image at build time — the artifact
+  never enters Git history.
 
 ## Build and deploy
 
@@ -36,7 +41,7 @@ Demo login: `admin@industryguard.ma` / `Password123!`.
 |---|---|
 | `postgres` | 16-alpine, 2Gi PVC, init ConfigMap creates one DB per service |
 | `kafka` | KRaft single broker, internal service `kafka:9092` |
-| `ml` | FastAPI stub, explicit demo only; replace with the trained model image |
+| `ml` | Real FastAPI + PyTorch CNN (`industryguard/ml:1.0.0`), weights copied into the image at build time; readiness/liveness probe `/health/ready` returns 503 until the checkpoint is loaded |
 | ten Spring services | readiness/liveness on actuator, 1 replica each |
 | `gateway` | NodePort 30080 |
 | `frontend` | Nginx, proxies `/api/` to the gateway, NodePort 30081 |
@@ -58,5 +63,7 @@ database is required.
 
 This is a local Kubernetes deployment, not a production platform. Before production:
 replace the Secret with External Secrets/Sealed Secrets, use a managed Postgres/Kafka,
-set resource requests from measurements, add HPA/PDB, NetworkPolicy, TLS ingress, image
-digests, and replace the ML stub with the trained artifact.
+set resource requests from measurements, add HPA/PDB, NetworkPolicy, TLS ingress and
+image digests. The real CNN image is the same artifact used by Compose; promotion of a
+model version in the registry is metadata only until per-version artifacts are stored
+(see ADR-0002).

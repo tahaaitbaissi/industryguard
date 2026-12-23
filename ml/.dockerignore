@@ -1,9 +1,13 @@
-# Build context for ml/Dockerfile: only ig4/ and ig_core.py are copied.
-# The trained weights are bind-mounted by docker-compose, never copied.
+# Build context for ml/Dockerfile: only ig4/, ig_core.py and the single trained
+# checkpoint are sent. Weights stay out of Git; the rest of outputs/ never enters
+# the build context.
 .venv/
 data/
 datasets/
-outputs/
+outputs/*
+!outputs/service
+outputs/service/*
+!outputs/service/cnn.pt
 notebooks/
 paper/
 paper2/

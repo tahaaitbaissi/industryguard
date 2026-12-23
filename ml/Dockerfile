@@ -14,6 +14,10 @@ RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/wh
 
 COPY ig_core.py ./ig_core.py
 COPY ig4 ./ig4
+# Trained weights are a git-ignored artifact (ml/outputs/service/cnn.pt, shared through
+# the GitHub Release zip). They are copied into the image at build time so Kubernetes can
+# run the real model; Compose may still bind-mount the same file over /models/cnn.pt.
+COPY outputs/service/cnn.pt /models/cnn.pt
 
 EXPOSE 8123
 CMD ["python", "-m", "uvicorn", "ig4.service:app", "--host", "0.0.0.0", "--port", "8123"]

@@ -9,7 +9,7 @@ resources:
   - secret.yaml
   - postgres.yaml
   - kafka.yaml
-  - ml-stub.yaml
+  - ml.yaml
   - apps.yaml
   - edge.yaml
 
