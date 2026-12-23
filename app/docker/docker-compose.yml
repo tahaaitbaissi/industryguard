@@ -45,6 +45,26 @@ services:
       timeout: 5s
       retries: 30
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: industryguard-keycloak
+    command: ["start-dev", "--import-realm", "--http-port=8090"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+    volumes:
+      - ./keycloak/realm-industryguard.json:/opt/keycloak/data/import/realm-industryguard.json:ro
+    ports:
+      - "8090:8090"
+    healthcheck:
+      test: ["CMD-SHELL", "{ printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; grep -q '200' <&3; } 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
   identity:
     build:
       context: ../backend
@@ -54,10 +74,12 @@ services:
     container_name: industryguard-identity
     environment:
       IDENTITY_PORT: 9081
-      IDENTITY_DB_URL: jdbc:postgresql://postgres:5432/identitydb
-      POSTGRES_USER: industryguard
-      POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_URL: http://keycloak:8090
+      KEYCLOAK_REALM: industryguard
+      KEYCLOAK_CLIENT_ID: industryguard-api
+      KEYCLOAK_ADMIN_USERNAME: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
     ports:
       - "9081:9081"
     healthcheck:
@@ -66,7 +88,7 @@ services:
       timeout: 3s
       retries: 24
     depends_on:
-      postgres:
+      keycloak:
         condition: service_healthy
 
   asset:
@@ -81,7 +103,7 @@ services:
       ASSET_DB_URL: jdbc:postgresql://postgres:5432/assetdb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
     ports:
       - "9082:9082"
     healthcheck:
@@ -105,7 +127,7 @@ services:
       INGESTION_DB_URL: jdbc:postgresql://postgres:5432/ingestiondb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
       ASSET_URL: http://asset:9082
       INFERENCE_URL: http://inference:9084
     ports:
@@ -135,7 +157,7 @@ services:
       INFERENCE_DB_URL: jdbc:postgresql://postgres:5432/inferencedb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
       INDUSTRYGUARD_ML_URL: http://ml:8123
       MODEL_REGISTRY_URL: http://model-registry:9089
       INDUSTRYGUARD_MODEL_NAME: industryguard-cnn
@@ -171,7 +193,7 @@ services:
       ALERT_DB_URL: jdbc:postgresql://postgres:5432/alertdb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
       - "9085:9085"
@@ -198,7 +220,7 @@ services:
       MAINTENANCE_DB_URL: jdbc:postgresql://postgres:5432/maintenancedb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
       ALERT_URL: http://alert:9085
     ports:
       - "9086:9086"
@@ -225,7 +247,7 @@ services:
       NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/notificationdb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
     ports:
       - "9087:9087"
     healthcheck:
@@ -246,7 +268,7 @@ services:
     container_name: industryguard-reporting
     environment:
       REPORTING_PORT: 9088
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
       ALERT_URL: http://alert:9085
       INGESTION_URL: http://ingestion:9083
       ASSET_URL: http://asset:9082
@@ -280,7 +302,7 @@ services:
       MODEL_REGISTRY_DB_URL: jdbc:postgresql://postgres:5432/modelregistrydb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
     ports:
       - "9089:9089"
     healthcheck:
@@ -304,7 +326,7 @@ services:
       DRIFT_DB_URL: jdbc:postgresql://postgres:5432/driftdb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
-      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
       INGESTION_URL: http://ingestion:9083
     ports:
       - "9090:9090"

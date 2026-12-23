@@ -1,5 +1,7 @@
 package com.industryguard.asset;
 
+import com.industryguard.common.security.TestTokens;
+
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -17,7 +19,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 abstract class AbstractIntegrationTest {
 
-    static final String JWT_SECRET = "0123456789abcdef0123456789abcdef";
 
     @Container
     @ServiceConnection
@@ -26,6 +27,7 @@ abstract class AbstractIntegrationTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        registry.add("industryguard.security.secret", () -> JWT_SECRET);
+        registry.add("industryguard.security.public-key-location",
+                () -> TestTokens.PUBLIC_KEY_LOCATION);
     }
 }

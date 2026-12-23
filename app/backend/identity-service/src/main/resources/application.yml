@@ -4,16 +4,6 @@ server:
 spring:
   application:
     name: identity-service
-  datasource:
-    url: ${IDENTITY_DB_URL:jdbc:postgresql://localhost:5433/identitydb}
-    username: ${POSTGRES_USER:industryguard}
-    password: ${POSTGRES_PASSWORD:industryguard}
-  jpa:
-    hibernate:
-      ddl-auto: validate
-    open-in-view: false
-  flyway:
-    enabled: true
 
 management:
   endpoints:
@@ -26,5 +16,11 @@ management:
 
 industryguard:
   security:
-    secret: ${INDUSTRYGUARD_JWT_SECRET:dev-only-secret-0123456789abcdef0123456789abcdef}
-    access-ttl: 15m
+    jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8090/realms/industryguard/protocol/openid-connect/certs}
+    issuer: ${KEYCLOAK_ISSUER:}
+  keycloak:
+    base-url: ${KEYCLOAK_URL:http://localhost:8090}
+    realm: ${KEYCLOAK_REALM:industryguard}
+    client-id: ${KEYCLOAK_CLIENT_ID:industryguard-api}
+    admin-username: ${KEYCLOAK_ADMIN_USERNAME:admin}
+    admin-password: ${KEYCLOAK_ADMIN_PASSWORD:admin}

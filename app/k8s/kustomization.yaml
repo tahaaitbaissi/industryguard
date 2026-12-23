@@ -9,9 +9,15 @@ resources:
   - secret.yaml
   - postgres.yaml
   - kafka.yaml
+  - keycloak.yaml
   - ml.yaml
   - apps.yaml
   - edge.yaml
+
+configMapGenerator:
+  - name: keycloak-realm
+    files:
+      - keycloak/realm-industryguard.json
 
 commonLabels:
   app.kubernetes.io/part-of: industryguard

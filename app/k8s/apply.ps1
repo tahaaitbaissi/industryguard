@@ -7,7 +7,8 @@ if ($LASTEXITCODE -ne 0) { throw "kubectl apply failed" }
 Write-Host "Waiting for workloads..."
 kubectl -n industryguard rollout status deployment/postgres --timeout=180s
 kubectl -n industryguard rollout status deployment/kafka --timeout=180s
-kubectl -n industryguard rollout status deployment/ml --timeout=120s
+kubectl -n industryguard rollout status deployment/ml --timeout=180s
+kubectl -n industryguard rollout status deployment/keycloak --timeout=240s
 kubectl -n industryguard rollout status deployment/identity --timeout=180s
 kubectl -n industryguard rollout status deployment/asset --timeout=180s
 kubectl -n industryguard rollout status deployment/ingestion --timeout=180s

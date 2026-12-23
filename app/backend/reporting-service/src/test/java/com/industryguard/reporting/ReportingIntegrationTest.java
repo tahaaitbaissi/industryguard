@@ -1,6 +1,6 @@
 package com.industryguard.reporting;
 
-import com.industryguard.common.security.JwtService;
+import com.industryguard.common.security.TestTokens;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,11 +21,9 @@ class ReportingIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private JwtService jwtService;
 
     private String token() {
-        return "Bearer " + jwtService.issue(UUID.randomUUID(), UUID.randomUUID(),
+        return "Bearer " + TestTokens.issue(UUID.randomUUID(), UUID.randomUUID(),
                 "engineer@industryguard.ma", "ENGINEER", "Engineer");
     }
 
