@@ -28,6 +28,7 @@
         <module>notification-service</module>
         <module>reporting-service</module>
         <module>model-registry-service</module>
+        <module>drift-service</module>
         <module>gateway</module>
     </modules>
 

@@ -23,6 +23,7 @@ $services = @(
     @{ name = "notification-service"; dir = "notification-service" },
     @{ name = "reporting-service"; dir = "reporting-service" },
     @{ name = "model-registry-service"; dir = "model-registry-service" },
+    @{ name = "drift-service"; dir = "drift-service" },
     @{ name = "gateway"; dir = "gateway" }
 )
 

@@ -17,6 +17,7 @@ kubectl -n industryguard rollout status deployment/maintenance --timeout=180s
 kubectl -n industryguard rollout status deployment/notification --timeout=180s
 kubectl -n industryguard rollout status deployment/reporting --timeout=180s
 kubectl -n industryguard rollout status deployment/model-registry --timeout=180s
+kubectl -n industryguard rollout status deployment/drift --timeout=180s
 kubectl -n industryguard rollout status deployment/gateway --timeout=180s
 kubectl -n industryguard rollout status deployment/frontend --timeout=120s
 

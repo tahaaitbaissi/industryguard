@@ -1,7 +1,7 @@
 # IndustryGuard on Docker Desktop Kubernetes
 
 The app runs as one namespace (`industryguard`) with PostgreSQL, Kafka, the real CNN ML
-service, the ten Spring Boot services, the gateway and the Nginx-served frontend.
+service, the eleven Spring Boot services, the gateway and the Nginx-served frontend.
 
 ## Prerequisites
 
@@ -42,7 +42,7 @@ Demo login: `admin@industryguard.ma` / `Password123!`.
 | `postgres` | 16-alpine, 2Gi PVC, init ConfigMap creates one DB per service |
 | `kafka` | KRaft single broker, internal service `kafka:9092` |
 | `ml` | Real FastAPI + PyTorch CNN (`industryguard/ml:1.0.0`), weights copied into the image at build time; readiness/liveness probe `/health/ready` returns 503 until the checkpoint is loaded |
-| ten Spring services | readiness/liveness on actuator, 1 replica each |
+| eleven Spring services | readiness/liveness on actuator, 1 replica each (includes `drift`) |
 | `gateway` | NodePort 30080 |
 | `frontend` | Nginx, proxies `/api/` to the gateway, NodePort 30081 |
 
@@ -58,6 +58,15 @@ powershell -File app/k8s/delete.ps1
 
 The PostgreSQL PVC is retained by the namespace delete; remove it explicitly if a clean
 database is required.
+
+If the PostgreSQL PVC predates `driftdb`, the init script does not rerun on the existing
+volume. Create the database once before deploying the drift service:
+
+```powershell
+kubectl -n industryguard exec deployment/postgres -- psql -U industryguard -d postgres -c "CREATE DATABASE driftdb;"
+```
+
+Or delete the PVC/namespace for a fresh database.
 
 ## Production gaps
 

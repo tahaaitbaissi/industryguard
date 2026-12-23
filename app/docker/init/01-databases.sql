@@ -7,6 +7,7 @@ CREATE DATABASE alertdb;
 CREATE DATABASE maintenancedb;
 CREATE DATABASE notificationdb;
 CREATE DATABASE modelregistrydb;
+CREATE DATABASE driftdb;
 
 GRANT ALL PRIVILEGES ON DATABASE identitydb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE assetdb TO industryguard;
@@ -16,3 +17,4 @@ GRANT ALL PRIVILEGES ON DATABASE alertdb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE maintenancedb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE notificationdb TO industryguard;
 GRANT ALL PRIVILEGES ON DATABASE modelregistrydb TO industryguard;
+GRANT ALL PRIVILEGES ON DATABASE driftdb TO industryguard;

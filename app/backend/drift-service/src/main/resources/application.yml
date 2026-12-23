@@ -1,0 +1,35 @@
+server:
+  port: ${DRIFT_PORT:9090}
+
+spring:
+  application:
+    name: drift-service
+  datasource:
+    url: ${DRIFT_DB_URL:jdbc:postgresql://localhost:5433/driftdb}
+    username: ${POSTGRES_USER:industryguard}
+    password: ${POSTGRES_PASSWORD:industryguard}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+industryguard:
+  security:
+    secret: ${INDUSTRYGUARD_JWT_SECRET:dev-only-secret-0123456789abcdef0123456789abcdef}
+    access-ttl: 15m
+  drift:
+    ingestion-url: ${INGESTION_URL:http://localhost:9083}
+    threshold: ${DRIFT_PSI_THRESHOLD:0.2}
+    reference-limit: ${DRIFT_REFERENCE_LIMIT:10}
+    minimum-windows: ${DRIFT_MINIMUM_WINDOWS:4}
