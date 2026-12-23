@@ -1,11 +1,11 @@
 package com.industryguard.inference;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.industryguard.inference.service.PredictionPublisher;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -15,7 +15,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
 /**
- * Base for inference tests: PostgreSQL container and a WireMock stand-in for the Python model.
+ * Base for inference tests: PostgreSQL container, WindMock stand-ins for the Python model
+ * and the model registry, and a mocked Kafka template used by the outbox relay tests.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -29,7 +30,7 @@ abstract class AbstractIntegrationTest {
     static final WireMockServer REGISTRY = new WireMockServer(options().dynamicPort());
 
     @MockBean
-    protected PredictionPublisher predictionPublisher;
+    protected KafkaTemplate<Object, Object> kafka;
 
     @Container
     @ServiceConnection
@@ -48,5 +49,8 @@ abstract class AbstractIntegrationTest {
         registry.add("industryguard.ml.base-url", ML::baseUrl);
         registry.add("industryguard.registry.base-url", REGISTRY::baseUrl);
         registry.add("industryguard.registry.model-name", () -> "industryguard-cnn");
+        // Keep the scheduled relay from firing during tests; tests call relayPending().
+        registry.add("industryguard.outbox.poll-interval", () -> "3600000");
+        registry.add("industryguard.outbox.initial-delay", () -> "3600000");
     }
 }
