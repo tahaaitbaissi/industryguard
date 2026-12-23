@@ -19,6 +19,7 @@ the parts that are needed first, and it bridges to the Python model in
 | `notification-service` | 9087 | Alert fan-out over webhook channels |
 | `reporting-service` | 9088 | Read-only tenant summary |
 | `model-registry-service` | 9089 | Model versions, stages and production promotion |
+| `drift-service` | 9090 | PSI drift reports over stored measurement windows |
 | `common` | — | Shared JWT filter, tenant context, error body |
 
 The remaining services from the architecture dossier (feature store, drift) and Keycloak
@@ -89,6 +90,9 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `MAINTENANCE_DB_URL` | `jdbc:postgresql://localhost:5433/maintenancedb` | maintenance |
 | `NOTIFICATION_DB_URL` | `jdbc:postgresql://localhost:5433/notificationdb` | notification |
 | `MODEL_REGISTRY_DB_URL` | `jdbc:postgresql://localhost:5433/modelregistrydb` | model registry |
+| `DRIFT_DB_URL` | `jdbc:postgresql://localhost:5433/driftdb` | drift |
+| `DRIFT_PORT` | `9090` | drift |
+| `DRIFT_PSI_THRESHOLD` / `DRIFT_REFERENCE_LIMIT` / `DRIFT_MINIMUM_WINDOWS` | `0.2` / `10` / `4` | drift |
 | `INDUSTRYGUARD_ML_URL` | `http://localhost:8123` | inference |
 | `MODEL_REGISTRY_URL` | `http://localhost:9089` | inference (production model lookup) |
 | `INDUSTRYGUARD_MODEL_NAME` | `industryguard-cnn` | inference (logical model name) |
@@ -141,6 +145,14 @@ curl -s "http://localhost:9080/api/v1/models/production?name=industryguard-cnn" 
 curl -s -X POST http://localhost:9080/api/v1/predictions \
   -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
   -d '{"assetId":"ASSET_ID","window":[0.1,0.2,0.3,0.4]}'
+
+# drift report for one asset (computed from the tenant's stored measurement windows)
+curl -s "http://localhost:9080/api/v1/drift?assetId=ASSET_ID" \
+  -H "Authorization: Bearer TOKEN"
+
+# persisted drift report history for that asset
+curl -s "http://localhost:9080/api/v1/drift/reports?assetId=ASSET_ID" \
+  -H "Authorization: Bearer TOKEN"
 ```
 
 Inference resolves the active `PRODUCTION` version from `model-registry-service` on every

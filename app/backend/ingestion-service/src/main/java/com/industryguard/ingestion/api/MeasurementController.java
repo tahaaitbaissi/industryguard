@@ -2,6 +2,7 @@ package com.industryguard.ingestion.api;
 
 import com.industryguard.ingestion.api.dto.CreateMeasurementRequest;
 import com.industryguard.ingestion.api.dto.MeasurementResponse;
+import com.industryguard.ingestion.api.dto.MeasurementWindowResponse;
 import com.industryguard.ingestion.service.MeasurementService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -43,5 +44,10 @@ public class MeasurementController {
     @GetMapping("/{id}")
     public MeasurementResponse get(@PathVariable UUID id) {
         return measurementService.get(id);
+    }
+
+    @GetMapping("/{id}/window")
+    public MeasurementWindowResponse getWindow(@PathVariable UUID id) {
+        return measurementService.getWindow(id);
     }
 }

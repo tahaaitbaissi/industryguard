@@ -292,6 +292,33 @@ services:
       postgres:
         condition: service_healthy
 
+  drift:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: drift-service/target/drift-service-1.0.0-SNAPSHOT.jar
+    container_name: industryguard-drift
+    environment:
+      DRIFT_PORT: 9090
+      DRIFT_DB_URL: jdbc:postgresql://postgres:5432/driftdb
+      POSTGRES_USER: industryguard
+      POSTGRES_PASSWORD: industryguard
+      INDUSTRYGUARD_JWT_SECRET: dev-only-secret-0123456789abcdef0123456789abcdef
+      INGESTION_URL: http://ingestion:9083
+    ports:
+      - "9090:9090"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9090/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ingestion:
+        condition: service_healthy
+
   gateway:
     build:
       context: ../backend
@@ -310,6 +337,7 @@ services:
       NOTIFICATION_URL: http://notification:9087
       REPORTING_URL: http://reporting:9088
       MODEL_REGISTRY_URL: http://model-registry:9089
+      DRIFT_URL: http://drift:9090
     ports:
       - "9080:9080"
     healthcheck:
@@ -335,6 +363,8 @@ services:
       reporting:
         condition: service_healthy
       model-registry:
+        condition: service_healthy
+      drift:
         condition: service_healthy
 
   prometheus:

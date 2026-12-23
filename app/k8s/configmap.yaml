@@ -15,6 +15,7 @@ data:
   NOTIFICATION_URL: http://notification:9087
   REPORTING_URL: http://reporting:9088
   MODEL_REGISTRY_URL: http://model-registry:9089
+  DRIFT_URL: http://drift:9090
   INDUSTRYGUARD_ML_URL: http://ml:8123
   INDUSTRYGUARD_MODEL_NAME: industryguard-cnn
   INDUSTRYGUARD_CORS_ORIGINS: http://localhost:30081,http://localhost:5173
@@ -28,3 +29,4 @@ data:
   MAINTENANCE_DB_URL: jdbc:postgresql://postgres:5432/maintenancedb
   NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/notificationdb
   MODEL_REGISTRY_DB_URL: jdbc:postgresql://postgres:5432/modelregistrydb
+  DRIFT_DB_URL: jdbc:postgresql://postgres:5432/driftdb

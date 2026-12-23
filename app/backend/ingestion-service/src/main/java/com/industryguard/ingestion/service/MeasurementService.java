@@ -1,10 +1,12 @@
 package com.industryguard.ingestion.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.industryguard.common.security.TenantContext;
 import com.industryguard.ingestion.api.dto.CreateMeasurementRequest;
 import com.industryguard.ingestion.api.dto.MeasurementResponse;
+import com.industryguard.ingestion.api.dto.MeasurementWindowResponse;
 import com.industryguard.ingestion.domain.Measurement;
 import com.industryguard.ingestion.repository.MeasurementRepository;
 import org.springframework.stereotype.Service;
@@ -77,6 +79,27 @@ public class MeasurementService {
         return measurements.findByIdAndTenantId(id, TenantContext.require())
                 .map(measurement -> MeasurementResponse.from(measurement, false))
                 .orElseThrow(() -> new NoSuchElementException("Measurement not found"));
+    }
+
+    /**
+     * Returns the raw window of one stored measurement for the calling tenant.
+     */
+    @Transactional(readOnly = true)
+    public MeasurementWindowResponse getWindow(UUID id) {
+        Measurement measurement = measurements.findByIdAndTenantId(id, TenantContext.require())
+                .orElseThrow(() -> new NoSuchElementException("Measurement not found"));
+        return new MeasurementWindowResponse(measurement.getId(), measurement.getSensorId(),
+                measurement.getAssetId(), measurement.getCapturedAt(),
+                parseWindow(measurement.getWindowData()));
+    }
+
+    private List<Double> parseWindow(String json) {
+        try {
+            return objectMapper.readValue(json, new TypeReference<List<Double>>() {
+            });
+        } catch (JsonProcessingException malformed) {
+            throw new IllegalStateException("Stored measurement window is malformed", malformed);
+        }
     }
 
     private String serialize(List<Double> window) {
