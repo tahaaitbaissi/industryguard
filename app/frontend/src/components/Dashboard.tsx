@@ -277,7 +277,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-[200px] flex-col border-r border-line-subtle bg-canvas md:static md:z-auto md:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-[200px] flex-col border-r border-line-subtle bg-canvas md:sticky md:top-0 md:z-auto md:h-screen md:shrink-0 md:translate-x-0',
           mobileNavOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
