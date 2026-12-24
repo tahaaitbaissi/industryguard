@@ -38,7 +38,7 @@ The repository has two complementary areas:
 |---|---|
 | [`app/`](app/) | Java 21 / Spring Boot microservices, React operator console, Docker stack, Kubernetes manifests, architecture dossiers and ADRs |
 | [`ml/`](ml/) | Python / PyTorch study: datasets, training scripts, executed notebooks, paper and the exported CNN inference service |
-| [`rapport-ms/`](rapport-ms/) | SoftwareX article on the microservices platform, its source and generated diagrams |
+| [`rapport-ms/`](rapport-ms/) | Microservices article on the platform, its source and generated diagrams |
 | [`docs/design-system/`](docs/design-system/) | Design tokens and UI rules used by the console |
 
 ## Table of Contents
@@ -232,7 +232,7 @@ industryguard/
 │   ├── notebooks/                # Executed notebooks
 │   ├── paper2/                   # Final ML paper
 │   └── soutenance/               # Defense guide and presentation sources
-├── rapport-ms/                   # SoftwareX microservices article + diagrams
+├── rapport-ms/                   # Microservices article + diagrams
 ├── docs/
 │   ├── design-system/            # Tokens, components, anti-slop checklist
 │   └── images/readme/            # README screenshots & diagrams
@@ -461,8 +461,8 @@ starts missing services itself.
 
 | Deliverable | Path |
 |---|---|
-| SoftwareX microservices article (PDF) | [`rapport-ms/IndustryGuard_Microservices_SoftwareX.pdf`](rapport-ms/IndustryGuard_Microservices_SoftwareX.pdf) |
-| SoftwareX article source (LaTeX) | [`rapport-ms/report.tex`](rapport-ms/report.tex) |
+| Microservices article (PDF) | [`rapport-ms/IndustryGuard_Microservices_Article.pdf`](rapport-ms/IndustryGuard_Microservices_Article.pdf) |
+| Microservices article source (LaTeX) | [`rapport-ms/report.tex`](rapport-ms/report.tex) |
 | ML paper (classical vs deep study) | [`ml/paper2/IndustryGuard_Classical_vs_Deep.pdf`](ml/paper2/IndustryGuard_Classical_vs_Deep.pdf) |
 | Defense guide (French) | [`ml/GUIDE_SOUTENANCE_IndustryGuard.pdf`](ml/GUIDE_SOUTENANCE_IndustryGuard.pdf) |
 | Defense presentation (French Beamer) | [`ml/PRESENTATION_SOUTENANCE_DL.pdf`](ml/PRESENTATION_SOUTENANCE_DL.pdf) |
@@ -508,5 +508,5 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 The authors thank EMSI Marrakech for supporting this work. The platform builds on open-source
 software: Spring Boot, Spring Cloud Gateway, Keycloak, PostgreSQL, Apache Kafka, React, Vite,
 Tailwind CSS, FastAPI, PyTorch and Nginx. The predictive-maintenance study motivating the platform
-is included in [`ml/`](ml/); the Smart Factory platform of Tabbaa et al. (SoftwareX, 2026) is
+is included in [`ml/`](ml/); the Smart Factory platform of Tabbaa et al. (2026) is
 acknowledged as related work in the microservices article.

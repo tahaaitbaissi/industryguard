@@ -7,7 +7,7 @@ Overleaf without any local path.
 | Zip | Paper | Main document | Result |
 |---|---|---|---|
 | `IndustryGuard_ML_Paper.zip` | ML paper (classical vs deep, `elsarticle` 5p) | `paper.tex` | 24 pages |
-| `IndustryGuard_MS_SoftwareX.zip` | Microservices article (SoftwareX template) | `report.tex` | 15 pages |
+| `IndustryGuard_MS_Article.zip` | Microservices article | `report.tex` | 15 pages |
 
 Each zip contains its own `README_OVERLEAF.txt`, the `.tex` sources, included tables/appendices
 and the `figs/` or `figures/` folder with every image.
@@ -17,7 +17,7 @@ and the `figs/` or `figures/` folder with every image.
 1. Log in at <https://www.overleaf.com/login> (use the EMSI / Google account you want to own the
    projects).
 2. **New Project → Upload Project**, select `IndustryGuard_ML_Paper.zip`. Repeat with
-   `IndustryGuard_MS_SoftwareX.zip`.
+   `IndustryGuard_MS_Article.zip`.
 3. For each project:
    - open **Menu** (top-left) and check **Main document**: `paper.tex` for the ML paper,
      `report.tex` for the microservices article;
@@ -25,7 +25,7 @@ and the `figs/` or `figures/` folder with every image.
    - click **Recompile**. You should get 24 pages and 15 pages respectively.
 4. Rename the projects so the professor recognises them:
    - `IndustryGuard - ML Paper (Classical vs Deep)`
-   - `IndustryGuard - Microservices Article (SoftwareX)`
+   - `IndustryGuard - Microservices Article`
 
 ## Produce the share links the professor asked for
 
@@ -44,7 +44,7 @@ For each project, click **Share** (top-right):
 >
 > - Article Machine Learning (classique vs profond) :
 >   https://www.overleaf.com/read/... (document principal : `paper.tex`, pdfLaTeX)
-> - Article Microservices (template SoftwareX) :
+> - Article Microservices :
 >   https://www.overleaf.com/read/... (document principal : `report.tex`, pdfLaTeX)
 >
 > Les deux projets sont accessibles en lecture via les liens ; je peux vous donner les droits
