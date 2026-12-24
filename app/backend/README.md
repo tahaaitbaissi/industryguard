@@ -10,20 +10,21 @@ the parts that are needed first, and it bridges to the Python model in
 | Module | Port | Responsibility |
 |---|---|---|
 | `gateway` | 9080 | Spring Cloud Gateway, single public entry point, CORS |
-| `identity-service` | 9081 | Tenants, users, login, JWT issuance (BCrypt) |
+| `identity-service` | 9081 | Keycloak OIDC bridge: login, `/me`, ADMIN Admin-API user proxy |
 | `asset-service` | 9082 | Sites, machines and sensors |
-| `ingestion-service` | 9083 | Measurement intake, sensor validation, inference forwarding |
-| `inference-service` | 9084 | Calls the Python model, stores predictions |
-| `alert-service` | 9085 | Rules over predictions, alert lifecycle |
-| `maintenance-service` | 9086 | Work orders created from alerts |
-| `notification-service` | 9087 | Alert fan-out over webhook channels |
-| `reporting-service` | 9088 | Read-only tenant summary |
+| `ingestion-service` | 9083 | Measurement intake, sensor validation, inference forwarding, raw window endpoint |
+| `inference-service` | 9084 | Resolves PRODUCTION model, calls the Python model, stores predictions, outbox relay |
+| `alert-service` | 9085 | Rules over predictions, SLA, alert lifecycle, idempotent Kafka consumer + DLT |
+| `maintenance-service` | 9086 | Work orders created from alerts and technician feedback |
+| `notification-service` | 9087 | Alert fan-out over webhook channels with attempts and retry API |
+| `reporting-service` | 9088 | Live tenant KPI summary |
 | `model-registry-service` | 9089 | Model versions, stages and production promotion |
 | `drift-service` | 9090 | PSI drift reports over stored measurement windows |
-| `common` | — | Shared JWT filter, tenant context, error body |
+| `common` | — | Shared OAuth2 JWT decoder, Keycloak role converter, tenant filter, error body |
 
-The remaining services from the architecture dossier (feature store, drift) and Keycloak
-are later milestones; see `../tasks.json`.
+Keycloak is the only token issuer: every service validates RS256 access tokens against the realm
+JWK set. Drift monitoring and event reliability (outbox, idempotency, dead-letter topic) are
+implemented; remaining backlog items are tracked in `../tasks.json`.
 
 ## Prerequisites
 
@@ -33,13 +34,16 @@ are later milestones; see `../tasks.json`.
 
 ## 1. Start infrastructure
 
+The recommended path is the full Docker stack from the repository root
+(`docker compose up -d --build`), which includes Keycloak and the real ML service. For native
+service development, start only PostgreSQL and Kafka:
+
 ```bash
-docker compose -f ../docker/docker-compose.yml up -d
+docker compose -f ../docker/docker-compose.yml up -d postgres kafka
 ```
 
-The compose stack starts PostgreSQL 16 and Kafka. The init script creates `identitydb`,
-`assetdb`, `ingestiondb`, `inferencedb`, `alertdb`, `maintenancedb`, `notificationdb` and
-`modelregistrydb` on first start. PostgreSQL is published on **5433** and Kafka on **9094**
+The init script creates `identitydb`, `assetdb`, `ingestiondb`, `inferencedb`, `alertdb`,
+`maintenancedb`, `notificationdb`, `modelregistrydb` and `driftdb` on first start. PostgreSQL is published on **5433** and Kafka on **9094**
 by default so they do not collide with other local stacks; override with
 `INDUSTRYGUARD_PG_PORT` or edit the compose file.
 
@@ -201,17 +205,19 @@ inference bridge, WireMock.
   `app/backend/`.
 - `Dockerfile` is a generic runtime image; the JAR is selected with the `JAR_FILE` build
   argument.
-- The `app` compose profile builds and runs PostgreSQL plus the ten services:
+- The full stack is built from the repository root after packaging the JARs:
 
 ```bash
 ./mvnw -DskipTests package
-docker compose -f ../docker/docker-compose.yml --profile app up -d --build
+# from the repository root
+docker compose up -d --build
 ```
 
-The gateway is on <http://localhost:9080>. The inference container reaches a model stub or
-the real service through `host.docker.internal:8123`. If the PostgreSQL volume predates a
-service database, either create it or reset the demo volume with
-`docker compose -f ../docker/docker-compose.yml down -v`.
+The gateway is on <http://localhost:9080> and the console on <http://localhost:5173>. The
+inference container calls the real ML service at `http://ml:8123` and resolves the active model
+from `model-registry:9089`; Keycloak runs at `keycloak:8090` with the imported realm. If the
+PostgreSQL volume predates a service database (for example `driftdb`), create it or reset the
+demo volume with `docker compose down -v`.
 
 ## Observability
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="250" viewBox="0 0 1200 250" role="img" aria-label="IndustryGuard — predictive maintenance control plane">
+  <rect width="1200" height="250" rx="18" fill="#0F172A"/>
+  <rect x="56" y="58" width="66" height="66" rx="14" fill="#1D4ED8"/>
+  <text x="89" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">IG</text>
+  <text x="148" y="104" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="700" fill="#FFFFFF">IndustryGuard</text>
+  <text x="150" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#93C5FD">Predictive maintenance control plane · microservices · OIDC · event-driven alerting</text>
+  <text x="150" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#94A3B8">Java 21 · Spring Boot 3.3 · Apache Kafka · PostgreSQL 16 · Keycloak 26 · React · PyTorch</text>
+  <rect x="56" y="206" width="1088" height="2" fill="#1E293B"/>
+</svg>
