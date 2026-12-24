@@ -85,7 +85,7 @@ export function ModelRegistryView({ isAdmin }: ModelRegistryViewProps) {
 
       {notice && (
         <div
-          className={`mb-3 rounded-md border px-3 py-2 text-label ${
+          className={`mb-3 rounded-sm border px-3 py-2 text-label ${
             notice.tone === 'success'
               ? 'border-[var(--color-status-healthy-border)] bg-[var(--color-status-healthy-surface)] text-status-healthy'
               : 'border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] text-status-critical'

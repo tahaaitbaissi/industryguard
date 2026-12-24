@@ -37,7 +37,7 @@ export const TableRow = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tr
     ref={ref}
-    className={cn('h-row transition-colors hover:bg-surface-hover', className)}
+    className={cn('h-row hover:bg-surface-hover', className)}
     {...props}
   />
 ));

@@ -112,7 +112,7 @@ export function AlertTable({
               key={alert.id}
               role="button"
               tabIndex={0}
-              className="block w-full cursor-pointer px-4 py-3 text-left transition-colors hover:bg-surface-hover"
+              className="block w-full cursor-pointer px-4 py-3 text-left hover:bg-surface-hover"
               onClick={() => onOpen(alert)}
               onKeyDown={(event) => {
                 if (event.target !== event.currentTarget) {

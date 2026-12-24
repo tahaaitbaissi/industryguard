@@ -16,13 +16,13 @@ export const SheetContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-y-0 right-0 z-50 flex w-full max-w-[560px] flex-col border-l border-line-subtle bg-surface shadow-popover focus:outline-none',
+        'fixed inset-y-0 right-0 z-50 flex w-full max-w-[560px] flex-col border-l border-line-subtle bg-surface focus:outline-none',
         className,
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-sm text-content-muted transition-colors hover:bg-surface-elevated hover:text-content-primary focus-visible:outline-none">
+      <DialogPrimitive.Close className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center text-content-muted hover:text-content-primary focus-visible:outline-none">
         <X size={16} strokeWidth={1.5} aria-hidden="true" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>

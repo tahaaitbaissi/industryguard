@@ -90,7 +90,7 @@ export function AlertSheet({
             <DetailRow label="Rule">{shortId(alert.ruleId)}</DetailRow>
           </div>
 
-          <div className="mt-4 rounded-md border border-line-subtle bg-surface-elevated p-3">
+          <div className="mt-4 rounded-sm border border-line-subtle bg-surface p-3">
             <p className="text-[11px] font-medium text-content-muted">
               Asset
             </p>

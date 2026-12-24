@@ -28,7 +28,7 @@ export function AssetTable({ assets, sites, onOpen, compact = false }: AssetTabl
             key={asset.id}
             role="button"
             tabIndex={0}
-            className="block w-full px-4 py-3 text-left transition-colors hover:bg-surface-hover"
+            className="block w-full px-4 py-3 text-left hover:bg-surface-hover"
             onClick={() => onOpen(asset)}
             onKeyDown={(event) => {
               if (event.target !== event.currentTarget) {

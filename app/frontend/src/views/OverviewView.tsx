@@ -49,22 +49,19 @@ export function OverviewView({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-line-subtle pb-3">
         <div>
-          <p className="text-[11px] font-medium text-content-muted">
-            Operations / Live fleet
-          </p>
-          <h1 className="mt-1 text-h1 text-content-primary">Fleet overview</h1>
+          <h1 className="text-h1 text-content-primary">Fleet overview</h1>
           <p className="mt-1 text-body text-content-secondary">
-            Active incidents and registry context for the selected scope.
+            Open alerts, sites, assets and work orders for the selected scope.
           </p>
         </div>
         <Button type="button" variant="secondary" size="sm" onClick={onReload}>
-          Refresh data
+          Refresh
         </Button>
       </div>
 
-      <div className="mb-4 grid grid-cols-2 divide-x divide-y divide-line-subtle overflow-hidden rounded-lg border border-line-subtle bg-surface sm:grid-cols-4 sm:divide-y-0">
+      <div className="mb-4 grid grid-cols-2 divide-x divide-y divide-line-subtle overflow-hidden rounded-none border border-line-subtle bg-surface sm:grid-cols-4 sm:divide-y-0">
         <Metric label="Open alerts" value={loading && alerts.length === 0 ? '—' : openCount} />
         <Metric
           label="Acknowledged"

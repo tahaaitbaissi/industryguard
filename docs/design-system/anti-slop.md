@@ -9,8 +9,8 @@ Review visually, not only by reading code.
 - Emoji in navigation, badges, table headers or empty states.
 - Purple/blue decorative gradients; accent blue is only a primary action.
 - More than one accent color; status colors are the only other strong color.
-- Color-only status: every state needs a colored dot plus a text label — plain, with no
-  pill, border, background fill or icon around it.
+- Status dots, pills, bordered badges and icon-only state markers: states are plain
+  sentence-case text labels in a muted tone.
 - Dark "telemetry" chrome, glowing indicators, uppercase letterspaced micro-labels and
   monospace body text: the UI is light, flat and sentence-case.
 - Raw hex/rgb/hsl values in `app/frontend/src` outside the token file.
@@ -28,3 +28,10 @@ Review visually, not only by reading code.
 4. Confirm grayscale hierarchy still works, status colors are the only strong colors,
    tables stay dense at 40 px rows, and no content overflows.
 5. Compare against `DESIGN.md`; fix code or update the design system deliberately.
+
+## Plain internal tool direction (December 2026)
+
+- No monograms, logo blocks or decorative brand marks inside the app shell.
+- No icon per navigation item, no avatar circles, no badge walls in the shell.
+- White canvas, thin square borders, system font stack, 2 px radii at most.
+- Marketing copy and product slogans are banned: labels describe the data or the action.

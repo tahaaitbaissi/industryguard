@@ -38,7 +38,7 @@ export function AssetSheet({ asset, site, onOpenChange }: AssetSheetProps) {
         </SheetHeader>
 
         <SheetBody>
-          <div className="rounded-md border border-line-subtle bg-surface-elevated p-3">
+          <div className="rounded-sm border border-line-subtle bg-surface p-3">
             <div className="flex items-center gap-2">
               <code className="text-code text-content-primary">{asset.code}</code>
               <CopyButton value={asset.code} label="Copy asset code" />

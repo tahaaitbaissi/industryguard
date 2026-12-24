@@ -101,7 +101,7 @@ export function WorkOrderFeedbackSheet({
           <SheetBody className="space-y-5">
             {error && (
               <div
-                className="rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
+                className="rounded-sm border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
                 role="alert"
               >
                 {error}
@@ -114,10 +114,10 @@ export function WorkOrderFeedbackSheet({
                 {(['CONFIRMED', 'FALSE_POSITIVE'] as const).map((value) => (
                   <label
                     key={value}
-                    className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-label ${
+                    className={`flex cursor-pointer items-center gap-2 rounded-sm border px-3 py-2 text-label ${
                       verdict === value
-                        ? 'border-accent bg-surface-elevated text-content-primary'
-                        : 'border-line-subtle bg-surface-elevated text-content-secondary'
+                        ? 'border-accent bg-surface text-content-primary'
+                        : 'border-line-subtle bg-surface text-content-secondary'
                     }`}
                   >
                     <input

@@ -38,14 +38,14 @@ export default {
       mono: ['var(--font-code)'],
     },
     fontSize: {
-      h1: ['var(--text-h1)', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
-      h2: ['var(--text-h2)', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+      h1: ['var(--text-h1)', { lineHeight: '28px', fontWeight: '600' }],
+      h2: ['var(--text-h2)', { lineHeight: '22px', fontWeight: '600' }],
       h3: ['var(--text-h3)', { lineHeight: '20px', fontWeight: '600' }],
-      body: ['var(--text-body)', { lineHeight: '20px' }],
-      label: ['var(--text-label)', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      body: ['var(--text-body)', { lineHeight: '19px' }],
+      label: ['var(--text-label)', { lineHeight: '16px', fontWeight: '500' }],
       metric: [
         'var(--text-metric)',
-        { lineHeight: '28px', fontWeight: '600', fontVariantNumeric: 'tabular-nums' },
+        { lineHeight: '26px', fontWeight: '600', fontVariantNumeric: 'tabular-nums' },
       ],
       code: [
         'var(--text-code)',

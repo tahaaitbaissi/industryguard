@@ -23,14 +23,14 @@ interface SessionRecoveryProps {
 function SessionRecovery({ message, onRetry, onSignOut }: SessionRecoveryProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-      <div className="w-full max-w-[420px] rounded-lg border border-line-subtle bg-surface p-6">
+      <div className="w-full max-w-[420px] rounded-none border border-line-subtle bg-surface p-6">
         <Brand />
-        <h1 className="mt-6 text-h2 text-content-primary">Session check failed</h1>
+        <h1 className="mt-6 text-h2 text-content-primary">Could not restore session</h1>
         <p className="mt-1 text-body text-content-secondary">
-          Your saved session could not be validated against the gateway.
+          The saved sign-in is no longer valid.
         </p>
         <div
-          className="mt-4 rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
+          className="mt-4 rounded-sm border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
           role="alert"
         >
           {message}
@@ -116,7 +116,7 @@ export default function App() {
   if (booting) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas" role="status">
-        <p className="text-code text-content-secondary">Restoring secure session…</p>
+        <p className="text-code text-content-secondary">Restoring session…</p>
       </div>
     );
   }

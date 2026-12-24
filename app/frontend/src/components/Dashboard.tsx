@@ -1,19 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
-  Bell,
-  Boxes,
-  Building2,
-  ChartNoAxesColumn,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Shield,
-  Wrench,
-} from 'lucide-react';
-import {
   acknowledgeAlert,
   closeAlert,
   completeWorkOrder,
@@ -27,10 +13,9 @@ import {
 } from '@/api';
 import { useRemoteList } from '@/hooks/useRemoteList';
 import type { Alert, Asset, UserProfile, WorkOrder, CompleteWorkOrderInput } from '@/types';
-import { describeError, initials, shortId, titleCase } from '@/utils';
+import { describeError, shortId, titleCase } from '@/utils';
 import { cn } from '@/lib/utils';
 import { Brand } from '@/components/Brand';
-import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { AlertSheet } from '@/components/sheets/AlertSheet';
 import { AssetSheet } from '@/components/sheets/AssetSheet';
@@ -49,7 +34,6 @@ type ViewId = 'overview' | 'alerts' | 'work-orders' | 'sites' | 'assets' | 'mode
 interface NavItem {
   id?: ViewId;
   label: string;
-  icon: typeof LayoutDashboard;
   disabled?: boolean;
 }
 
@@ -62,30 +46,30 @@ const navGroups: NavGroup[] = [
   {
     label: 'Operations',
     items: [
-      { id: 'overview', label: 'Fleet overview', icon: LayoutDashboard },
-      { id: 'alerts', label: 'Alerts queue', icon: Bell },
-      { id: 'work-orders', label: 'Work orders', icon: Wrench },
+      { id: 'overview', label: 'Fleet overview' },
+      { id: 'alerts', label: 'Alerts queue' },
+      { id: 'work-orders', label: 'Work orders' },
     ],
   },
   {
     label: 'Asset registry',
     items: [
-      { id: 'sites', label: 'Sites & lines', icon: Building2 },
-      { id: 'assets', label: 'Assets', icon: Boxes },
+      { id: 'sites', label: 'Sites & lines' },
+      { id: 'assets', label: 'Assets' },
     ],
   },
   {
     label: 'Analytics & MLOps',
     items: [
-      { id: 'models', label: 'Model registry', icon: Activity },
-      { label: 'Drift reports', icon: ChartNoAxesColumn, disabled: true },
+      { id: 'models', label: 'Model registry' },
+      { label: 'Drift reports', disabled: true },
     ],
   },
   {
     label: 'Reporting & Admin',
     items: [
-      { id: 'kpis', label: 'KPI reports', icon: ChartNoAxesColumn },
-      { label: 'Tenants & RBAC', icon: Shield, disabled: true },
+      { id: 'kpis', label: 'KPI reports' },
+      { label: 'Tenants & RBAC', disabled: true },
     ],
   },
 ];
@@ -110,7 +94,6 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
   const workOrders = useRemoteList(listWorkOrders);
 
   const [view, setView] = useState<ViewId>('overview');
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedSiteId, setSelectedSiteId] = useState('all');
   const [clock, setClock] = useState(() => clockUtc(new Date()));
@@ -294,141 +277,84 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex flex-col border-r border-line-subtle bg-surface md:static md:z-auto md:translate-x-0',
-          collapsed ? 'w-14' : 'w-[220px]',
+          'fixed inset-y-0 left-0 z-40 flex w-[200px] flex-col border-r border-line-subtle bg-canvas md:static md:z-auto md:translate-x-0',
           mobileNavOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-line-subtle px-3">
-          {collapsed ? <Brand compact /> : <Brand />}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="hidden md:inline-flex"
-            aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
-            title={collapsed ? 'Expand navigation' : 'Collapse navigation'}
-            onClick={() => setCollapsed((value) => !value)}
-          >
-            {collapsed ? (
-              <PanelLeftOpen size={15} strokeWidth={1.5} aria-hidden="true" />
-            ) : (
-              <PanelLeftClose size={15} strokeWidth={1.5} aria-hidden="true" />
-            )}
-          </Button>
+        <div className="flex h-12 shrink-0 items-center border-b border-line-subtle px-3">
+          <Brand />
         </div>
 
-        <nav className="scrollbar-thin flex-1 overflow-y-auto px-2 py-3" aria-label="Primary">
+        <nav className="flex-1 overflow-y-auto py-3" aria-label="Primary">
           {navGroups.map((group) => (
             <div key={group.label} className="mb-4 last:mb-0">
-              <p
-                className={cn(
-                  'px-2 pb-1 text-[11px] font-medium text-content-muted',
-                  collapsed && 'sr-only',
-                )}
-              >
+              <p className="px-3 pb-1 text-[11px] text-content-muted">
                 {group.label}
               </p>
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = item.id === view;
-                  return (
-                    <button
-                      key={item.label}
-                      type="button"
-                      disabled={item.disabled}
-                      title={collapsed || item.disabled ? item.label : undefined}
-                      onClick={() => item.id && navigate(item.id)}
-                      className={cn(
-                        'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-label transition-colors',
-                        active
-                          ? 'bg-surface-elevated text-content-primary'
-                          : 'text-content-secondary hover:bg-surface-hover hover:text-content-primary',
-                        item.disabled && 'cursor-not-allowed opacity-40 hover:bg-transparent',
-                        collapsed && 'justify-center px-0',
-                      )}
-                    >
-                      <Icon size={15} strokeWidth={1.5} aria-hidden="true" />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                      {!collapsed && item.id === 'alerts' && openAlertCount > 0 && (
-                        <span className="ml-auto text-[11px] tabular text-content-muted">
-                          {openAlertCount}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              {group.items.map((item) => {
+                const active = item.id === view;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    disabled={item.disabled}
+                    title={item.disabled ? `${item.label} (not implemented)` : undefined}
+                    onClick={() => item.id && navigate(item.id)}
+                    className={cn(
+                      'flex w-full items-center border-l-2 px-3 py-1.5 text-left text-[13px]',
+                      active
+                        ? 'border-accent bg-surface-hover font-medium text-content-primary'
+                        : 'border-transparent text-content-secondary hover:bg-surface-hover hover:text-content-primary',
+                      item.disabled && 'cursor-default text-content-muted hover:bg-transparent',
+                    )}
+                  >
+                    <span className="truncate">{item.label}</span>
+                    {item.id === 'alerts' && openAlertCount > 0 && (
+                      <span className="ml-auto text-[11px] tabular text-content-muted">
+                        {openAlertCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           ))}
         </nav>
 
-        <div className="shrink-0 border-t border-line-subtle p-2">
-          <div
-            className={cn(
-              'flex items-center gap-2 rounded-sm px-1 py-1.5',
-              collapsed && 'justify-center',
-            )}
-            title={collapsed ? `${displayName} · ${titleCase(user.role)}` : undefined}
-          >
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line-subtle bg-surface-elevated text-[10px] font-semibold text-content-secondary">
-              {initials(displayName)}
-            </span>
-            {!collapsed && (
-              <span className="min-w-0 leading-tight">
-                <span className="block truncate text-label text-content-primary">{displayName}</span>
-                <span className="block text-[11px] text-content-muted">
-                  {titleCase(user.role)}
-                </span>
-              </span>
-            )}
-          </div>
-          <Button
+        <div className="shrink-0 border-t border-line-subtle px-3 py-2.5">
+          <p className="truncate text-label text-content-primary">{displayName}</p>
+          <p className="text-[11px] text-content-muted">{titleCase(user.role)}</p>
+          <button
             type="button"
-            variant="ghost"
-            size={collapsed ? 'icon-sm' : 'sm'}
-            className={cn('mt-1', collapsed ? 'mx-auto' : 'w-full justify-start')}
-            title="Sign out"
+            className="mt-1.5 text-label text-content-secondary underline underline-offset-2 hover:text-content-primary"
             onClick={onLogout}
           >
-            <LogOut size={14} strokeWidth={1.5} aria-hidden="true" />
-            {!collapsed && 'Sign out'}
-          </Button>
+            Sign out
+          </button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-line-subtle bg-surface px-3 lg:px-4">
-          <Button
+        <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-line-subtle bg-canvas px-3 lg:px-4">
+          <button
             type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="md:hidden"
-            aria-label="Open navigation"
+            className="text-label text-content-secondary underline underline-offset-2 md:hidden"
             onClick={() => setMobileNavOpen(true)}
           >
-            <Menu size={16} strokeWidth={1.5} aria-hidden="true" />
-          </Button>
+            Menu
+          </button>
 
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="text-[11px] font-medium text-content-muted">
-              Tenant
-            </span>
-            <span className="text-code text-content-secondary">
-              {tenantLabel}
-            </span>
-          </div>
+          <span className="hidden min-w-0 items-center gap-1 text-[12px] text-content-muted sm:flex">
+            Tenant <span className="text-code text-content-secondary">{tenantLabel}</span>
+          </span>
 
-          <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
-            <label className="hidden items-center gap-2 sm:flex">
-              <span className="text-[11px] font-medium text-content-muted">
-                Scope
-              </span>
+          <div className="ml-auto flex min-w-0 items-center gap-3">
+            <label className="hidden items-center gap-1.5 sm:flex">
+              <span className="text-[12px] text-content-muted">Site</span>
               <select
                 value={selectedSiteId}
                 onChange={(event) => setSelectedSiteId(event.target.value)}
-                className="h-8 max-w-[180px] rounded-md border border-line-strong bg-surface-elevated px-2 text-code text-content-secondary focus-visible:border-accent focus-visible:outline-none"
+                className="h-7 max-w-[180px] border border-line-strong bg-surface px-1.5 text-code text-content-secondary focus-visible:border-accent focus-visible:outline-none"
                 aria-label="Site scope"
                 title={scopeLabel}
               >
@@ -455,10 +381,10 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
               }
               label={
                 inferenceStatus === 'CHECKING'
-                  ? 'INFERENCE CHECK'
+                  ? 'Inference check'
                   : inferenceStatus === 'UP'
-                    ? 'INFERENCE NOMINAL'
-                    : 'INFERENCE DEGRADED'
+                    ? 'Inference nominal'
+                    : 'Inference degraded'
               }
               className="whitespace-nowrap"
             />
@@ -470,15 +396,9 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
             className="flex items-start gap-2 border-b border-[var(--color-status-degraded-border)] bg-[var(--color-status-degraded-surface)] px-4 py-2 text-label text-content-secondary"
             role="status"
           >
-            <Activity
-              size={15}
-              strokeWidth={1.5}
-              className="mt-0.5 shrink-0 text-status-degraded"
-              aria-hidden="true"
-            />
             <span>
-              Telemetry ingestion active. ML inference delayed — predictions queued for
-              automatic replay.
+              Telemetry ingestion is active. ML inference is delayed; predictions are queued
+              for automatic replay.
             </span>
           </div>
         )}
@@ -507,13 +427,13 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
         <main className="min-w-0 flex-1 p-4 lg:p-5">
           <div className="mx-auto max-w-[1600px]">
             <div className="mb-3 flex items-center gap-2 sm:hidden">
-              <span className="text-[11px] font-medium text-content-muted">
+              <span className="text-[11px] text-content-muted">
                 Scope
               </span>
               <select
                 value={selectedSiteId}
                 onChange={(event) => setSelectedSiteId(event.target.value)}
-                className="h-8 min-w-0 flex-1 rounded-md border border-line-strong bg-surface-elevated px-2 text-code text-content-secondary focus-visible:border-accent focus-visible:outline-none"
+                className="h-7 min-w-0 flex-1 border border-line-strong bg-surface px-1.5 text-code text-content-secondary focus-visible:border-accent focus-visible:outline-none"
                 aria-label="Site scope"
               >
                 <option value="all">All sites</option>

@@ -2,31 +2,31 @@
 name: IndustryGuard Control Plane Design System
 platform: Web (React + TypeScript + Tailwind CSS + shadcn/ui)
 colors:
-  bg-canvas: "#F8F9FB"
+  bg-canvas: "#FFFFFF"
   bg-surface: "#FFFFFF"
-  bg-surface-elevated: "#F3F4F6"
-  border-subtle: "#E5E7EB"
-  border-strong: "#D1D5DB"
-  text-primary: "#111827"
-  text-secondary: "#4B5563"
-  text-muted: "#6B7280"
-  accent-primary: "#2563EB"
-  accent-primary-hover: "#1D4ED8"
-  status-healthy: "#15803D"
-  status-warning: "#B45309"
-  status-critical: "#B91C1C"
-  status-degraded: "#6D28D9"
-  status-neutral: "#4B5563"
+  bg-surface-elevated: "#F4F4F4"
+  border-subtle: "#DCDCDC"
+  border-strong: "#B8B8B8"
+  text-primary: "#1A1A1A"
+  text-secondary: "#444444"
+  text-muted: "#6B6B6B"
+  accent-primary: "#1F3A5F"
+  accent-primary-hover: "#162A45"
+  status-healthy: "#166534"
+  status-warning: "#92400E"
+  status-critical: "#991B1B"
+  status-degraded: "#5B21B6"
+  status-neutral: "#44403C"
 typography:
   sans:
-    fontFamily: "Inter, system-ui, sans-serif"
-    h1: { fontSize: "24px", fontWeight: "600", lineHeight: "32px", letterSpacing: "-0.02em" }
-    h2: { fontSize: "18px", fontWeight: "600", lineHeight: "26px", letterSpacing: "-0.01em" }
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial, sans-serif"
+    h1: { fontSize: "22px", fontWeight: "600", lineHeight: "28px" }
+    h2: { fontSize: "16px", fontWeight: "600", lineHeight: "22px" }
     h3: { fontSize: "14px", fontWeight: "600", lineHeight: "20px", letterSpacing: "0em" }
-    body: { fontSize: "14px", fontWeight: "400", lineHeight: "20px" }
-    label: { fontSize: "12px", fontWeight: "500", lineHeight: "16px", letterSpacing: "0.02em" }
+    body: { fontSize: "13px", fontWeight: "400", lineHeight: "19px" }
+    label: { fontSize: "12px", fontWeight: "500", lineHeight: "16px" }
   mono:
-    fontFamily: "ui-monospace, SF Mono, Menlo, monospace"
+    fontFamily: "ui-monospace, Consolas, Courier New, monospace"
     metric: { fontSize: "20px", fontWeight: "600", lineHeight: "28px", fontVariantNumeric: "tabular-nums" }
     code: { fontSize: "12px", fontWeight: "400", lineHeight: "18px", fontVariantNumeric: "tabular-nums" }
 spacing:
@@ -36,24 +36,23 @@ spacing:
   tableRowHeight: "40px"
 rounded:
   none: "0px"
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
+  sm: "2px"
+  md: "3px"
+  lg: "4px"
 elevation:
   flat: "none"
   borderOnly: "1px solid {colors.border-subtle}"
-  popover: "0 8px 24px rgba(17, 24, 39, 0.12)"
+  popover: "0 4px 12px rgba(0, 0, 0, 0.14)"
 ---
 
 ## 1. Overview & Aesthetic Direction
 
-IndustryGuard is a high-reliability industrial predictive maintenance platform. The
-interface is a **light, flat, everyday admin UI**: white surfaces on a very light gray
-canvas, 1px borders instead of shadows, sentence-case labels in a plain sans font, and
-status shown as a small colored dot plus a text label. Nothing decorative: no dark
-telemetry chrome, no gradients, no glow, no pill badges. Every element exists to help
-operators, reliability engineers, technicians, and data scientists diagnose equipment
-health (`Site > ProductionLine > Asset > Component > Sensor`) without visual fatigue.
+IndustryGuard is an internal operations tool, not a marketing dashboard. The interface is
+deliberately plain and hand-built: white surfaces, thin square borders, system fonts,
+sentence-case text labels, text-only navigation and plain text statuses. No monograms,
+logo marks, icon rails, status dots, pill badges, gradients, shadows or decorative
+illustrations. Every element exists to help operators, reliability engineers, technicians
+and data scientists diagnose equipment health without visual noise.
 
 ## 2. Color Roles & Semantic Constraints
 
@@ -63,8 +62,8 @@ health (`Site > ProductionLine > Asset > Component > Sensor`) without visual fat
 - **Primary Action:** Reserve `{colors.accent-primary}` strictly for primary
   state-mutating CTAs (`Acknowledge Alert`, `Promote to Production`, `Create Work Order`,
   `Activate Asset`). Never use it for decorative banners or chart fills.
-- **Domain State Encoding (Never Color-Only):** Every status pairs a small semantic color
-  dot with an explicit sentence-case text label — no pill, border, background fill or icon:
+- **Domain State Encoding (Never Color-Only):** Every state is a plain sentence-case text
+  label in a muted semantic tone — no dot, pill, border, background fill or icon:
   - `HEALTHY` / `ACTIVE` / `PRODUCTION`: `{colors.status-healthy}`
   - `WARNING` / `ACKNOWLEDGED` / `STAGING` / `PENDING`: `{colors.status-warning}`
   - `CRITICAL` / `OPEN` / `DRIFT_DETECTED` / `FAILED`: `{colors.status-critical}`
@@ -85,8 +84,8 @@ health (`Site > ProductionLine > Asset > Component > Sensor`) without visual fat
 
 ## 4. Layout & Navigation Architecture
 
-- **Shell:** Fixed left navigation rail (`220px`, collapsible to `56px`) grouped by bounded
-  context:
+- **Shell:** Fixed left navigation rail (`200px`) with plain text links (no icons) grouped by
+  bounded context:
   1. *Operations:* Live Fleet Overview, Alerts Queue (`OPEN` / `ACKNOWLEDGED`), Work Orders
   2. *Asset Registry:* Sites & Production Lines Hierarchy, Sensors & DataSources, Asset
      Onboarding Wizard

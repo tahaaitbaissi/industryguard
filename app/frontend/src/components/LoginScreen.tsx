@@ -1,9 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { API_BASE_URL } from '@/api';
 import { describeError } from '@/utils';
-import { Brand } from '@/components/Brand';
 import { Button } from '@/components/ui/button';
-import { CopyButton } from '@/components/ui/copy-button';
 import { Input } from '@/components/ui/input';
 
 interface LoginScreenProps {
@@ -47,39 +44,24 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-      <main className="w-full max-w-[400px] rounded-lg border border-line-subtle bg-surface p-6">
-        <Brand />
-
-        <div className="mt-8">
-          <p className="text-[11px] font-medium text-content-muted">
-            Tenant access
-          </p>
-          <h1 className="mt-2 text-h1 text-content-primary">Sign in</h1>
-          <p className="mt-1 text-body text-content-secondary">
-            Open the control plane with your IndustryGuard account.
-          </p>
-        </div>
+      <main className="w-full max-w-[360px] border border-line-subtle bg-surface p-6">
+        <p className="text-[15px] font-semibold text-content-primary">IndustryGuard</p>
+        <h1 className="mt-5 text-h1 text-content-primary">Sign in</h1>
 
         {notice && (
-          <div
-            className="mt-4 rounded-md border border-line-subtle bg-surface-elevated px-3 py-2 text-label text-content-secondary"
-            role="status"
-          >
+          <p className="mt-3 border-l-2 border-line-strong py-0.5 pl-2 text-label text-content-secondary" role="status">
             {notice}
-          </div>
+          </p>
         )}
 
         {error && (
-          <div
-            className="mt-4 rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
-            role="alert"
-          >
+          <p className="mt-3 border-l-2 border-status-critical py-0.5 pl-2 text-label text-status-critical" role="alert">
             {error}
-          </div>
+          </p>
         )}
 
-        <form className="mt-5 space-y-4" onSubmit={handleSubmit} noValidate>
-          <div className="space-y-1.5">
+        <form className="mt-4 space-y-3" onSubmit={handleSubmit} noValidate>
+          <div className="space-y-1">
             <label htmlFor="login-email" className="block text-label text-content-secondary">
               Email
             </label>
@@ -88,7 +70,6 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
               type="email"
               name="email"
               autoComplete="username"
-              placeholder="you@company.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               disabled={submitting}
@@ -96,7 +77,7 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <label htmlFor="login-password" className="block text-label text-content-secondary">
               Password
             </label>
@@ -105,41 +86,30 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
               type="password"
               name="password"
               autoComplete="current-password"
-              placeholder="Your password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               disabled={submitting}
             />
           </div>
 
-          <Button type="submit" variant="primary" className="h-10 w-full" disabled={submitting}>
+          <Button type="submit" variant="primary" className="h-9 w-full" disabled={submitting}>
             {submitting ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
 
-        <div className="mt-6 flex items-start justify-between gap-3 border-t border-line-subtle pt-4">
-          <div className="min-w-0">
-            <p className="text-[11px] font-medium text-content-muted">
-              Demo account
-            </p>
-            <div className="mt-1 flex items-center gap-1">
-              <code className="truncate text-code text-content-secondary">
-                {DEMO_EMAIL}
-              </code>
-              <CopyButton value={DEMO_EMAIL} label="Copy demo email" />
-            </div>
-            <code className="mt-0.5 block text-code text-content-muted">
-              {DEMO_PASSWORD}
-            </code>
-          </div>
-          <Button type="button" variant="secondary" size="sm" onClick={useDemoAccount}>
-            Fill demo
-          </Button>
+        <div className="mt-5 border-t border-line-subtle pt-3 text-label text-content-secondary">
+          <p>
+            Demo account: <code className="text-code">{DEMO_EMAIL}</code> /{' '}
+            <code className="text-code">{DEMO_PASSWORD}</code>
+          </p>
+          <button
+            type="button"
+            className="mt-1 text-label text-accent underline underline-offset-2 hover:text-accent-hover"
+            onClick={useDemoAccount}
+          >
+            Use demo account
+          </button>
         </div>
-
-        <p className="mt-4 text-[11px] text-content-muted">
-          Gateway {API_BASE_URL}
-        </p>
       </main>
     </div>
   );

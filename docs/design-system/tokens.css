@@ -1,64 +1,64 @@
 /*
- * IndustryGuard Control Plane tokens.
+ * IndustryGuard tokens.
  *
  * The only file in the frontend allowed to contain raw color values.
  * Application code uses semantic tokens through Tailwind classes or CSS variables.
  *
- * Direction (owner decision, Dec 2026): light, flat, calm admin UI.
- * White surfaces on a very light gray canvas, 1px borders, no gradients,
- * no glow, sentence-case labels in the sans font. The monospace stack is
- * reserved for identifiers and codes only.
+ * Direction (owner decision, Dec 2026): plain internal admin tool.
+ * White surfaces, thin square borders, system fonts, no decorative identity marks,
+ * no pills, no status dots, no gradients or shadows in the content area. Monospace
+ * is reserved for identifiers and codes only.
  */
 
 :root {
   /* Canvas and surfaces */
-  --color-canvas: #f8f9fb;
+  --color-canvas: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-elevated: #f3f4f6;
-  --color-surface-hover: #eceff3;
-  --color-overlay: rgba(17, 24, 39, 0.45);
+  --color-surface-elevated: #f4f4f4;
+  --color-surface-hover: #efefef;
+  --color-overlay: rgba(0, 0, 0, 0.4);
 
   /* Borders */
-  --color-border-subtle: #e5e7eb;
-  --color-border-strong: #d1d5db;
+  --color-border-subtle: #dcdcdc;
+  --color-border-strong: #b8b8b8;
 
   /* Text */
-  --color-text-primary: #111827;
-  --color-text-secondary: #4b5563;
-  --color-text-muted: #6b7280;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #444444;
+  --color-text-muted: #6b6b6b;
   --color-on-accent: #ffffff;
 
   /* Action */
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  --color-focus-ring: #2563eb;
+  --color-accent: #1f3a5f;
+  --color-accent-hover: #162a45;
+  --color-focus-ring: #1f3a5f;
 
-  /* Domain states (text/dot tones; surfaces only for banners and notices) */
-  --color-status-healthy: #15803d;
-  --color-status-warning: #b45309;
-  --color-status-critical: #b91c1c;
-  --color-status-degraded: #6d28d9;
-  --color-status-neutral: #4b5563;
+  /* Domain states (plain text tones; surfaces only for notices) */
+  --color-status-healthy: #166534;
+  --color-status-warning: #92400e;
+  --color-status-critical: #991b1b;
+  --color-status-degraded: #5b21b6;
+  --color-status-neutral: #44403c;
 
-  --color-status-healthy-surface: rgba(21, 128, 61, 0.08);
-  --color-status-healthy-border: rgba(21, 128, 61, 0.3);
-  --color-status-warning-surface: rgba(180, 83, 9, 0.08);
-  --color-status-warning-border: rgba(180, 83, 9, 0.3);
-  --color-status-critical-surface: rgba(185, 28, 28, 0.08);
-  --color-status-critical-border: rgba(185, 28, 28, 0.3);
-  --color-status-degraded-surface: rgba(109, 40, 217, 0.08);
-  --color-status-degraded-border: rgba(109, 40, 217, 0.3);
-  --color-status-neutral-surface: rgba(75, 85, 99, 0.08);
-  --color-status-neutral-border: rgba(75, 85, 99, 0.3);
+  --color-status-healthy-surface: #f2f8f4;
+  --color-status-healthy-border: #c9dfd1;
+  --color-status-warning-surface: #fdf7ed;
+  --color-status-warning-border: #ead7b7;
+  --color-status-critical-surface: #fdf2f2;
+  --color-status-critical-border: #eccaca;
+  --color-status-degraded-surface: #f7f3fd;
+  --color-status-degraded-border: #ddd0f3;
+  --color-status-neutral-surface: #f5f5f4;
+  --color-status-neutral-border: #dddddd;
 
   /* Typography */
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-code: ui-monospace, Consolas, "Courier New", monospace;
 
-  --text-h1: 24px;
-  --text-h2: 18px;
+  --text-h1: 22px;
+  --text-h2: 16px;
   --text-h3: 14px;
-  --text-body: 14px;
+  --text-body: 13px;
   --text-label: 12px;
   --text-metric: 20px;
   --text-code: 12px;
@@ -71,15 +71,15 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-7: 32px;
-  --table-row-height: 40px;
+  --table-row-height: 38px;
 
   /* Geometry */
   --radius-none: 0px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
 
   /* Elevation */
   --elevation-flat: none;
-  --elevation-popover: 0 8px 24px rgba(17, 24, 39, 0.12);
+  --elevation-popover: 0 4px 12px rgba(0, 0, 0, 0.14);
 }

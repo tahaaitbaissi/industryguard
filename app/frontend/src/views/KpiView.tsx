@@ -61,7 +61,7 @@ export function KpiView() {
         </Panel>
       ) : summary ? (
         <>
-          <div className="mb-4 grid grid-cols-2 divide-x divide-y divide-line-subtle overflow-hidden rounded-lg border border-line-subtle bg-surface sm:grid-cols-4 sm:divide-y-0">
+          <div className="mb-4 grid grid-cols-2 divide-x divide-y divide-line-subtle overflow-hidden rounded-none border border-line-subtle bg-surface sm:grid-cols-4 sm:divide-y-0">
             <Metric
               label="Open alerts"
               value={summary.openAlerts}

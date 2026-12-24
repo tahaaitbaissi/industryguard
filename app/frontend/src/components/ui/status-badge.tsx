@@ -11,14 +11,6 @@ const toneTextClasses: Record<Tone, string> = {
   neutral: 'text-content-secondary',
 };
 
-const toneDotClasses: Record<Tone, string> = {
-  healthy: 'bg-status-healthy',
-  warning: 'bg-status-warning',
-  critical: 'bg-status-critical',
-  degraded: 'bg-status-degraded',
-  neutral: 'bg-content-muted',
-};
-
 export function toneFor(value: string | null | undefined): Tone {
   const normalized = (value ?? '').toUpperCase();
   if (
@@ -51,21 +43,12 @@ interface StatusBadgeProps {
 }
 
 /**
- * Domain state, rendered plainly: a small colored dot plus a sentence-case
- * label in the status tone. No pill, border, background or icon — states
- * stay scannable without visual noise.
+ * Plain text state label. No dot, pill, border, background or icon: the word
+ * itself carries the state and a muted tone is used for emphasis only.
  */
 export function StatusBadge({ value, label, className }: StatusBadgeProps) {
   const tone = toneFor(value);
   const text = titleCase(label ?? value ?? 'UNKNOWN');
 
-  return (
-    <span className={cn('inline-flex items-center gap-1.5 text-label leading-4', className)}>
-      <span
-        className={cn('h-1.5 w-1.5 shrink-0 rounded-full', toneDotClasses[tone])}
-        aria-hidden="true"
-      />
-      <span className={toneTextClasses[tone]}>{text}</span>
-    </span>
-  );
+  return <span className={cn('text-label', toneTextClasses[tone], className)}>{text}</span>;
 }

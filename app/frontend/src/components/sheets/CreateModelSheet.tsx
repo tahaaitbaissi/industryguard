@@ -79,7 +79,7 @@ export function CreateModelSheet({ open, onOpenChange, onCreate }: CreateModelSh
           <SheetBody className="space-y-4">
             {error && (
               <div
-                className="rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
+                className="rounded-sm border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical-surface)] px-3 py-2 text-label text-status-critical"
                 role="alert"
               >
                 {error}

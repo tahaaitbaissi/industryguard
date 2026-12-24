@@ -24,8 +24,8 @@ Always pair with a visible `<label>`; placeholder is not a label.
 
 ## StatusBadge
 
-Every domain state pairs a small colored dot with a sentence-case text label in the tone
-color. No pill, border, background fill or icon. Never color alone.
+Every domain state is a plain sentence-case text label in a muted semantic tone. No dot,
+pill, border, background fill or icon. The word itself carries the state.
 
 - healthy: `HEALTHY`, `ACTIVE`, `PRODUCTION`, `DONE`
 - warning: `WARNING`, `ACKNOWLEDGED`, `STAGING`, `PENDING`, `IN_PROGRESS`
@@ -36,7 +36,7 @@ color. No pill, border, background fill or icon. Never color alone.
 ## Tables
 
 - `Table` primitives from `components/ui/table`; row height is 40 px.
-- Header is 12 px medium sans, sentence case, muted; no zebra striping.
+- Header is 12 px medium sans, sentence case, muted; no zebra striping, no pills.
 - Dense four- to seven-column layouts; use truncation, not wrapping, for messages.
 - Row actions stop propagation so opening the detail drawer is separate from acting.
 - Numeric and timestamp cells use tabular numerals in the sans font

@@ -70,7 +70,7 @@ export function AlertsView({
         }
       />
 
-      <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-line-subtle bg-surface px-3 py-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2 rounded-none border border-line-subtle bg-surface px-3 py-2">
         <span className="text-[11px] font-medium text-content-muted">
           Filter
         </span>

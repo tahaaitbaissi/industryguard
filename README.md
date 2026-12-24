@@ -1,27 +1,9 @@
-![IndustryGuard](docs/images/readme/banner.svg)
-
 # IndustryGuard
 
-*From a vibration signal to a closed maintenance work order.*
-
-![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3.13-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-KRaft-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Keycloak](https://img.shields.io/badge/Keycloak-26_OIDC-4D4D4D?style=for-the-badge&logo=keycloak&logoColor=white)
-![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-CNN1D-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose_v2-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-Manifests-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-2EA44F?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
-
-[![Backend CI](https://github.com/tahaaitbaissi/industryguard/actions/workflows/backend.yml/badge.svg)](https://github.com/tahaaitbaissi/industryguard/actions/workflows/backend.yml)
-[![Frontend CI](https://github.com/tahaaitbaissi/industryguard/actions/workflows/frontend.yml/badge.svg)](https://github.com/tahaaitbaissi/industryguard/actions/workflows/frontend.yml)
+Predictive-maintenance control plane built as a small microservices platform: vibration
+windows are scored by a CNN service, turned into alerts with an SLA, tracked as work orders
+with technician feedback, and summarised as live KPIs. Model versions are governed in a
+registry, drift is monitored with PSI reports, and Keycloak/OIDC secures every service.
 
 ## Overview
 

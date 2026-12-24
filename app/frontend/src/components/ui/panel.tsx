@@ -9,7 +9,7 @@ interface PanelProps {
 export function Panel({ children, className }: PanelProps) {
   return (
     <section
-      className={cn('overflow-hidden rounded-lg border border-line-subtle bg-surface', className)}
+      className={cn('overflow-hidden border border-line-subtle bg-surface', className)}
     >
       {children}
     </section>
