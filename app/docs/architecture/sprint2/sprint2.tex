@@ -483,12 +483,12 @@ une alerte opérateur.
 
 \section{Vue d'ensemble des microservices}
 
-La figure~\ref{fig:arch-global} présente l'architecture d'ensemble dessinée sous draw.io (source : \texttt{diagrams/arch\_global.drawio}). Chaque microservice occupe une rangée avec sa base PostgreSQL dédiée ; les clients se connectent à la passerelle API, qui route chaque requête vers le service concerné avec le JWT Keycloak de l'appelant. Les voies numérotées décrivent les interactions synchrones principales entre services : (1) ingestion valide le capteur sur asset, (2) ingestion transmet la fenêtre à inference, (3) inference résout la version PRODUCTION du modèle sur le registre, (4) maintenance valide l'alerte sur alert à l'ouverture, (5) drift lit les fenêtres brutes sur ingestion, (6) reporting agrège alert, asset, ingestion et maintenance pour les KPI. Inference publie en outre les événements de prédiction sur Kafka via son relais outbox, et alert les consomme de façon idempotente. Identity dialogue avec Keycloak (endpoint de jeton et API d'administration) ; tous les services valident les jetons RS256 sur le JWKS du royaume et filtrent leurs données par le tenant porté par le jeton. Le service ML (Python) est le seul composant qui charge les poids du modèle.
+La figure~\ref{fig:arch-global} présente l'architecture d'ensemble dessinée sous draw.io (source : \texttt{diagrams/arch\_global.drawio}). Chaque microservice occupe une rangée avec sa base PostgreSQL dédiée ; les clients se connectent à la passerelle API, qui route chaque requête vers le service concerné avec le JWT Keycloak de l'appelant. Les quatre voies numérotées décrivent les principales interactions synchrones entre services : (1) ingestion valide le capteur sur asset, (2) ingestion transmet la fenêtre à inference, (3) inference résout la version PRODUCTION du modèle sur le registre, (4) maintenance valide l'alerte sur alert à l'ouverture ; reporting agrège alert, asset, ingestion et maintenance pour les KPI et drift lit les fenêtres brutes sur ingestion. Inference publie en outre les événements de prédiction sur Kafka via son relais outbox, et alert les consomme de façon idempotente. Identity dialogue avec Keycloak (endpoint de jeton et API d'administration) ; tous les services valident les jetons RS256 sur le JWKS du royaume et filtrent leurs données par le tenant porté par le jeton. Le service ML (Python) est le seul composant qui charge les poids du modèle.
 
 \begin{sidewaysfigure}
 \centering
 \includegraphics[width=\textheight]{diagrams/arch_global.png}
-\caption{Architecture microservices d'ensemble. Une rangée par service avec sa base dédiée ; les interactions numérotées (1)--(6) sont détaillées dans le texte.}
+\caption{Architecture microservices d'ensemble. Une rangée par service avec sa base dédiée ; les interactions numérotées (1)--(4) sont détaillées dans le texte.}
 \label{fig:arch-global}
 \end{sidewaysfigure}
 

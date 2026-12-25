@@ -179,16 +179,7 @@ the JWT decoder configuration; it contains no domain entities.
 \begin{sidewaysfigure}
 \centering
 \includegraphics[width=\textheight]{fig1_architecture.pdf}
-\caption{Microservice architecture of IndustryGuard (one row per service, with its
-database). Clients reach the API gateway, which routes to each service with the caller's
-Keycloak JWT. Numbered lanes show the main synchronous interactions: (1) ingestion
-validates the sensor on asset, (2) ingestion forwards the window to inference, (3) inference
-resolves the PRODUCTION model on the registry, (4) maintenance validates the alert on alert,
-(5) drift reads raw windows from ingestion, (6) reporting fans out to alert, asset, ingestion
-and maintenance for KPIs. Inference publishes prediction events to Kafka (outbox relay);
-alert consumes them idempotently; identity talks to Keycloak (token endpoint and Admin API)
-while every service validates tokens against the realm JWKS. The ML service is the only
-process that loads model weights.}
+\caption{Microservice architecture of IndustryGuard: client applications, API gateway, one row per service with its database, and the Kafka event bus. The four numbered lanes show the main synchronous interactions: (1) ingestion validates the sensor on asset, (2) ingestion forwards the measurement window to inference, (3) inference resolves the active PRODUCTION model on the registry, (4) maintenance validates the alert when opening a work order. Inference also calls the Python ML service (POST /predict), publishes prediction events to Kafka (outbox relay) and alert consumes them idempotently; reporting aggregates alert, asset, ingestion and maintenance for KPIs, and drift reads raw windows from ingestion. Identity talks to Keycloak (token endpoint and Admin API), while every service validates tokens against the realm JWKS.}
 \label{fig:arch}
 \end{sidewaysfigure}
 
