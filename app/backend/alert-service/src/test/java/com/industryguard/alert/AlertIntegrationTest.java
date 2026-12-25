@@ -437,4 +437,58 @@ class AlertIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", tenantB))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void publishesAlertCreatedEventOnlyWhenNewAlertIsSaved() throws Exception {
+        UUID tenant = UUID.randomUUID();
+        UUID asset = UUID.randomUUID();
+        String token = tokenFor(tenant);
+        String ruleId = createRule(token, asset, 2).get("id").asText();
+
+        Properties consumerProps = new Properties();
+        consumerProps.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers());
+        consumerProps.put(ConsumerConfig.GROUP_ID_CONFIG, "alert-events-" + UUID.randomUUID());
+        consumerProps.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "latest");
+        consumerProps.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class.getName());
+        consumerProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class.getName());
+
+        try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(consumerProps)) {
+            consumer.subscribe(List.of("industryguard.alerts"));
+            // Trigger partition assignment before sending
+            consumer.poll(Duration.ofMillis(500));
+
+            // Below threshold -> no event
+            evaluate(token, asset, "CLASS_1");
+            List<ConsumerRecord<String, String>> records = new ArrayList<>();
+            consumer.poll(Duration.ofMillis(500)).forEach(records::add);
+            org.assertj.core.api.Assertions.assertThat(records).isEmpty();
+
+            // Threshold reached -> 1 AlertCreated event
+            String alertId = evaluate(token, asset, "CLASS_1").get("alertId").asText();
+            await().atMost(Duration.ofSeconds(15)).until(() -> {
+                consumer.poll(Duration.ofMillis(300)).forEach(records::add);
+                return records.stream().anyMatch(r -> r.value().contains(alertId));
+            });
+
+            List<ConsumerRecord<String, String>> matching = records.stream()
+                    .filter(r -> r.value().contains(alertId))
+                    .toList();
+            org.assertj.core.api.Assertions.assertThat(matching).hasSize(1);
+            JsonNode payload = objectMapper.readTree(matching.get(0).value());
+            org.assertj.core.api.Assertions.assertThat(payload.get("alertId").asText()).isEqualTo(alertId);
+            org.assertj.core.api.Assertions.assertThat(payload.get("tenantId").asText()).isEqualTo(tenant.toString());
+            org.assertj.core.api.Assertions.assertThat(payload.get("assetId").asText()).isEqualTo(asset.toString());
+            org.assertj.core.api.Assertions.assertThat(payload.get("ruleId").asText()).isEqualTo(ruleId);
+            org.assertj.core.api.Assertions.assertThat(payload.get("severity").asText()).isEqualTo("HIGH");
+
+            // Deduplicated evaluation -> no second event
+            evaluate(token, asset, "CLASS_1");
+            List<ConsumerRecord<String, String>> extra = new ArrayList<>();
+            consumer.poll(Duration.ofMillis(800)).forEach(extra::add);
+            org.assertj.core.api.Assertions.assertThat(extra)
+                    .noneMatch(r -> r.value().contains(tenant.toString()));
+        }
+    }
 }
