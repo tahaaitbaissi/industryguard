@@ -5,6 +5,7 @@ import com.industryguard.alert.api.dto.CreateRuleRequest;
 import com.industryguard.alert.api.dto.EvaluateRequest;
 import com.industryguard.alert.api.dto.EvaluationResponse;
 import com.industryguard.alert.api.dto.RuleResponse;
+import com.industryguard.alert.api.dto.UpdateRuleRequest;
 import com.industryguard.alert.domain.Alert;
 import com.industryguard.alert.domain.AlertRule;
 import com.industryguard.alert.domain.AlertStatus;
@@ -60,6 +61,32 @@ public class AlertService {
         return rules.findByTenantIdOrderByCreatedAtDesc(TenantContext.require()).stream()
                 .map(RuleResponse::from)
                 .toList();
+    }
+
+    @Transactional
+    public RuleResponse updateRule(UUID ruleId, UpdateRuleRequest request) {
+        AlertRule rule = requireRule(ruleId);
+        rule.update(request.name(), request.severity(), request.consecutiveThreshold(), request.anomalyLabel());
+        return RuleResponse.from(rules.save(rule));
+    }
+
+    @Transactional
+    public RuleResponse deactivateRule(UUID ruleId) {
+        AlertRule rule = requireRule(ruleId);
+        rule.deactivate();
+        return RuleResponse.from(rules.save(rule));
+    }
+
+    @Transactional
+    public RuleResponse activateRule(UUID ruleId) {
+        AlertRule rule = requireRule(ruleId);
+        rule.activate();
+        return RuleResponse.from(rules.save(rule));
+    }
+
+    private AlertRule requireRule(UUID ruleId) {
+        return rules.findByIdAndTenantId(ruleId, TenantContext.require())
+                .orElseThrow(() -> new NoSuchElementException("Rule not found"));
     }
 
     /**
