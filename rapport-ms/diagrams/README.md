@@ -11,8 +11,11 @@ files, kept here as the source of truth:
 | `drawio/fig4_governance_drift.drawio` | `../figures/fig4_governance_drift.{pdf,png}` |
 
 Open any `.drawio` file in <https://app.diagrams.net> or draw.io Desktop to edit it.
-The diagrams use the built-in draw.io **Sketch** style (rough edges, slightly irregular
-arrow routes, hand-placed sticky notes) instead of a scripted/vector-perfect rendering.
+The diagrams use plain draw.io shapes (square corners, no sketch effect) with the classic
+draw.io colour palette. The architecture figure follows the common container-diagram layout:
+client applications on the left, a Docker Host frame containing a gateway bar, one row per
+microservice with its database, and a Kafka event bus on the right; numbered lanes describe
+the main synchronous interactions between services.
 
 ## Re-export
 

@@ -9,6 +9,7 @@
 \usepackage{array}
 \usepackage{listings}
 \usepackage{float}
+\usepackage{rotating}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 
@@ -175,15 +176,21 @@ validated request records and Flyway-managed schema. The shared module
 \texttt{common} holds error handling, tenant context, security converters and
 the JWT decoder configuration; it contains no domain entities.
 
-\begin{figure}[!ht]
+\begin{sidewaysfigure}
 \centering
-\includegraphics[width=\textwidth]{fig1_architecture.pdf}
-\caption{Microservice architecture of IndustryGuard. Solid arrows are synchronous
-HTTP calls with DTOs and the caller's bearer token; orange arrows are Kafka
-events; dashed arrows are OIDC interactions. Each domain service owns one
-PostgreSQL 16 database; the ML service is the only process that loads model weights.}
+\includegraphics[width=\textheight]{fig1_architecture.pdf}
+\caption{Microservice architecture of IndustryGuard (one row per service, with its
+database). Clients reach the API gateway, which routes to each service with the caller's
+Keycloak JWT. Numbered lanes show the main synchronous interactions: (4) ingestion
+validates the sensor on asset, (5) ingestion forwards the window to inference, (6) inference
+resolves the PRODUCTION model on the registry, (7) maintenance validates the alert on alert,
+(8) drift reads raw windows from ingestion, (9) reporting fans out to alert, asset, ingestion
+and maintenance for KPIs. Inference publishes prediction events to Kafka (outbox relay);
+alert consumes them idempotently; identity talks to Keycloak (token endpoint and Admin API)
+while every service validates tokens against the realm JWKS. The ML service is the only
+process that loads model weights.}
 \label{fig:arch}
-\end{figure}
+\end{sidewaysfigure}
 
 Table~\ref{tab:services} lists the bounded contexts, their ports, their owned
 data and their communication mode. No service reads another service's
