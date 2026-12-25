@@ -66,7 +66,7 @@ for name, key in (("LogReg", "LogReg"), ("RandomForest", "RandomForest")):
 for name in ("CNN1D", "TCN"):
     params = best(name)
     model = C.build_nn(name, params)
-    model.load_state_dict(torch.load(OUT2 / f"model_{name}_ext_seed0.pt", map_location="cpu"))
+    model.load_state_dict(torch.load(OUT2 / f"model_{name}_ext_seed0.pt", map_location="cpu", weights_only=True))
     model.eval()
     fn = lambda X, m=model: C.predict_proba_nn(m, X)
     for threads in (8, 1):
@@ -101,7 +101,7 @@ print("\ncheckpoint sanity (max |diff| vs saved test probs):")
 for name in ("CNN1D", "TCN"):
     params = best(name)
     model = C.build_nn(name, params)
-    model.load_state_dict(torch.load(OUT2 / f"model_{name}_ext_seed0.pt", map_location="cpu"))
+    model.load_state_dict(torch.load(OUT2 / f"model_{name}_ext_seed0.pt", map_location="cpu", weights_only=True))
     model.eval()
     p = C.predict_proba_nn(model, Xte)
     saved = np.load(OUT2 / f"probs_test_{name}_ext_seed0.npy")

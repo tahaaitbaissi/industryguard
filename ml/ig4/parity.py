@@ -46,7 +46,7 @@ assert abs(mte["f1_macro"] - 0.6893) < 2e-3
 # CNN / TCN checkpoints
 for name in ("CNN1D", "TCN"):
     model = C.build_nn(name, C.BEST_V1[name])
-    model.load_state_dict(torch.load(OUT / f"model_{name}_seed0.pt", map_location="cpu"))
+    model.load_state_dict(torch.load(OUT / f"model_{name}_seed0.pt", map_location="cpu", weights_only=True))
     model.eval()
     p = C.predict_proba_nn(model, d["Xte"])
     saved = np.load(OUT / f"probs_{name}_seed0.npy")
