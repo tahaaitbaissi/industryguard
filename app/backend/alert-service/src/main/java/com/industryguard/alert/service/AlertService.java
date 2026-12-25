@@ -17,6 +17,10 @@ import com.industryguard.alert.repository.AlertRuleRepository;
 import com.industryguard.alert.repository.ProcessedPredictionRepository;
 import com.industryguard.alert.repository.RuleStateRepository;
 import com.industryguard.common.security.TenantContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,18 +36,26 @@ import java.util.UUID;
 @Service
 public class AlertService {
 
+    private static final Logger log = LoggerFactory.getLogger(AlertService.class);
+
     private final AlertRuleRepository rules;
     private final AlertRepository alerts;
     private final RuleStateRepository states;
     private final ProcessedPredictionRepository processedPredictions;
+    private final KafkaTemplate<Object, Object> kafka;
+    private final String alertsTopic;
 
     public AlertService(AlertRuleRepository rules, AlertRepository alerts,
                         RuleStateRepository states,
-                        ProcessedPredictionRepository processedPredictions) {
+                        ProcessedPredictionRepository processedPredictions,
+                        KafkaTemplate<Object, Object> kafka,
+                        @Value("${industryguard.kafka.alerts-topic:industryguard.alerts}") String alertsTopic) {
         this.rules = rules;
         this.alerts = alerts;
         this.states = states;
         this.processedPredictions = processedPredictions;
+        this.kafka = kafka;
+        this.alertsTopic = alertsTopic;
     }
 
     @Transactional
@@ -135,6 +147,7 @@ public class AlertService {
                                 + " consecutive '" + rule.getAnomalyLabel() + "' predictions",
                         request.predictionId(), request.label(), request.confidence(), count,
                         now.plus(slaFor(rule.getSeverity()))));
+                publishAlertCreated(alert, rule);
                 if (createdAlertId == null) {
                     createdAlertId = alert.getId();
                 }
@@ -143,6 +156,26 @@ public class AlertService {
         processedPredictions.save(new ProcessedPrediction(request.predictionId(), tenantId,
                 Instant.now()));
         return new EvaluationResponse(createdAlertId != null, createdAlertId, highestCount);
+    }
+
+    private void publishAlertCreated(Alert alert, AlertRule rule) {
+        AlertCreatedEvent event = new AlertCreatedEvent(
+                alert.getId(),
+                alert.getTenantId(),
+                alert.getAssetId(),
+                rule.getId(),
+                rule.getName(),
+                alert.getSeverity().name(),
+                alert.getFaultClass(),
+                alert.getConfidence() == null ? 0.0 : alert.getConfidence(),
+                alert.getConfirmations(),
+                alert.getTriggeredAt(),
+                alert.getMessage());
+        try {
+            kafka.send(alertsTopic, alert.getTenantId().toString(), event);
+        } catch (RuntimeException failure) {
+            log.warn("Failed to publish AlertCreated event for alert {}", alert.getId(), failure);
+        }
     }
 
     private Duration slaFor(Severity severity) {

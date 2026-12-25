@@ -29,6 +29,12 @@ public class KafkaConfig {
     }
 
     @Bean
+    public NewTopic alertsTopic(
+            @Value("${industryguard.kafka.alerts-topic:industryguard.alerts}") String topic) {
+        return TopicBuilder.name(topic).partitions(1).replicas(1).build();
+    }
+
+    @Bean
     public NewTopic predictionsDeadLetterTopic(
             @Value("${industryguard.kafka.predictions-topic:industryguard.predictions}") String topic) {
         return TopicBuilder.name(topic + DEAD_LETTER_SUFFIX).partitions(1).replicas(1).build();

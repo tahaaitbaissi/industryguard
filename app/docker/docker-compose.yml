@@ -253,6 +253,7 @@ services:
       NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/notificationdb
       POSTGRES_USER: industryguard
       POSTGRES_PASSWORD: industryguard
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KEYCLOAK_JWK_SET_URI: http://keycloak:8090/realms/industryguard/protocol/openid-connect/certs
       KEYCLOAK_ISSUER: http://keycloak:8090/realms/industryguard
     ports:
@@ -264,6 +265,8 @@ services:
       retries: 24
     depends_on:
       postgres:
+        condition: service_healthy
+      kafka:
         condition: service_healthy
 
   reporting:
