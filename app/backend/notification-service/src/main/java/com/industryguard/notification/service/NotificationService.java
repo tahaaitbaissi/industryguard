@@ -42,7 +42,11 @@ public class NotificationService {
 
     @Transactional
     public List<NotificationResponse> fanout(AlertNotificationRequest request) {
-        UUID tenantId = TenantContext.require();
+        return fanoutForTenant(TenantContext.require(), request);
+    }
+
+    @Transactional
+    public List<NotificationResponse> fanoutForTenant(UUID tenantId, AlertNotificationRequest request) {
         List<Notification> created = new ArrayList<>();
         for (String url : properties.webhookUrls()) {
             created.add(new Notification(UUID.randomUUID(), tenantId, "ALERT", request.alertId(),
@@ -53,6 +57,18 @@ public class NotificationService {
         List<Notification> saved = notifications.saveAll(created);
         saved.forEach(this::deliver);
         return saved.stream().map(NotificationResponse::from).toList();
+    }
+
+    @Transactional
+    public void onAlertCreated(AlertCreatedEvent event) {
+        if (event.alertId() == null || event.tenantId() == null) {
+            return;
+        }
+        if (notifications.existsByTenantIdAndTypeAndReferenceId(event.tenantId(), "ALERT", event.alertId())) {
+            return;
+        }
+        fanoutForTenant(event.tenantId(), new AlertNotificationRequest(
+                event.alertId(), event.assetId(), event.severity(), event.message()));
     }
 
     @Transactional(readOnly = true)

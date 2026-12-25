@@ -15,4 +15,6 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     List<Notification> findByTenantIdOrderByCreatedAtDesc(UUID tenantId);
 
     Optional<Notification> findByIdAndTenantId(UUID id, UUID tenantId);
+
+    boolean existsByTenantIdAndTypeAndReferenceId(UUID tenantId, String type, UUID referenceId);
 }

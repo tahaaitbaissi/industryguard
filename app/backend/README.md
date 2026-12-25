@@ -107,7 +107,7 @@ java -jar identity-service/target/identity-service-1.0.0-SNAPSHOT.jar
 | `INFERENCE_URL` | `http://localhost:9084` | ingestion, gateway |
 | `INGESTION_URL` | `http://localhost:9083` | reporting, gateway |
 | `ALERT_URL` | `http://localhost:9085` | maintenance, reporting, gateway |
-| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9094` | inference, alert |
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9094` | inference, alert, notification |
 | `GATEWAY_PORT` / `IDENTITY_PORT` / `ASSET_PORT` / `INGESTION_PORT` / `INFERENCE_PORT` | `9080` / `9081` / `9082` / `9083` / `9084` | matching service |
 | `ALERT_PORT` | `9085` | alert |
 | `MAINTENANCE_PORT` | `9086` | maintenance |
