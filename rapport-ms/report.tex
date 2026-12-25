@@ -226,7 +226,7 @@ ML service (8123) & CNN inference over HTTP & Python/FastAPI + PyTorch, single m
 \label{tab:services}
 \end{table}
 
-\subsection{Identity, tenancy and security}
+\subsubsection{Identity, tenancy and security}
 
 Security is based on OpenID Connect rather than locally issued tokens. A
 Keycloak realm named \texttt{industryguard} defines four realm roles
@@ -255,7 +255,7 @@ Admin API, the bridge enables the user-profile policy idempotently before
 creating a user. All authorisation decisions remain at the gateway routes,
 method security and tenant-scoped repository queries.
 
-\subsection{Reliable event flow and data ownership}
+\subsubsection{Reliable event flow and data ownership}
 
 The inference-to-alert path is the critical data flow of the platform: a
 prediction that is stored but never evaluated by the rule engine is invisible
@@ -295,7 +295,7 @@ duplicate prediction identifiers and dead-letters poison records after retries.}
 \label{fig:events}
 \end{figure}
 
-\subsection{Model governance and drift monitoring}
+\subsubsection{Model governance and drift monitoring}
 
 A prediction is only auditable if the serving model is identifiable. The
 model registry service stores versions with a SHA-256 checksum, a metrics map
@@ -334,7 +334,7 @@ production version per prediction and stores its identity. Drift monitoring
 \label{fig:gov}
 \end{figure}
 
-\subsection{Deployment architecture}
+\subsubsection{Deployment architecture}
 
 The repository provides two deployment targets for the same code base
 (Fig.~\ref{fig:deploy}). The local Docker Compose stack builds sixteen
