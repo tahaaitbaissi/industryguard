@@ -167,7 +167,15 @@ curl -s "http://localhost:9080/api/v1/drift?assetId=ASSET_ID" \
 # persisted drift report history for that asset
 curl -s "http://localhost:9080/api/v1/drift/reports?assetId=ASSET_ID" \
   -H "Authorization: Bearer TOKEN"
+
+# tenant-wide KPI summary or site-scoped KPI summary (optional siteId UUID)
+curl -s "http://localhost:9080/api/v1/reports/summary" \
+  -H "Authorization: Bearer TOKEN"
+curl -s "http://localhost:9080/api/v1/reports/summary?siteId=SITE_ID" \
+  -H "Authorization: Bearer TOKEN"
 ```
+
+`GET /api/v1/reports/summary` accepts an optional `siteId` query parameter (UUID). When omitted, KPIs aggregate across the entire tenant; when provided, assets, alerts, work orders, and measurements are scoped to that site (returning a zeroed summary with `assets = 0` for an empty, unknown, or foreign-tenant site, and `400 Bad Request` for an invalid UUID).
 
 Inference resolves the active `PRODUCTION` version from `model-registry-service` on every
 prediction and answers 503 when none is registered or the registry is unreachable. The

@@ -34,12 +34,20 @@ public class ReportingClient {
         return get(alerts, "/api/v1/alerts", authorization);
     }
 
+    public JsonNode measurementRows(String authorization) {
+        return get(measurements, "/api/v1/measurements", authorization);
+    }
+
     public int measurements(String authorization) {
-        return get(measurements, "/api/v1/measurements", authorization).size();
+        return measurementRows(authorization).size();
+    }
+
+    public JsonNode assetRows(String authorization) {
+        return get(assets, "/api/v1/assets", authorization);
     }
 
     public int assets(String authorization) {
-        return get(assets, "/api/v1/assets", authorization).size();
+        return assetRows(authorization).size();
     }
 
     public JsonNode workOrders(String authorization) {

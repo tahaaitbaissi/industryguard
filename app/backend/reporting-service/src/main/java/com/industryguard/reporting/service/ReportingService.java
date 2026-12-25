@@ -5,6 +5,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Builds the tenant operational KPI summary from real service data.
@@ -19,8 +22,16 @@ public class ReportingService {
     }
 
     public ReportSummary summary(String authorization) {
+        return summary(authorization, null);
+    }
+
+    public ReportSummary summary(String authorization, UUID siteId) {
+        JsonNode assets = reportingClient.assetRows(authorization);
         JsonNode alerts = reportingClient.alerts(authorization);
         JsonNode orders = reportingClient.workOrders(authorization);
+        JsonNode measurements = reportingClient.measurementRows(authorization);
+
+        Set<String> siteAssetIds = siteId == null ? null : assetIdsForSite(assets, siteId);
 
         int openAlerts = 0;
         int acknowledgedAlerts = 0;
@@ -29,6 +40,9 @@ public class ReportingService {
         Instant now = Instant.now();
 
         for (JsonNode alert : alerts) {
+            if (!matchesSite(alert, siteAssetIds)) {
+                continue;
+            }
             String status = alert.path("status").asText();
             switch (status) {
                 case "OPEN" -> openAlerts++;
@@ -43,10 +57,15 @@ public class ReportingService {
             }
         }
 
+        int totalOrders = 0;
         int completedOrders = 0;
         double repairHours = 0;
         int repaired = 0;
         for (JsonNode order : orders) {
+            if (!matchesSite(order, siteAssetIds)) {
+                continue;
+            }
+            totalOrders++;
             if (!"DONE".equals(order.path("status").asText())) {
                 continue;
             }
@@ -62,6 +81,14 @@ public class ReportingService {
             }
         }
 
+        int measurementCount = 0;
+        for (JsonNode measurement : measurements) {
+            if (matchesSite(measurement, siteAssetIds)) {
+                measurementCount++;
+            }
+        }
+
+        int assetCount = siteAssetIds == null ? assets.size() : siteAssetIds.size();
         int totalAlerts = openAlerts + acknowledgedAlerts + closedAlerts;
         Double acknowledgementRate = totalAlerts == 0
                 ? null
@@ -73,13 +100,35 @@ public class ReportingService {
                 acknowledgedAlerts,
                 closedAlerts,
                 slaBreachedAlerts,
-                reportingClient.measurements(authorization),
-                reportingClient.assets(authorization),
-                orders.size(),
+                measurementCount,
+                assetCount,
+                totalOrders,
                 completedOrders,
                 acknowledgementRate,
                 meanTimeToRepairHours,
                 Instant.now());
+    }
+
+    private Set<String> assetIdsForSite(JsonNode assets, UUID siteId) {
+        String targetSite = siteId.toString();
+        Set<String> ids = new HashSet<>();
+        for (JsonNode asset : assets) {
+            if (targetSite.equals(asset.path("siteId").asText(null))) {
+                String id = asset.path("id").asText(null);
+                if (id != null && !id.isBlank()) {
+                    ids.add(id);
+                }
+            }
+        }
+        return ids;
+    }
+
+    private boolean matchesSite(JsonNode item, Set<String> siteAssetIds) {
+        if (siteAssetIds == null) {
+            return true;
+        }
+        String assetId = item.path("assetId").asText(null);
+        return assetId != null && siteAssetIds.contains(assetId);
     }
 
     private double round(double value) {
