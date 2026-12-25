@@ -59,6 +59,43 @@ public class AlertRule {
         this.anomalyLabel = anomalyLabel;
     }
 
+    /**
+     * Partially updates mutable rule properties. Null arguments keep their existing values.
+     */
+    public void update(String name, Severity severity, Integer consecutiveThreshold, String anomalyLabel) {
+        if (name != null) {
+            String trimmed = name.trim();
+            if (trimmed.isEmpty() || trimmed.length() > 160) {
+                throw new IllegalArgumentException("name must be between 1 and 160 characters");
+            }
+            this.name = trimmed;
+        }
+        if (severity != null) {
+            this.severity = severity;
+        }
+        if (consecutiveThreshold != null) {
+            if (consecutiveThreshold < 1) {
+                throw new IllegalArgumentException("consecutiveThreshold must be at least 1");
+            }
+            this.consecutiveThreshold = consecutiveThreshold;
+        }
+        if (anomalyLabel != null) {
+            String trimmed = anomalyLabel.trim();
+            if (trimmed.isEmpty() || trimmed.length() > 64) {
+                throw new IllegalArgumentException("anomalyLabel must be between 1 and 64 characters");
+            }
+            this.anomalyLabel = trimmed;
+        }
+    }
+
+    public void deactivate() {
+        this.active = false;
+    }
+
+    public void activate() {
+        this.active = true;
+    }
+
     public UUID getId() {
         return id;
     }

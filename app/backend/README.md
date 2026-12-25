@@ -173,9 +173,22 @@ curl -s "http://localhost:9080/api/v1/reports/summary" \
   -H "Authorization: Bearer TOKEN"
 curl -s "http://localhost:9080/api/v1/reports/summary?siteId=SITE_ID" \
   -H "Authorization: Bearer TOKEN"
+
+# partially update an alert rule (name, severity, consecutiveThreshold >= 1, anomalyLabel)
+curl -s -X PATCH "http://localhost:9080/api/v1/rules/RULE_ID" \
+  -H "Authorization: Bearer TOKEN" -H 'Content-Type: application/json' \
+  -d '{"severity":"CRITICAL","consecutiveThreshold":3}'
+
+# deactivate or reactivate an alert rule (idempotent; 404 for unknown or foreign-tenant IDs)
+curl -s -X POST "http://localhost:9080/api/v1/rules/RULE_ID/deactivate" \
+  -H "Authorization: Bearer TOKEN"
+curl -s -X POST "http://localhost:9080/api/v1/rules/RULE_ID/activate" \
+  -H "Authorization: Bearer TOKEN"
 ```
 
 `GET /api/v1/reports/summary` accepts an optional `siteId` query parameter (UUID). When omitted, KPIs aggregate across the entire tenant; when provided, assets, alerts, work orders, and measurements are scoped to that site (returning a zeroed summary with `assets = 0` for an empty, unknown, or foreign-tenant site, and `400 Bad Request` for an invalid UUID).
+
+Alert rule updates (`PATCH /api/v1/rules/{id}`) only overwrite non-null fields (`name`, `severity`, `consecutiveThreshold >= 1`, `anomalyLabel`), ignore unknown/immutable fields, reject invalid values with `400 Bad Request`, and return `404 Not Found` for unknown or foreign-tenant rule IDs. Deactivating a rule stops new alerts from being raised on subsequent evaluations while leaving existing alerts untouched.
 
 Inference resolves the active `PRODUCTION` version from `model-registry-service` on every
 prediction and answers 503 when none is registered or the registry is unreachable. The

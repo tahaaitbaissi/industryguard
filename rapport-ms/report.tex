@@ -9,6 +9,7 @@
 \usepackage{array}
 \usepackage{listings}
 \usepackage{float}
+\usepackage{rotating}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 
@@ -175,15 +176,12 @@ validated request records and Flyway-managed schema. The shared module
 \texttt{common} holds error handling, tenant context, security converters and
 the JWT decoder configuration; it contains no domain entities.
 
-\begin{figure}[!ht]
+\begin{sidewaysfigure}
 \centering
-\includegraphics[width=\textwidth]{fig1_architecture.pdf}
-\caption{Microservice architecture of IndustryGuard. Solid arrows are synchronous
-HTTP calls with DTOs and the caller's bearer token; orange arrows are Kafka
-events; dashed arrows are OIDC interactions. Each domain service owns one
-PostgreSQL 16 database; the ML service is the only process that loads model weights.}
+\includegraphics[width=\textheight]{fig1_architecture.pdf}
+\caption{Microservice architecture of IndustryGuard: client applications, API gateway, one row per service with its database, and the Kafka event bus. The four numbered lanes show the main synchronous interactions: (1) ingestion validates the sensor on asset, (2) ingestion forwards the measurement window to inference, (3) inference resolves the active PRODUCTION model on the registry, (4) maintenance validates the alert when opening a work order. Inference also calls the Python ML service (POST /predict), publishes prediction events to Kafka (outbox relay) and alert consumes them idempotently; reporting aggregates alert, asset, ingestion and maintenance for KPIs, and drift reads raw windows from ingestion. Identity talks to Keycloak (token endpoint and Admin API), while every service validates tokens against the realm JWKS.}
 \label{fig:arch}
-\end{figure}
+\end{sidewaysfigure}
 
 Table~\ref{tab:services} lists the bounded contexts, their ports, their owned
 data and their communication mode. No service reads another service's
@@ -219,7 +217,7 @@ ML service (8123) & CNN inference over HTTP & Python/FastAPI + PyTorch, single m
 \label{tab:services}
 \end{table}
 
-\subsection{Identity, tenancy and security}
+\subsubsection{Identity, tenancy and security}
 
 Security is based on OpenID Connect rather than locally issued tokens. A
 Keycloak realm named \texttt{industryguard} defines four realm roles
@@ -248,7 +246,7 @@ Admin API, the bridge enables the user-profile policy idempotently before
 creating a user. All authorisation decisions remain at the gateway routes,
 method security and tenant-scoped repository queries.
 
-\subsection{Reliable event flow and data ownership}
+\subsubsection{Reliable event flow and data ownership}
 
 The inference-to-alert path is the critical data flow of the platform: a
 prediction that is stored but never evaluated by the rule engine is invisible
@@ -288,7 +286,7 @@ duplicate prediction identifiers and dead-letters poison records after retries.}
 \label{fig:events}
 \end{figure}
 
-\subsection{Model governance and drift monitoring}
+\subsubsection{Model governance and drift monitoring}
 
 A prediction is only auditable if the serving model is identifiable. The
 model registry service stores versions with a SHA-256 checksum, a metrics map
@@ -327,7 +325,7 @@ production version per prediction and stores its identity. Drift monitoring
 \label{fig:gov}
 \end{figure}
 
-\subsection{Deployment architecture}
+\subsubsection{Deployment architecture}
 
 The repository provides two deployment targets for the same code base
 (Fig.~\ref{fig:deploy}). The local Docker Compose stack builds sixteen

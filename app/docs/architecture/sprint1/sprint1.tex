@@ -504,11 +504,10 @@ Microservices & Autonomie, dimensionnement, résilience & Complexité opération
 
 \begin{sidewaysfigure}
 \centering
-\includegraphics[height=0.86\textheight]{diagrams/arch_global.png}
-\caption{Architecture microservices globale. La passerelle est l'unique point d'entrée ;
-les services publient et consomment des événements Kafka ; les notifications sortantes
-passent par RabbitMQ. Chaque service possède sa base (figure~\ref{fig:data}).}
-\label{fig:arch}
+\includegraphics[width=\textheight]{diagrams/arch_global.png}
+\caption{Architecture microservices globale (figure source : \texttt{arch\_global.drawio}, dessinée sous draw.io). Une rangée par microservice avec sa base PostgreSQL à droite.
+Les clients atteignent la passerelle API, qui route vers chaque service avec le JWT Keycloak de l'appelant. Les quatre voies numérotées décrivent les principales interactions synchrones : (1) ingestion valide le capteur sur asset, (2) ingestion transmet la fenêtre à inference, (3) inference résout la version PRODUCTION du modèle sur le registre, (4) maintenance valide l'alerte sur alert à l'ouverture d'un ordre de travail ; reporting agrège alert, asset, ingestion et maintenance pour les KPI et drift lit les fenêtres brutes sur ingestion.
+Inference publie les événements de prédiction sur Kafka (relais outbox) et alert les consomme de façon idempotente ; identity dialogue avec Keycloak (endpoint de jeton et API Admin) pendant que chaque service valide les jetons sur le JWKS du royaume. Le service ML est le seul processus qui charge les poids du modèle (figure~\ref{fig:data} pour la carte des données).}
 \end{sidewaysfigure}
 
 \section{Règles de couplage}
