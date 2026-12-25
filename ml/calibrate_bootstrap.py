@@ -92,7 +92,7 @@ def probs_for(key):
         te, va = [], []
         for s in SEEDS:
             model = C.build_nn(key, params)
-            model.load_state_dict(torch.load(OUT / f"model_{key}_seed{s}.pt", map_location="cpu"))
+            model.load_state_dict(torch.load(OUT / f"model_{key}_seed{s}.pt", map_location="cpu", weights_only=True))
             model.eval()
             te.append(C.predict_proba_nn(model, Xte))
             va.append(C.predict_proba_nn(model, Xva))

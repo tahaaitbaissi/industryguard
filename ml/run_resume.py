@@ -335,7 +335,7 @@ def run_final(name):
                 mp = CFG["out_dir"] / f"model_{name}_seed{s}.pt"
                 model = None
                 if name in NN_REGISTRY and mp.exists():
-                    model = build_nn(name, params); model.load_state_dict(torch.load(mp, map_location="cpu"))
+                    model = build_nn(name, params); model.load_state_dict(torch.load(mp, map_location="cpu", weights_only=True))
                 elif name not in NN_REGISTRY:
                     import joblib
                     jp = CFG["out_dir"] / f"model_{name}_seed{s}.joblib"

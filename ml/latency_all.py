@@ -89,7 +89,7 @@ for name, tag in (("LogReg", "LogReg-v2"), ("RandomForest", "RF-v2")):
 for name, tag in (("CNN1D", "CNN1D-ext"), ("TCN", "TCN-ext")):
     params = json.loads((OUT2 / f"best_{name}_ext.json").read_text())
     model = C.build_nn(name, params)
-    model.load_state_dict(torch.load(OUT2 / f"model_{name}_ext_seed0.pt", map_location="cpu"))
+    model.load_state_dict(torch.load(OUT2 / f"model_{name}_ext_seed0.pt", map_location="cpu", weights_only=True))
     model.eval()
     js = [json.loads((OUT2 / f"final_{name}_ext_seed{s}.json").read_text()) for s in (0, 1, 2)]
     ep = [j["n_epochs_run"] for j in js if j.get("n_epochs_run")]

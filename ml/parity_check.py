@@ -59,7 +59,7 @@ log(f"1. features v1: max |difference| = {d:.3e} -> {'IDENTICAL' if d == 0 else 
 # ------------------------------------------------- 2. checkpoint -> architecture
 for name, params in (("CNN1D", C.BEST_V1["CNN1D"]), ("TCN", C.BEST_V1["TCN"])):
     model = C.build_nn(name, params)
-    sd = torch.load(C.OUT / f"model_{name}_seed0.pt", map_location="cpu")
+    sd = torch.load(C.OUT / f"model_{name}_seed0.pt", map_location="cpu", weights_only=True)
     missing, unexpected = model.load_state_dict(sd, strict=True), None
     p_new = C.predict_proba_nn(model, Xte)
     p_saved = np.load(C.OUT / f"probs_{name}_seed0.npy")

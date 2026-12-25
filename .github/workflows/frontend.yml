@@ -34,7 +34,7 @@ jobs:
           cache-dependency-path: app/frontend/package-lock.json
 
       - name: Install
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Design system lint
         run: npm run lint:design

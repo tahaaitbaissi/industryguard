@@ -100,14 +100,14 @@ def main():
                                patience=R.PATIENCE_FINAL, n_classes=1)
         torch.save({"state": net.state_dict(), "name": "CNN1D",
                     "params": cnn_params, "n_classes": 1}, ckpt)
-    z = torch.load(ckpt, map_location="cpu", weights_only=False)
+    z = torch.load(ckpt, map_location="cpu", weights_only=True)
     net = C.build_nn_mc(z["name"], z["params"], z["n_classes"])
     net.load_state_dict(z["state"]); net.eval()
 
     # --- cold start (in-process disk load + build) ---
     print("  benchmarking cold start...", flush=True)
     t0 = time.perf_counter()
-    z_cold = torch.load(ckpt, map_location="cpu", weights_only=False)
+    z_cold = torch.load(ckpt, map_location="cpu", weights_only=True)
     m_cold = C.build_nn_mc(z_cold["name"], z_cold["params"], z_cold["n_classes"])
     m_cold.load_state_dict(z_cold["state"]); m_cold.eval()
     cold = (time.perf_counter() - t0) * 1000.0

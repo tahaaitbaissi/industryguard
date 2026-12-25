@@ -40,7 +40,7 @@ def load(path: str | None = None):
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError(p)
-    z = torch.load(p, map_location="cpu", weights_only=False)
+    z = torch.load(p, map_location="cpu", weights_only=True)
     model = C.build_nn_mc(z["name"], z["params"], z["n_classes"])
     model.load_state_dict(z["state"])
     model.eval()

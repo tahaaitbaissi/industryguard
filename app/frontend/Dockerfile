@@ -6,7 +6,7 @@ COPY docs/design-system docs/design-system
 COPY app/frontend app/frontend
 
 WORKDIR /workspace/app/frontend
-RUN npm ci
+RUN npm ci --ignore-scripts
 ARG VITE_API_URL=""
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build

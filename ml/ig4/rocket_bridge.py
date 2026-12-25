@@ -21,12 +21,25 @@ def _make(model, n_kernels, seed):
     return cls(n_kernels=int(n_kernels), random_state=seed)
 
 
+def _safe_path(raw: str, base_dir: Path) -> Path:
+    candidate = Path(raw)
+    resolved = candidate.resolve() if candidate.is_absolute() else (base_dir / candidate).resolve()
+    if not resolved.is_relative_to(base_dir):
+        raise ValueError(f"Path escapes working directory: {raw!r}")
+    return resolved
+
+
 def main():
-    mode, splits, cfg_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+    base_dir = Path.cwd().resolve()
+    mode = sys.argv[1]
+    splits = _safe_path(sys.argv[2], base_dir)
+    cfg_path = _safe_path(sys.argv[3], base_dir)
+    out_path = _safe_path(sys.argv[4], base_dir)
     d = np.load(splits)
     Xtr = d["Xtr"][:, None, :].astype(np.float32)
     ytr = d["ytr"]
-    cfg = json.load(open(cfg_path))
+    with open(cfg_path, encoding="utf-8") as f:
+        cfg = json.load(f)
     model = cfg["model"]
 
     if mode == "tune":
